@@ -165,19 +165,19 @@
       /* 7 */ {
         id: 'm25-07', se: 'A.3D', cat: 2, type: 'graph', pts: 1,
         stem: '<p>Graph the solution set of the inequality ' + m(x + ' + 2' + y + ' &gt; 6') + '.</p>',
-        graph: { x: [-10, 10], y: [-10, 10], alt: 'Coordinate grid from negative 10 to 10 on both axes' },
+        graph: { x: [-6, 6], y: [-6, 6], alt: 'Coordinate plane from negative 6 to 6 on both axes' },
         answer: { m: -0.5, b: 3, op: '>' },
-        key: 'A dashed line through (0, 3) and (6, 0), with the region above the line shaded.',
+        key: 'A dashed line through points such as (0, 3) and (4, 1), with the region above the line shaded.',
         hint: 'Get ' + y + ' by itself. &gt; or &lt; means a dashed line.',
         steps: [
           'Solve for ' + y + ': ' + m('2' + y + ' &gt; −' + x + ' + 6') + ', so ' + m(y + ' &gt; −' + F('1', '2') + x + ' + 3') + '.',
-          'Plot the boundary line: ' + y + '-intercept 3, slope ' + m('−' + F('1', '2')) + '. Two points: (0, 3) and (6, 0).',
+          'Plot the boundary line: ' + y + '-intercept 3, slope ' + m('−' + F('1', '2')) + '. Two points on the grid: (0, 3) and (4, 1).',
           'The symbol is &gt; (not ≥), so the line is dashed.',
           m(y + ' &gt;') + ' means shade above. Check (0, 0): ' + m('0 + 0 &gt; 6') + ' is false, so (0, 0) is not shaded.'
         ],
         desmos: [
           'Type ' + m(x + ' + 2' + y + ' &gt; 6') + ' exactly as written. Desmos draws the dashed line and shades the solutions.',
-          'Tap the line to find points on it, such as (0, 3) and (6, 0). Plot those two points on the grid, choose Dashed, and shade the same side.'
+          'Tap the line to find points on it, such as (0, 3) and (4, 1). On the test grid: Graph 1, click those two points, set Line Type to dashed, then Solution Set and click the side Desmos shaded.'
         ]
       },
 

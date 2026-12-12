@@ -248,3 +248,23 @@ td.keyOk{background:var(--ok-l)} td.keyBad{background:var(--bad-l)}
 .drHints{font-size:16px; color:#5c1426; background:#fff; border:1px solid #f3b5c3; border-radius:8px; padding:10px 14px}
 .drHints ul{margin:4px 0 0; padding-left:20px}
 .drHints li{margin:3px 0}
+
+/* ---------- STAAR-style graphing module (graphmod.js) ---------- */
+.sgDir{margin:0 0 18px; padding-left:24px; font-size:19px; line-height:1.5}
+.sgDir li{margin:6px 0}
+.sgWrap{display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start}
+.sgModes{display:flex; flex-direction:column; gap:8px; width:240px; flex:none}
+.sgMode{position:relative; border:1.5px solid var(--c); border-radius:3px; background:#fff; padding:6px 8px 8px; font-family:Arial, Helvetica, sans-serif}
+.sgMode.sol{padding:2px 8px}
+.sgMode.on{border-width:5px; padding:3px 5px 5px}
+.sgMode.sol.on{padding:0 5px}
+.sgMode.on::after{content:''; position:absolute; right:-44px; top:8px; border-left:38px solid var(--c); border-top:20px solid transparent; border-bottom:20px solid transparent}
+.sgTitle{display:block; width:100%; border:0; background:transparent; font:700 26px/1.4 Arial, Helvetica, sans-serif; color:#111; padding:4px 0; text-align:center}
+.sgTitle:disabled{cursor:default; color:#111}
+.sgLT{display:flex; align-items:center; gap:6px; border:1px solid #9aa4aa; border-radius:3px; padding:6px; font-size:19px; color:#111}
+.sgLT select{font:19px Arial, Helvetica, sans-serif; border:1px solid #9aa4aa; border-radius:2px; background:#fff; min-height:34px; padding:0 4px; flex:1}
+.sgReset{align-self:flex-start; margin-top:6px; border:0; background:transparent; color:var(--muted); text-decoration:underline; font-size:15px; min-height:40px; padding:0 2px}
+.sgStage{min-width:0}
+.sgraph{max-width:100%; height:auto; touch-action:none; user-select:none; display:block}
+.sgPt{cursor:grab}
+@media (max-width:760px){ .sgModes{width:100%} .sgMode.on::after{display:none} }

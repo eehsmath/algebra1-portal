@@ -382,7 +382,7 @@
       case 'multi': return r.length > 0;
       case 'dnd': case 'inline': case 'grid': return r.some(function (x) { return x != null; });
       case 'eq': return String(r).trim() !== '';
-      case 'graph': return !!(r.pts && r.pts.length === 2);
+      case 'graph': return window.STAARGraph.answered(it, r);
     }
     return false;
   }
@@ -414,27 +414,11 @@
         w = it.answer.filter(function (a, k) { return r[k] !== a; }).length;
         return partsScore(it, w, it.answer.length);
       case 'eq': return gradeTyped(r, it.answer) ? it.pts : 0;
-      case 'graph': return gradeGraph(it, r) ? it.pts : 0;
+      case 'graph': return window.STAARGraph.grade(it, r) ? it.pts : 0;
     }
     return 0;
   }
-  function gradeGraph(it, r) {
-    var a = it.answer;  /* {m, b, op}  meaning  y op m*x + b ;  op one of = < <= > >= */
-    var on = r.pts.every(function (p) { return Math.abs(p[1] - (a.m * p[0] + a.b)) < 1e-9; });
-    if (!on || (r.pts[0][0] === r.pts[1][0] && r.pts[0][1] === r.pts[1][1])) return false;
-    if (a.op === '=') return true;
-    var strict = a.op === '<' || a.op === '>';
-    if (!!r.dash !== strict) return false;
-    if (!r.shade) return false;
-    var d = r.shade[1] - (a.m * r.shade[0] + a.b);
-    return (a.op[0] === '>') ? d > 0 : d < 0;
-  }
-  function shadeSide(r) {
-    var p = r.pts;
-    if (p[0][0] === p[1][0]) return r.shade[0] > p[0][0] ? 'to the right' : 'to the left';
-    var m = (p[1][1] - p[0][1]) / (p[1][0] - p[0][0]), b = p[0][1] - m * p[0][0];
-    return r.shade[1] > m * r.shade[0] + b ? 'above the line' : 'below the line';
-  }
+  function gradeGraph(it, r) { return window.STAARGraph.grade(it, r); }
   function responseText(it, r) {
     if (!answered(it, r)) return 'No answer';
     switch (it.type) {
@@ -442,9 +426,7 @@
       case 'hot': return 'You selected point ' + esc(r) + '.';
       case 'multi': return 'You chose ' + r.slice().sort().map(function (k) { return 'ABCDEFGH'[k]; }).join(', ') + '.';
       case 'eq': return 'You typed: ' + esc(r);
-      case 'graph':
-        return 'You graphed the line through (' + r.pts.map(function (p) { return fmt(p[0]) + ', ' + fmt(p[1]); }).join(') and (') + ')' +
-          (it.answer.op !== '=' ? ', ' + (r.dash ? 'dashed' : 'solid') + (r.shade ? ', shaded ' + shadeSide(r) : ', no shading') : '') + '.';
+      case 'graph': return window.STAARGraph.describe(it, r);
       case 'dnd': return 'You placed: ' + r.map(function (t) { return t == null ? '(empty)' : it.tiles[t]; }).join(' | ');
       case 'inline': return 'You chose: ' + r.map(function (o, k) { return o == null ? '(blank)' : it.menus[k][o]; }).join(' | ');
       case 'grid': return 'Your rows: ' + r.map(function (c, k) { return (k + 1) + ' → ' + (c == null ? '(blank)' : it.cols[c]); }).join('; ');
@@ -663,72 +645,11 @@
     },
 
     graph: function (it, body, r, review) {
-      var cur = clone(r) || { pts: [], dash: false, shade: null };
-      var ineq = it.answer.op !== '=';
-      var mode = 'plot';
-      var G = makeGraph(it.graph);
-      var dyn = sv('g'); G.layer.appendChild(dyn);
-      var wrap = el('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:10px' });
-      function draw() {
-        while (dyn.firstChild) dyn.removeChild(dyn.firstChild);
-        var showKey = review;
-        if (showKey) {
-          var a = it.answer;
-          if (ineq) dyn.appendChild(G.shadeLinear(function (x) { return a.m * x + a.b; }, a.op[0] === '>', '#0f6b3d'));
-          var kp = G.plot(function (x) { return a.m * x + a.b; }, null, a.op === '<' || a.op === '>', 'fn');
-          kp.setAttribute('stroke', '#0f6b3d'); kp.setAttribute('stroke-opacity', '.55'); kp.setAttribute('stroke-width', '7');
-          dyn.appendChild(kp);
-        }
-        if (cur.pts.length === 2 && !(cur.pts[0][0] === cur.pts[1][0] && cur.pts[0][1] === cur.pts[1][1])) {
-          var p = cur.pts, line;
-          if (p[0][0] === p[1][0]) {
-            line = sv('line', { x1: G.X(p[0][0]), y1: G.Y(G.box.y0), x2: G.X(p[0][0]), y2: G.Y(G.box.y1), 'class': 'fn' });
-          } else {
-            var m = (p[1][1] - p[0][1]) / (p[1][0] - p[0][0]), b = p[0][1] - m * p[0][0];
-            if (ineq && cur.shade) {
-              var above = cur.shade[1] > m * cur.shade[0] + b;
-              dyn.appendChild(G.shadeLinear(function (x) { return m * x + b; }, above));
-            }
-            line = sv('line', { x1: G.X(G.box.x0), y1: G.Y(m * G.box.x0 + b), x2: G.X(G.box.x1), y2: G.Y(m * G.box.x1 + b), 'class': 'fn' });
-          }
-          if (ineq && cur.dash) line.setAttribute('stroke-dasharray', '10 7');
-          dyn.appendChild(line);
-        }
-        cur.pts.forEach(function (q) { dyn.appendChild(sv('circle', { cx: G.X(q[0]), cy: G.Y(q[1]), r: 6.5, fill: '#1a6a85', stroke: '#fff', 'stroke-width': 2 })); });
-      }
-      if (!review) {
-        G.svg.style.cursor = 'crosshair';
-        G.svg.addEventListener('click', function (e) {
-          var p = svgPoint(G.svg, e);
-          var x = Math.round(G.invX(p.x)), y = Math.round(G.invY(p.y));
-          if (x < G.box.x0 || x > G.box.x1 || y < G.box.y0 || y > G.box.y1) return;
-          if (mode === 'shade') cur.shade = [G.invX(p.x), G.invY(p.y)];
-          else { if (cur.pts.length >= 2) cur.pts = []; cur.pts.push([x, y]); }
-          setAns(clone(cur)); draw();
-        });
-        var ctl = el('div', { 'class': 'graphCtl' });
-        if (ineq) {
-          var modeSeg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Click mode' },
-            '<button type="button" aria-pressed="true" data-m="plot">Plot points</button><button type="button" aria-pressed="false" data-m="shade">Shade a side</button>');
-          modeSeg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; mode = b.getAttribute('data-m'); $all('button', modeSeg).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); });
-          var lineSeg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Line type' },
-            '<button type="button" data-d="0">Solid</button><button type="button" data-d="1">Dashed</button>');
-          var syncLine = function () { $all('button', lineSeg).forEach(function (x) { x.setAttribute('aria-pressed', (x.getAttribute('data-d') === '1') === !!cur.dash ? 'true' : 'false'); }); };
-          lineSeg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; cur.dash = b.getAttribute('data-d') === '1'; syncLine(); if (cur.pts.length) setAns(clone(cur)); draw(); });
-          syncLine();
-          ctl.appendChild(modeSeg); ctl.appendChild(lineSeg);
-        }
-        var clr = el('button', { type: 'button', 'class': 'btnS' }, 'Clear graph');
-        clr.addEventListener('click', function () { cur = { pts: [], dash: cur.dash, shade: null }; S.ans[S.i] = null; persist(); updateNav(); draw(); });
-        ctl.appendChild(clr);
-        wrap.appendChild(ctl);
-      }
-      draw();
-      wrap.insertBefore(G.svg, wrap.firstChild);
-      if (!review) wrap.appendChild(el('div', { 'class': 'graphHelp' }, ineq
-        ? 'Click two points on the boundary line. Choose solid or dashed. Then choose “Shade a side” and click the side to shade.'
-        : 'Click two points on the line. Click again to start over.'));
-      body.appendChild(wrap);
+      body.insertAdjacentHTML('beforebegin', window.STAARGraph.directions(it));
+      window.STAARGraph.render(it, body, r, review, function (v) {
+        if (MODE !== 'test') return;
+        S.ans[S.i] = v; persist(); updateNav();
+      });
     }
   };
 
