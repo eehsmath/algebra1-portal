@@ -121,6 +121,11 @@ tr.expand td{background:#f7fafc; white-space:normal; padding:14px 16px 18px}
 .catBar i{display:block; height:100%; background:var(--teal)} .catBar i.low{background:var(--low)}
 .linkish{border:0; background:none; color:var(--teal); text-decoration:underline; padding:0; font-weight:700}
 .names{font-size:14px; color:var(--muted); white-space:normal}
+.focusBox summary{list-style:none; cursor:pointer; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:baseline; padding:12px 20px; min-height:48px}
+.focusBox summary::-webkit-details-marker{display:none}
+.focusBox summary::before{content:'\25B8'; color:var(--teal); font-size:14px}
+.focusBox[open] summary::before{content:'\25BE'}
+.fTitle{font-weight:700; font-size:17px} .fTier{font-weight:700; color:var(--teal-d)} .fGlance{font-size:14px}
 .empty{padding:28px; text-align:center; color:var(--muted)}
 .empty h2{color:var(--ink); font-size:20px; margin:0 0 6px}
 .state{padding:24px; text-align:center}
@@ -476,7 +481,7 @@ tr.expand td{background:#f7fafc; white-space:normal; padding:14px 16px 18px}
       { key: 'mastered', label: 'Skills mastered', get: function (s) { return s.overall.mastered; } }
     ];
     if (subject === 'algebra') {
-      base.push({ key: 'focus', label: 'Focus 10', num: true, get: function (s) { return s.overall.focus; } });
+      base.push({ key: 'focus', label: 'Masters focus', num: true, get: function (s) { return s.overall.focus; } });
       TIERS.forEach(function (t) { base.push({ key: t[0], label: t[1], num: true, get: function (s) { var v = s.staar.tier[t[0]]; return v == null ? -1 : v; } }); });
       base.push({ key: 'last', label: 'Last active', get: function (s) { return s.last; } });
       base.push({ key: 'status', label: 'Status', get: function (s) { return s.staar.low ? 0 : s.staar.latest ? 2 : 1; } });
@@ -548,17 +553,40 @@ tr.expand td{background:#f7fafc; white-space:normal; padding:14px 16px 18px}
     { key: 'count', label: 'Standards started', num: true, get: function (g) { return g.rows.length; } },
     { key: 'mastered', label: 'Mastered', num: true, get: function (g) { return g.rows.filter(function (r) { return r.st.mastered; }).length; } }
   ];
+  /* Focus standards by tier. Masters = the 10 hardest on STAAR. Approaches
+     and Meets lists get filled in later (eventually from benchmark data).
+     Collapsed by default; open/closed and the chosen tier are remembered. */
+  var FOCUS_SETS = {
+    approaches: { label: 'Approaches focus', ids: [] },
+    meets:      { label: 'Meets focus', ids: [] },
+    masters:    { label: 'Masters focus', ids: HARD, note: 'the 10 hardest standards on STAAR' }
+  };
+  var focusUI = (function () { try { return JSON.parse(localStorage.getItem('eehsFocusUI.v1')) || {}; } catch (e) { return {}; } })();
+  if (!FOCUS_SETS[focusUI.tier]) focusUI.tier = 'masters';
+  function saveFocusUI() { try { localStorage.setItem('eehsFocusUI.v1', JSON.stringify(focusUI)); } catch (e) {} }
   function focusCard(list) {
-    if (subject !== 'algebra' || !list.length) return '';
-    var rows = HARD.map(function (id) {
+    if (subject !== 'algebra') return '';
+    var set = FOCUS_SETS[focusUI.tier], n = list.length;
+    var rows = set.ids.map(function (id) {
       var m = 0, started = 0, prog = 0;
       list.forEach(function (s) { var x = Portal.computeStats(s.d.skills[id]); if (x.mastered) m++; if (x.attempts) started++; prog += x.progress; });
-      return { id: id, m: m, started: started, prog: prog / list.length };
-    }).sort(function (a, b) { return a.m / list.length - b.m / list.length || a.prog - b.prog; });
-    return '<div class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0;font-size:19px">Focus standards: the 10 hardest on STAAR</h2><span class="muted" style="font-size:14px">' + list.length + ' students shown · lowest mastery first</span></div>' +
-      '<div class="tableWrap" style="margin-top:10px;border:0"><table class="t"><thead><tr><th scope="col" style="cursor:default">SE</th><th scope="col" style="cursor:default">Skill</th><th scope="col" style="cursor:default">Mastered</th><th scope="col" style="cursor:default">Started</th><th scope="col" style="cursor:default">Average progress</th></tr></thead><tbody>' +
-      rows.map(function (r) { return '<tr><td><b>' + r.id + '</b></td><td>' + esc(HARD_NAMES[r.id]) + '</td><td>' + bar(r.m / list.length, r.m + ' / ' + list.length) + '</td><td>' + r.started + '</td><td>' + pct(r.prog) + '</td></tr>'; }).join('') +
-      '</tbody></table></div></div>';
+      return { id: id, m: m, started: started, prog: n ? prog / n : 0 };
+    }).sort(function (a, b) { return a.m - b.m || a.prog - b.prog; });
+    var glance = !set.ids.length ? 'not set up yet'
+      : !n ? 'no students shown'
+      : 'weakest: ' + rows.slice(0, 3).map(function (r) { return r.id + ' ' + r.m + '/' + n; }).join(', ');
+    var tabs = '<div class="formChips" role="group" aria-label="Focus tier" style="margin:12px 0">' + TIERS.map(function (t) {
+      return '<button type="button" class="formChip" style="--c:' + t[2] + '" data-focus="' + t[0] + '" aria-pressed="' + (t[0] === focusUI.tier) + '">' + t[1] + ' focus</button>';
+    }).join('') + '</div>';
+    var body = !set.ids.length
+      ? '<div class="muted">No ' + esc(set.label) + ' standards yet. These will come from your benchmark data or a list you choose.</div>'
+      : '<div class="muted" style="font-size:14px;margin-bottom:6px">' + esc(set.note || '') + ' · ' + n + ' students shown · lowest mastery first</div>' +
+        '<table class="mini"><thead><tr><th>SE</th><th>Skill</th><th>Mastered</th><th>Started</th><th>Average progress</th></tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr><td><b>' + r.id + '</b></td><td>' + esc(HARD_NAMES[r.id] || '') + '</td><td>' + bar(n ? r.m / n : 0, r.m + ' / ' + n) + '</td><td>' + r.started + '</td><td>' + pct(r.prog) + '</td></tr>'; }).join('') +
+        '</tbody></table>';
+    return '<details class="card focusBox" id="focusBox"' + (focusUI.open ? ' open' : '') + ' style="padding:0">' +
+      '<summary><span class="fTitle">Focus standards</span><span class="fTier">' + esc(set.label) + '</span><span class="muted fGlance">' + esc(glance) + '</span></summary>' +
+      '<div style="padding:0 20px 18px">' + tabs + body + '</div></details>';
   }
   function renderStandards(list) {
     var html = focusCard(list);
@@ -823,6 +851,7 @@ tr.expand td{background:#f7fafc; white-space:normal; padding:14px 16px 18px}
     var cp = t.closest && t.closest('[data-copy]'); if (cp) { var code = cp.getAttribute('data-copy'); var done = function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1200); }; if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done); else done(); return; }
     var fm = t.closest && t.closest('[data-form]'); if (fm) { staarForm = fm.getAttribute('data-form'); staarOpenSE = null; expanded = {}; render(); return; }
     var se = t.closest && t.closest('[data-se]'); if (se) { var k2 = se.getAttribute('data-se'); staarOpenSE = staarOpenSE === k2 ? null : k2; render(); return; }
+    var fc = t.closest && t.closest('[data-focus]'); if (fc) { focusUI.tier = fc.getAttribute('data-focus'); focusUI.open = true; saveFocusUI(); render(); return; }
     var md = t.closest && t.closest('[data-mode]'); if (md) { detailGrouped = md.getAttribute('data-mode') === 'grouped'; render(); return; }
     var th = t.closest && t.closest('th[data-sort]'); if (th) {
       var table = th.closest('table'), tk = table && table.getAttribute('data-table');
@@ -833,6 +862,7 @@ tr.expand td{background:#f7fafc; white-space:normal; padding:14px 16px 18px}
     }
   });
 
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'focusBox') { focusUI.open = e.target.open; saveFocusUI(); } }, true);
   start();
 })();
 </script>
