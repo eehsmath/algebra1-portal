@@ -494,17 +494,31 @@
   function schedulePush() {
     if (currentMode() !== 'student' || !syncConfigured()) return;
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(doPush, 4000); // 4s debounce
+    pushTimer = setTimeout(function () { doPush(0); }, 4000); // 4s debounce
   }
-  function doPush() {
+  /* A failed send (offline, or the sheet busy because a whole class
+     submitted at once) is retried 3 times with growing, randomized waits
+     so the retries don't all land together. The device copy is never at
+     risk: it's already saved locally before any send. */
+  var RETRY_WAITS = [5000, 20000, 60000];
+  function doPush(attempt) {
+    attempt = attempt || 0;
     if (currentMode() !== 'student' || !syncConfigured()) return;
     var d = load();
     if (!d.student || !ID_RE.test(d.student.code || '')) return;
+    function retry() {
+      if (attempt >= RETRY_WAITS.length) return;
+      var wait = RETRY_WAITS[attempt] * (0.75 + Math.random() * 0.5);
+      setTimeout(function () { doPush(attempt + 1); }, wait);
+    }
     fetch(SYNC_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ code: d.student.code, data: d })
-    }).catch(function () { /* offline — retried on next record() */ });
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (res) { if (!res || res.ok === false) retry(); })
+    .catch(retry);
   }
 
   /* Best-effort push when the tab is hidden/closed (student mode only). */
@@ -614,12 +628,14 @@
     var r = load().staarResume;
     return (r && !r.cleared) ? r : null;
   }
-  function staarSaveResume(snap) {
+  /* opts.push === false saves on this device only; the test player
+     sends progress to the sheet at most once a minute. */
+  function staarSaveResume(snap, opts) {
     var d = load();
     snap.at = Date.now();
     d.staarResume = snap;
     save(d);
-    schedulePush();
+    if (!opts || opts.push !== false) schedulePush();
   }
   function staarDiscardResume() {
     var d = load();

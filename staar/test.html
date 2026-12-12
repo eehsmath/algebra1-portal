@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STAAR practice test</title>
-<link rel="stylesheet" href="staar.css?v=20261212c">
+<link rel="stylesheet" href="staar.css?v=20261212d">
 </head>
 <body>
-<script src="../portal.js?v=20261212a"></script>
+<script src="../portal.js?v=20261212d"></script>
 
 <header class="hdr">
   <div class="hdrIn">
     <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
       <a href="index.html">&lsaquo; STAAR tests</a>
       <span class="hdrTitle"><span id="formTitle">STAAR Algebra I practice</span><span class="tierTag" id="tierTag"></span></span>
+      <span class="tierTag hidden" id="codeTag" style="color:var(--teal-d)"></span>
     </div>
     <span class="who" id="who"></span>
   </div>
@@ -63,11 +64,17 @@
       <h1 style="margin:0" id="startTitle"></h1>
       <p style="margin:0">Algebra I &middot; <span id="startPts"></span> &middot; works like the online STAAR test.</p>
       <ul style="margin:0;padding-left:22px">
-        <li>Tools: the Desmos Texas STAAR calculator, the reference sheet, highlighter, line reader, notepad, answer eliminator, and the Domain &amp; Range tool on graphs.</li>
+        <li>Tools: the Desmos Texas STAAR calculator, the reference sheet, highlighter, line reader, notepad and answer eliminator, the same as the real test.</li>
         <li>Flag any question to come back to it. Your answers save as you go, so you can stop and finish later.</li>
-        <li>Hints, steps and Desmos directions for every question open in the review after you submit.</li>
+        <li>Hints, steps and Desmos directions for every question open in the review after you submit, along with the Domain &amp; Range tutor tool on graph questions.</li>
       </ul>
       <p class="msg" id="startMsg" style="color:var(--bad);margin:0"></p>
+      <div id="codeBox" class="hidden" style="display:flex;flex-direction:column;gap:6px">
+        <label class="field" style="max-width:340px">Test code (optional)
+          <input id="codeIn" autocomplete="off" maxlength="12" placeholder="Leave blank for a new test" style="text-transform:uppercase;letter-spacing:.12em;font-size:20px">
+        </label>
+        <span style="font-size:15px;color:var(--muted)">Every test is new. To give a whole class the same test, share one code.</span>
+      </div>
       <div id="resumeBox" class="hidden" style="border:2px solid var(--teal);border-radius:10px;padding:14px;background:var(--teal-l)">
         <b>Pick up where you left off?</b>
         <div id="resumeInfo" style="margin:4px 0 10px"></div>
@@ -183,8 +190,9 @@
 
 <div id="lineReader" aria-hidden="true"><div class="shade a"></div><div class="win"></div><div class="shade b"></div></div>
 
-<script src="graphmod.js?v=20261212c"></script>
-<script src="player.js?v=20261212c"></script>
-<script>window.STAAR_V = '20261212c'; STAAR.load();</script>
+<script src="gen.js?v=20261212d"></script>
+<script src="graphmod.js?v=20261212d"></script>
+<script src="player.js?v=20261212d"></script>
+<script>window.STAAR_V = '20261212d'; STAAR.load();</script>
 </body>
 </html>

@@ -362,14 +362,29 @@
   var FORM = null, ITEMS = [], S = null, MODE = 'test', REVIEW = null;
   var TOOL = { hl: false, elim: false, dr: false, reader: false };
 
-  function freshState() {
-    return { f: FORM.id, i: 0, ans: ITEMS.map(function () { return null; }), flags: [], notes: [], hl: {}, elim: {}, dr: {} };
+  function freshState(seed) {
+    return { f: FORM.id, seed: seed || null, i: 0, ans: ITEMS.map(function () { return null; }), flags: [], notes: [], hl: {}, elim: {}, dr: {} };
   }
-  var saveTimer = null;
+  /* Build the question list. A generated form makes a new test from each
+     code; a fixed form ignores the code. */
+  function buildItems(seed) {
+    if (!FORM.generate) { ITEMS = FORM.items; return; }
+    ITEMS = FORM.generate(window.STAARGen.rng(FORM.id + ':' + seed));
+    ITEMS.forEach(function (it, k) { it.id = it.id || (FORM.id + '-' + seed + '-' + (k + 1)); });
+  }
+  /* Progress saves on this device after every answer. It goes to the
+     teacher sheet at most once a minute (and when the tab is hidden, and
+     on submit), so a class testing together stays far under the Apps
+     Script limit on simultaneous requests. */
+  var saveTimer = null, lastPush = 0, PUSH_EVERY = 60000;
   function persist() {
     if (MODE !== 'test') return;
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { try { window.Portal.staarSaveResume(clone(S)); } catch (e) {} }, 600);
+    saveTimer = setTimeout(function () {
+      var push = Date.now() - lastPush > PUSH_EVERY;
+      if (push) lastPush = Date.now();
+      try { window.Portal.staarSaveResume(clone(S), { push: push }); } catch (e) {}
+    }, 600);
   }
 
   /* ------------------------------------------------------------------ */
@@ -810,15 +825,16 @@
        synced attempt near 250 characters — see the size note in Code.gs. */
     var se = Object.keys(sum.se).map(function (k) { return k.replace(/^A\./, '') + ':' + sum.se[k][0] + '/' + sum.se[k][1]; }).join(',');
     var att = { t: Date.now(), f: FORM.id, s: sum.s, m: sum.m, c: sum.c, se: se };
+    if (S.seed) att.k = S.seed;   /* test code: rebuilds the exact questions */
     try { window.Portal.staarRecord(att); } catch (e) {}
     try {
       var all = JSON.parse(localStorage.getItem(DETAIL_KEY) || '{}');
-      all[att.t] = { f: FORM.id, ans: S.ans };
+      all[att.t] = { f: FORM.id, k: S.seed, ans: S.ans };
       var keys = Object.keys(all).sort(); while (keys.length > 12) delete all[keys.shift()];
       localStorage.setItem(DETAIL_KEY, JSON.stringify(all));
     } catch (e) {}
     clearTimeout(saveTimer);
-    REVIEW = { t: att.t, ans: S.ans.slice(), sum: sum };
+    REVIEW = { t: att.t, k: S.seed, ans: S.ans.slice(), sum: sum };
     showResults(REVIEW);
   }
   function showResults(rv) {
@@ -830,7 +846,7 @@
     $('#resScore').textContent = p + '%';
     $('#resPts').textContent = sum.s + ' of ' + sum.m + ' points';
     $('#resLow').classList.toggle('hidden', p >= 50);
-    $('#resDate').textContent = new Date(rv.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    $('#resDate').textContent = new Date(rv.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + (rv.k ? ' \u00b7 Test code ' + rv.k : '');
     var bars = $('#resBars'); bars.innerHTML = '';
     CATS.forEach(function (name, k) {
       var c = sum.c[k]; if (!c[1]) return;
@@ -1008,11 +1024,22 @@
   /* ------------------------------------------------------------------ */
   function startTest(state) {
     MODE = 'test';
-    S = state || freshState();
+    if (state) buildItems(state.seed);
+    else {
+      var code = FORM.generate ? (window.STAARGen.cleanCode($('#codeIn') && $('#codeIn').value) || window.STAARGen.newCode()) : null;
+      buildItems(code);
+      state = freshState(code);
+    }
+    S = state;
+    showCode();
     $('#toolsBar').classList.remove('reviewing');
     showScreen('item');
     render();
     persist();
+  }
+  function showCode() {
+    var tag = $('#codeTag');
+    if (tag) { tag.textContent = S && S.seed ? 'Test code ' + S.seed : ''; tag.classList.toggle('hidden', !(S && S.seed)); }
   }
   function begin() {
     var params = new URLSearchParams(location.search);
@@ -1020,18 +1047,31 @@
     if (rv) {
       var all = {}; try { all = JSON.parse(localStorage.getItem(DETAIL_KEY) || '{}'); } catch (e) {}
       var d = all[rv];
-      if (d && d.f === FORM.id) { S = freshState(); REVIEW = { t: +rv, ans: d.ans }; showResults(REVIEW); return; }
-      $('#startMsg').textContent = 'The question-by-question review for that test is saved on the device where it was taken. Your score is still in your test history.';
+      if (d && d.f === FORM.id && (d.k || !FORM.generate)) {
+        buildItems(d.k);
+        if (d.ans && d.ans.length === ITEMS.length) { S = freshState(d.k); REVIEW = { t: +rv, k: d.k, ans: d.ans }; showCode(); showResults(REVIEW); return; }
+      }
+      $('#startMsg').textContent = (d && d.f === FORM.id && !d.k) ? 'That test was taken before tests became generated, so its questions can\u2019t be shown again. Your score is still in your test history.' : 'The question-by-question review for that test is saved on the device where it was taken. Your score is still in your test history.';
     }
     var res = window.Portal.staarResume();
     showScreen('startScreen');
+    var urlCode = window.STAARGen ? window.STAARGen.cleanCode(params.get('code')) : null;
+    if (FORM.generate) {
+      $('#codeBox').classList.remove('hidden');
+      if (urlCode) $('#codeIn').value = urlCode;
+    }
     var resumeBox = $('#resumeBox');
-    if (res && res.f === FORM.id && res.ans && res.ans.length === ITEMS.length) {
+    var resOk = false;
+    if (res && res.f === FORM.id && res.ans) {
+      if (FORM.generate && res.seed) { buildItems(res.seed); resOk = res.ans.length === ITEMS.length; }
+      else if (!FORM.generate) resOk = res.ans.length === ITEMS.length;
+    }
+    if (resOk) {
       var n = ITEMS.filter(function (it, k) { return answered(it, res.ans[k]); }).length;
       resumeBox.classList.remove('hidden');
-      $('#resumeInfo').textContent = 'You answered ' + n + ' of ' + ITEMS.length + ' questions and stopped at question ' + ((res.i || 0) + 1) + '.';
+      $('#resumeInfo').textContent = 'You answered ' + n + ' of ' + ITEMS.length + ' questions and stopped at question ' + ((res.i || 0) + 1) + '.' + (res.seed ? ' (Test code ' + res.seed + ')' : '');
       $('#resumeBtn').onclick = function () { startTest(res); };
-      $('#startBtn').textContent = 'Start over';
+      $('#startBtn').textContent = 'Start a new test';
     } else if (res && res.f && res.f !== FORM.id) {
       var other = FORMS[res.f];
       $('#startMsg').textContent = 'You have an unfinished ' + (other ? other.title : 'practice test') + '. Starting this test replaces it.';
@@ -1042,7 +1082,7 @@
     var id = new URLSearchParams(location.search).get('form') || '';
     FORM = FORMS[id];
     if (!FORM) { document.body.innerHTML = '<div class="center card"><h1>Test not found</h1><p><a href="index.html">Back to STAAR practice tests</a></p></div>'; return; }
-    ITEMS = FORM.items;
+    buildItems('PREVIEW');
     var tier = TIERS[FORM.tier] || TIERS.meets;
     document.title = FORM.title + ' · STAAR practice';
     $('#formTitle').textContent = 'STAAR Algebra I practice';
@@ -1095,7 +1135,8 @@
     },
     /* exposed for tests and the form checker */
     _scoreItem: scoreItem, _gradeTyped: gradeTyped, _gradeGraph: gradeGraph, _parseExpr: parseExpr, _summarize: function (ans) { return summarize(ans); },
-    _setForm: function (id) { FORM = FORMS[id]; ITEMS = FORM.items; },
+    _setForm: function (id, seed) { FORM = FORMS[id]; buildItems(seed || 'TEST'); return ITEMS; },
+    _items: function () { return ITEMS; }, _state: function () { return S; },
     TIERS: TIERS, CATS: CATS
   };
 })();

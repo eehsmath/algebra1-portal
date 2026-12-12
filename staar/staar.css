@@ -268,3 +268,5 @@ td.keyOk{background:var(--ok-l)} td.keyBad{background:var(--bad-l)}
 .sgraph{max-width:100%; height:auto; touch-action:none; user-select:none; display:block}
 .sgPt{cursor:grab}
 @media (max-width:760px){ .sgModes{width:100%} .sgMode.on::after{display:none} }
+
+#codeIn::placeholder{text-transform:none; letter-spacing:normal; font-size:16px}
