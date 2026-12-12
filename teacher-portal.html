@@ -1,1232 +1,839 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Teacher Progress Report — EEHS Math</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Teacher tracker · EEHS Algebra 1 &amp; TSI</title>
 <style>
-  :root{
-    --bg:#eef3ff; --panel:#fff; --ui:#dfe6ff; --ink:#0f2340; --muted:#5b6f96;
-    --blue:#2f6cff; --vio:#8e78ff; --teal:#36c2a0; --gold:#f4a531;
-    --ok:#0b6b2f; --shadow:0 8px 20px rgba(25,40,80,.06);
-  }
-  *{box-sizing:border-box}
-  html,body{min-height:100dvh}
-  body{
-    margin:0; background:var(--bg); color:var(--ink); overflow:auto;
-    font-family:ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-  }
-  .wrap{width:min(1320px,100%); margin:18px auto; padding:0 12px;}
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');
+:root{
+  --slate:#1c2b36; --slate2:#2a3c48; --teal:#1a6a85; --teal-d:#0f4a5e; --teal-l:#e3f0f4;
+  --ink:#14232e; --muted:#50646f; --rule:#d5e0e6; --rule2:#c4d2da; --ground:#f3f6f8;
+  --ok:#0f6b3d; --ok-l:#e3f5ea; --err:#a3291a; --err-l:#fff4f2; --warn:#7a5300; --warn-l:#fff6dc;
+  --apr:#9a4a06; --mts:#1d4ed8; --mst:#6d28d9; --low:#c2410c;
+  --f:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--f); color:var(--ink); background:var(--ground); font-size:16px; line-height:1.45}
+button,input,select{font:inherit; color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+.hidden{display:none !important}
+.muted{color:var(--muted)}
+:focus-visible{outline:3px solid #f2b705; outline-offset:2px}
 
-  /* ---------- header (same shape as the student hub) ---------- */
-  .hdr{background:var(--panel); border:1px solid var(--ui); border-radius:18px; box-shadow:var(--shadow); padding:18px 20px; margin-bottom:14px;}
-  .hdr .toprow{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap}
-  .hdr h1{margin:0; font-size:clamp(22px,3.4vw,30px); font-weight:900; letter-spacing:.2px}
-  .hdr .sub{color:var(--muted); font-weight:700; font-size:14px; margin-top:4px}
-  .pills{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center}
-  .pill{display:inline-block; padding:7px 14px; border-radius:999px; border:1px solid var(--ui); background:#fff; font-weight:900; font-size:14px}
-  .pill b{color:var(--blue)}
-  .btn{height:40px; border-radius:12px; border:1px solid var(--ui); background:#fff; font-weight:900; padding:0 14px; cursor:pointer; font-family:inherit; font-size:14px; color:var(--ink)}
-  .btn.primary{border:0; background:linear-gradient(90deg,var(--blue),var(--teal)); color:#081635}
-  .btn.info{border:0; background:linear-gradient(90deg,#cfe0ff,#9bb9ff); color:#081635}
-  .btn:active{transform:translateY(1px)}
-  .btn:focus-visible, select:focus-visible, input:focus-visible{outline:3px solid #59c6ff; outline-offset:2px}
+/* header */
+.top{background:var(--slate); color:#fff}
+.topIn{max-width:1400px; margin:0 auto; padding:12px 24px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between}
+.ttl{font-weight:700; font-size:21px}
+.sub{font-size:13px; color:#b9c8d1}
+.course{display:flex; border:1px solid #50646f; border-radius:10px; overflow:hidden}
+.course button{min-height:42px; padding:0 16px; border:0; background:transparent; color:#fff; font-weight:700}
+.course button[aria-pressed="true"]{background:#fff; color:var(--slate)}
+.hdrBtns{display:flex; gap:8px}
+.hbtn{min-height:42px; padding:0 14px; border-radius:10px; border:1px solid #50646f; background:transparent; color:#fff; font-weight:700}
+.hbtn:hover{background:var(--slate2)}
+.views{max-width:1400px; margin:0 auto; padding:0 24px; display:flex; gap:4px; flex-wrap:wrap}
+.views button{min-height:46px; padding:0 18px; border:0; background:transparent; color:#cfdbe2; font-weight:700; font-size:16px; border-radius:10px 10px 0 0}
+.views button[aria-selected="true"]{background:var(--ground); color:var(--ink)}
 
-  .card{background:var(--panel); border:1px solid var(--ui); border-radius:18px; box-shadow:var(--shadow); padding:16px; margin-bottom:14px}
+.main{max-width:1400px; margin:0 auto; padding:20px 24px 48px; display:flex; flex-direction:column; gap:16px}
+.card{background:#fff; border:1px solid var(--rule); border-radius:14px; padding:18px 20px}
 
-  /* ---------- filter bar ---------- */
-  .filterBar{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end}
-  /* The three inputs carried hard min-widths (200/170/170) and the tab group is
-     inline-flex, so the row had a minimum width nothing could give ground on.
-     Three tabs happened to fit; the fourth pushed the row past the page and the
-     whole document went wide, which reads as the report "shifted right".
-     Letting the fields shrink and the tab group wrap removes the floor entirely,
-     so the row can no longer widen the page no matter how many tabs exist. */
-  .filterBar > .field{flex:1 1 170px; min-width:0}
-  .filterBar > .field input, .filterBar > .field select{min-width:0; width:100%}
-  .field{display:flex; flex-direction:column; gap:5px}
-  .field label{font-size:11px; font-weight:900; letter-spacing:.6px; color:var(--muted); text-transform:uppercase}
-  .field input, .field select{
-    height:40px; border:2px solid var(--ui); border-radius:10px; padding:0 12px;
-    font:800 13.5px/1 inherit; color:var(--ink); background:#fff; min-width:170px;
-  }
-  .field input{min-width:200px}
-  /* flex-wrap + max-width so the group can never push the filter row wider
-     than the page: with four tabs it no longer fits beside the three
-     min-width inputs on a narrower window, and inline-flex alone would
-     overflow rather than wrap. */
-  .viewSwitch{display:inline-flex; flex-wrap:wrap; max-width:100%; gap:4px; padding:4px; background:#eef3ff; border:1px solid var(--ui); border-radius:12px}
-  .viewBtn{border:0; background:transparent; font-family:inherit; font-weight:900; font-size:13px; color:var(--muted); padding:9px 14px; border-radius:8px; cursor:pointer; white-space:nowrap}
-  .viewBtn:hover{color:var(--ink)}
-  .viewBtn.is-active{background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(25,40,80,.1)}
-  .viewCaption{color:var(--muted); font-size:12.5px; font-weight:700; margin:10px 0 0}
+/* sign in */
+.login{max-width:460px; margin:40px auto; display:flex; flex-direction:column; gap:14px}
+.login h1{margin:0; font-size:26px}
+.field{display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700; color:var(--muted)}
+.field input, .field select{min-height:44px; padding:0 12px; border:1px solid var(--rule2); border-radius:10px; font-size:15px; background:#fff; color:var(--ink)}
+.login .field input{font-size:20px; min-height:52px}
+.check{display:flex; align-items:center; gap:10px; font-size:15px}
+.check input{width:20px; height:20px}
+.pbtn{min-height:48px; padding:0 22px; border-radius:10px; border:0; background:var(--teal); color:#fff; font-weight:700; font-size:16px}
+.pbtn:disabled{opacity:.5}
+.gbtn{min-height:44px; padding:0 16px; border-radius:10px; border:1px solid var(--rule2); background:#fff; font-weight:700; color:var(--ink)}
+.msg{min-height:22px; font-size:15px}
+.msg.err{color:var(--err)}
 
-  /* ---------- quick stat cards ---------- */
-  .statRow{display:flex; gap:10px; flex-wrap:wrap}
-  .statCard{flex:1; min-width:150px; background:#f7f9ff; border:1px solid var(--ui); border-radius:14px; padding:12px 14px}
-  .statCard .n{font-size:22px; font-weight:900; color:var(--ink); font-variant-numeric:tabular-nums}
-  .statCard .l{font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:2px}
+/* filters */
+.filters{display:flex; flex-wrap:wrap; gap:12px; align-items:end}
+.filters .grow{flex:1 1 220px}
+.caption{font-size:14px; color:var(--muted)}
+.banner{padding:10px 14px; border-radius:10px; font-size:15px}
+.banner.warn{background:var(--warn-l); color:var(--warn); border:1px solid #f0d58a}
+.banner.err{background:var(--err-l); color:var(--err); border:1px solid #f2c9c2}
 
-  /* ---------- table ---------- */
-  .warnBanner{
-    background:#fff8e8; border:1px solid #ffe38a; color:#7a5a00; font-weight:800; font-size:12.5px;
-    border-radius:10px; padding:8px 12px; margin-bottom:12px;
-  }
-  .tableWrap{overflow-x:auto}
-  table{width:100%; border-collapse:collapse; font-size:13.5px; min-width:820px}
-  th{
-    text-align:left; font-size:11px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted);
-    padding:9px 10px; border-bottom:2px solid #edf2ff; white-space:nowrap; cursor:pointer; user-select:none;
-  }
-  th:hover{color:var(--ink)}
-  th.active{color:var(--blue)}
-  th .arrow{font-size:9px; margin-left:3px}
-  td{padding:9px 10px; border-bottom:1px solid #f1f5ff; font-weight:800}
-  td.num{font-variant-numeric:tabular-nums}
-  td.muted{color:var(--muted); font-weight:700}
-  tr.rosterRow:hover td{background:#f8faff}
-  tr.stdRow td:first-child{border-left:3px solid var(--vio)}
+/* stat tiles */
+.stats{display:flex; flex-wrap:wrap; gap:12px}
+.stat{flex:1 1 190px; background:#fff; border:1px solid var(--rule); border-radius:12px; padding:14px 16px}
+.stat .l{font-size:13px; font-weight:700; color:var(--muted)}
+.stat .n{font-size:28px; font-weight:700; line-height:1.2}
+.stat .s{font-size:13px; color:var(--muted)}
+.stat.key{border:2px solid var(--teal)} .stat.key .l{color:var(--teal-d)}
+.stat.bad{background:var(--err-l); border-color:#f2c9c2} .stat.bad .l{color:var(--err)}
 
-  .mbarWrap{display:flex; align-items:center; gap:8px}
-  .mbar{height:6px; border-radius:999px; background:#edf2ff; overflow:hidden; width:70px; flex:none}
-  .mbar i{display:block; height:100%; border-radius:999px; background:var(--blue)}
+/* tables */
+.tableWrap{background:#fff; border:1px solid var(--rule); border-radius:14px; overflow:auto}
+table.t{border-collapse:separate; border-spacing:0; width:100%; font-size:15px}
+table.t th, table.t td{padding:10px 12px; border-bottom:1px solid #e3eaee; text-align:left; vertical-align:middle; white-space:nowrap}
+table.t thead th{background:#f3f6f8; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; position:sticky; top:0; z-index:1; cursor:pointer; user-select:none}
+table.t thead th.active{color:var(--teal-d)}
+table.t thead th .arrow{margin-left:4px; font-size:10px}
+table.t tbody tr:last-child td{border-bottom:0}
+table.t tbody tr.row:hover td{background:#f8fbfd}
+td.num, th.num{text-align:right}
+.who b{display:block} .who span{font-size:13px; color:var(--muted)}
+.bar{display:flex; align-items:center; gap:8px; min-width:130px}
+.bar i{display:block; flex:1; height:8px; border-radius:999px; background:#e6edf1; overflow:hidden; position:relative}
+.bar i::after{content:''; position:absolute; left:0; top:0; bottom:0; width:var(--w); background:var(--teal)}
+.chip{display:inline-block; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap}
+.chip.ok{background:var(--teal-l); color:var(--teal-d)}
+.chip.low{background:var(--err-l); color:var(--err)}
+.chip.none{background:#f0f2f4; color:var(--muted)}
+.chip.prog{background:var(--warn-l); color:var(--warn)}
+.chip.done{background:var(--ok-l); color:var(--ok)}
+.tier{font-weight:700}
+.lowTxt{color:var(--err); font-weight:700}
+.xbtn{width:34px; height:34px; border-radius:8px; border:1px solid var(--rule2); background:#fff; font-weight:700; font-size:18px; line-height:1}
+.xbtn[aria-expanded="true"]{background:var(--teal); color:#fff; border-color:var(--teal)}
+tr.expand td{background:#f7fafc; white-space:normal; padding:14px 16px 18px}
+.mini{border-collapse:collapse; width:100%; font-size:14px; background:#fff; border:1px solid var(--rule); border-radius:8px}
+.mini th, .mini td{padding:7px 10px; border-bottom:1px solid #e9eef1; text-align:left}
+.mini th{background:#f3f6f8; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em}
+.miniH{font-weight:700; margin:4px 0 8px}
+.miniGrid{display:grid; grid-template-columns:1fr; gap:18px}
+.miniGrid > div, tr.expand td > .mini{min-width:0; overflow-x:auto}
+.del{width:30px; height:30px; border-radius:6px; border:1px solid #f2c9c2; background:#fff; color:var(--err); font-weight:700}
+.del:hover{background:var(--err-l)}
+.code{font-family:ui-monospace, Menlo, Consolas, monospace; font-weight:700; letter-spacing:.08em}
+.copy{min-height:30px; padding:0 10px; border-radius:6px; border:1px solid var(--rule2); background:#fff; font-size:13px; font-weight:700}
 
-  /* ---------- per-row expand/collapse (Summary view only) ---------- */
-  th.expandHead{cursor:default}
-  td.expandCell{text-align:center; padding:6px 10px}
-  .expandBtn{
-    width:26px; height:26px; border-radius:8px; border:1px solid var(--ui); background:#fff;
-    font-family:inherit; font-weight:900; font-size:15px; line-height:1; color:var(--blue); cursor:pointer;
-  }
-  .expandBtn:hover{background:#eef4ff; border-color:#c3d0ff}
-  .expandBtn.is-open{background:var(--blue); border-color:var(--blue); color:#fff}
-  tr.expandRow td{background:#f7f9ff; border-bottom:1px solid #e5edff; padding:10px 14px 14px}
-  .miniDetailTable{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:4px}
-  .miniDetailTable th{
-    font-size:10px; padding:6px 8px; border-bottom:1px solid #dfe6ff; cursor:default; white-space:nowrap;
-  }
-  .miniDetailTable td{padding:6px 8px; border-bottom:1px solid #eef2ff; font-weight:800}
-  .miniDetailEmpty{color:var(--muted); font-weight:700; font-size:12.5px; padding:4px 2px}
-  .miniPracticeBlock{background:#f5f2ff; border:1px solid #e0d6ff; border-radius:10px; padding:9px 12px; margin-bottom:8px}
-  .miniPracticeRow{font-size:12.5px; font-weight:800}
-  .miniPracticeRow + .miniPracticeRow{margin-top:6px}
-  .miniLabel{display:inline-block; min-width:96px; font-size:10px; font-weight:900; letter-spacing:.5px; text-transform:uppercase; color:var(--vio)}
-  .testCode{
-    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px;
-    background:#f2f5fc; border:1px solid var(--ui); border-radius:6px; padding:2px 7px;
-    letter-spacing:.3px; user-select:all;
-  }
-  .copyCodeBtn{
-    height:24px; border-radius:7px; border:1px solid var(--ui); background:#fff;
-    font-family:inherit; font-weight:900; font-size:11.5px; padding:0 9px; cursor:pointer; color:var(--blue);
-  }
-  .copyCodeBtn:hover{background:#eef4ff; border-color:#c3d0ff}
-  .clearItemBtn{
-    width:24px; height:24px; border-radius:7px; border:1px solid #f3c9c9; background:#fff;
-    font-family:inherit; font-weight:900; font-size:14px; line-height:1; color:#c23a3a; cursor:pointer;
-  }
-  .clearItemBtn:hover{background:#fff0f0; border-color:#e59a9a}
-  .clearItemBtn[disabled]{opacity:.5; cursor:default}
-
-  .chip-ok{color:var(--ok); background:#eafff2; border:1px solid #bfeacc; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:900; white-space:nowrap}
-  .chip-prog{color:#7a5a00; background:#fff9d6; border:1px solid #ffe38a; border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:900; white-space:nowrap}
-  .chip-none{color:var(--muted); background:#f2f5fc; border:1px solid var(--ui); border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:900; white-space:nowrap}
-  .warnDot{display:inline-block; width:7px; height:7px; border-radius:50%; background:#e5484d; margin-left:6px; vertical-align:2px; cursor:help}
-
-  .state{padding:46px 20px; text-align:center; color:var(--muted); font-weight:700}
-  .chooserPrompt{padding:64px 20px; text-align:center}
-  .chooserPrompt h2{margin:0 0 10px; font-size:23px; font-weight:900; color:var(--ink)}
-  .chooserPrompt p{margin:0; color:var(--muted); font-weight:700; font-size:14.5px}
-  .state.err{color:#b21f2d}
-  .state h3{color:var(--ink); margin:0 0 6px; font-size:17px}
-
-  .foot{color:var(--muted); font-size:12px; font-weight:700; margin-top:8px; text-align:center}
-
-  @media (max-width:700px){
-    .filterBar{flex-direction:column; align-items:stretch}
-    .field select, .field input{min-width:0; width:100%}
-  }
+/* STAAR view */
+.formChips{display:flex; flex-wrap:wrap; gap:8px}
+.formChip{min-height:42px; padding:0 14px; border-radius:10px; border:2px solid var(--c); background:#fff; color:var(--c); font-weight:700}
+.formChip[aria-pressed="true"]{background:var(--c); color:#fff}
+.formChip small{font-weight:400; opacity:.85; margin-left:4px}
+.two{display:flex; flex-wrap:wrap; gap:16px}
+.two > *{flex:1 1 440px; min-width:0}
+.catRow{display:grid; grid-template-columns:minmax(0,1fr) 60px; gap:4px 10px; align-items:center; font-size:15px; margin:8px 0}
+.catBar{grid-column:1/-1; height:12px; border-radius:999px; background:#e6edf1; overflow:hidden}
+.catBar i{display:block; height:100%; background:var(--teal)} .catBar i.low{background:var(--low)}
+.linkish{border:0; background:none; color:var(--teal); text-decoration:underline; padding:0; font-weight:700}
+.names{font-size:14px; color:var(--muted); white-space:normal}
+.empty{padding:28px; text-align:center; color:var(--muted)}
+.empty h2{color:var(--ink); font-size:20px; margin:0 0 6px}
+.state{padding:24px; text-align:center}
+.state.err{color:var(--err)}
+.foot{font-size:13px; color:var(--muted)}
+@media (max-width:700px){ .topIn, .views, .main{padding-left:12px; padding-right:12px} .miniGrid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <div class="hdr">
-    <div class="toprow">
-      <div>
-        <h1>Teacher Progress Report</h1>
-        <div class="sub">Whole-roster view, read live from the student sync sheet — no login, everyone with this link can see it.</div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap">
-        <button class="btn" id="refreshBtn">&#8635; Refresh</button>
-        <button class="btn info" id="csvBtn">Download CSV</button>
-      </div>
+<header class="top">
+  <div class="topIn">
+    <div>
+      <div class="ttl">Teacher tracker</div>
+      <div class="sub" id="subLine">EEHS Algebra 1 &amp; TSI &middot; live from the student sync sheet</div>
     </div>
-    <div class="pills" id="pillsRow"></div>
-    <div class="viewSwitch" id="subjectSwitch" role="tablist" aria-label="Subject" style="margin-top:10px">
-      <button class="viewBtn is-active" data-subject="algebra" role="tab">Algebra 1</button>
-      <button class="viewBtn" data-subject="tsi" role="tab">TSI</button>
+    <div class="course" role="group" aria-label="Course" id="courseSwitch">
+      <button type="button" data-subject="algebra" aria-pressed="true">Algebra 1</button>
+      <button type="button" data-subject="tsi" aria-pressed="false">TSI</button>
+    </div>
+    <div class="hdrBtns">
+      <button type="button" class="hbtn" id="refreshBtn">&#8635; Refresh</button>
+      <button type="button" class="hbtn" id="signOutBtn">Sign out</button>
     </div>
   </div>
+  <nav class="views" id="viewNav" role="tablist" aria-label="Tracker views"></nav>
+</header>
 
-  <div class="card" id="filterCard" style="display:none">
-    <div class="filterBar">
-      <div class="field">
-        <label for="qInput">Search</label>
-        <input id="qInput" placeholder="Student name or ID…" autocomplete="off" />
-      </div>
-      <div class="field">
-        <label for="teacherSel">Teacher</label>
-        <select id="teacherSel"></select>
-      </div>
-      <div class="field">
-        <label for="classSel">Class period</label>
-        <select id="classSel"></select>
-      </div>
-      <div class="field">
-        <label for="activitySel" title="Active = practice or test activity in the last 3 hours">Show</label>
-        <select id="activitySel" title="Active = practice or test activity in the last 3 hours">
-          <option value="" selected>Choose…</option>
-          <option value="active">Active now</option>
-          <option value="all">All students</option>
-        </select>
-      </div>
-      <div style="flex:1"></div>
-      <div class="viewSwitch" role="tablist" aria-label="Report view">
-        <button class="viewBtn is-active" data-view="summary" role="tab">Summary</button>
-        <button class="viewBtn" data-view="detail" role="tab">Detail</button>
-        <button class="viewBtn" data-view="crc" role="tab" id="crcTab" style="display:none">Practice tests</button>
-      </div>
+<main class="main">
+  <section id="login" class="login card hidden" aria-labelledby="loginH">
+    <h1 id="loginH">Teacher sign in</h1>
+    <p style="margin:0" class="muted">Student progress is private. Enter the teacher password to open the tracker.</p>
+    <form id="loginForm" style="display:flex;flex-direction:column;gap:14px">
+      <label class="field">Password<input id="pw" type="password" autocomplete="current-password" required></label>
+      <label class="check"><input type="checkbox" id="remember"> Keep me signed in on this computer</label>
+      <div class="msg" id="loginMsg" role="status"></div>
+      <div><button type="submit" class="pbtn" id="loginBtn">Open tracker</button></div>
+    </form>
+    <p style="margin:0;font-size:13px" class="muted">Only use &ldquo;keep me signed in&rdquo; on your own computer, not a shared or student one.</p>
+  </section>
+
+  <div id="stateArea"></div>
+
+  <section id="app" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+    <div id="pwBanner"></div>
+    <div class="filters">
+      <label class="field">Show
+        <select id="showSel"><option value="active">Active now</option><option value="all">All students</option></select></label>
+      <label class="field grow">Find a student<input id="qInput" type="search" placeholder="Name or ID" autocomplete="off"></label>
+      <label class="field">Teacher<select id="teacherSel"></select></label>
+      <label class="field">Class period<select id="classSel"></select></label>
+      <label class="check gbtn" id="lowWrap" style="min-height:44px"><input type="checkbox" id="lowOnly"> Low test scores only</label>
+      <button type="button" class="gbtn" id="csvBtn">Download CSV</button>
     </div>
-    <div class="viewCaption" id="viewCaption"></div>
-    <div class="viewSwitch" id="detailModeSwitch" role="tablist" aria-label="Detail layout" style="display:none; margin-top:8px">
-      <button class="viewBtn is-active" data-detail-mode="grouped" role="tab">Grouped by student</button>
-      <button class="viewBtn" data-detail-mode="flat" role="tab">Flat (sort by standard)</button>
-    </div>
-  </div>
-
-  <div class="card" id="statCardWrap" style="display:none">
-    <div class="statRow" id="statRow"></div>
-  </div>
-
-  <div class="card" id="tableCard">
-    <div id="stateArea"></div>
+    <div class="caption">Active now = practice or test work in the last 3 hours. Searching for a student or picking a teacher or period shows everyone who matches, active or not.</div>
     <div id="warnBanner"></div>
-    <div class="tableWrap" id="tableWrap" style="display:none">
-      <table>
-        <thead id="repHead"></thead>
-        <tbody id="repRows"></tbody>
-      </table>
-    </div>
-  </div>
+    <div class="stats" id="statRow"></div>
+    <div id="viewArea"></div>
+    <div class="foot" id="footNote">Click a column heading to sort. Use + on a row to see that student&rsquo;s detail.</div>
+  </section>
+</main>
 
-  <div class="foot">Click any column header to sort by it. Standards with zero attempts are left out of the Detail view, same as the student-side report.</div>
-</div>
-
-<script src="portal.js?v=20260913b"></script>
+<script src="portal.js?v=20261212d"></script>
 <script src="https://eehsmath.github.io/tsi-portal/portal-tsi.js?v=20260913c"></script>
 <script>
-(function(){
+(function () {
   'use strict';
-  var $ = function(s){ return document.querySelector(s); };
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function pct(x){ return Math.round((x||0)*100)+'%'; }
-  function fmtDate(ms){
+  /* =====================================================================
+     TEACHER TRACKER
+     All requests go to the same Apps Script deployment as portal.js. The
+     report and the delete tool are POSTs that carry the teacher password
+     (Code.gs job 6 checks it against a stored hash). The password stays in
+     this tab (sessionStorage), or on this computer only if "keep me
+     signed in" is checked (localStorage).
+     ===================================================================== */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwvP9DR8ZfNloUR0Mn1IogfjyPB1kZKTP_ss1o8-sivIY2EYCIR9WBOoY5aX8qHRLnrCQ/exec';
+  var KEY_NAME = 'eehsTeacherKey.v1';
+
+  var $ = function (s) { return document.querySelector(s); };
+  function $all(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pct(x) { return Math.round((x || 0) * 100) + '%'; }
+  function fmtDate(ms) {
     if (!ms) return '—';
-    var d = new Date(ms), y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'),
-        day = String(d.getDate()).padStart(2,'0');
-    return y+'-'+m+'-'+day;
+    var d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + '/' + String(d.getFullYear()).slice(2);
+  }
+  function ago(ms) {
+    if (!ms) return 'Never';
+    var m = Math.round((Date.now() - ms) / 60000);
+    if (m < 2) return 'Now';
+    if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60); if (h < 24) return h + ' hr ago';
+    var d = Math.round(h / 24); if (d < 14) return d + ' day' + (d > 1 ? 's' : '') + ' ago';
+    return fmtDate(ms);
   }
 
-  /* =====================================================================
-     CONFIG — this is the SAME Apps Script URL as SYNC_URL in portal.js
-     (the report is a ?report=all branch added directly into Code.gs's
-     existing doGet, not a separate deployment). Paste the same /exec URL
-     here. This page must sit next to portal.js (same folder as
-     index.html) so the <script src="portal.js"> tag below resolves.
-     ===================================================================== */
-  var REPORT_URL = 'https://script.google.com/macros/s/AKfycbwvP9DR8ZfNloUR0Mn1IogfjyPB1kZKTP_ss1o8-sivIY2EYCIR9WBOoY5aX8qHRLnrCQ/exec';
+  /* ---------------- password ---------------- */
+  function getKey() { try { return sessionStorage.getItem(KEY_NAME) || localStorage.getItem(KEY_NAME) || ''; } catch (e) { return ''; } }
+  function setKey(k, remember) {
+    try { sessionStorage.setItem(KEY_NAME, k); if (remember) localStorage.setItem(KEY_NAME, k); else localStorage.removeItem(KEY_NAME); } catch (e) {}
+  }
+  function clearKey() { try { sessionStorage.removeItem(KEY_NAME); localStorage.removeItem(KEY_NAME); } catch (e) {} }
 
+  /* POST to Code.gs. text/plain keeps it a simple request (no CORS preflight). */
+  function api(body) {
+    body.teacherKey = getKey();
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), cache: 'no-store' })
+      .then(function (r) {
+        return r.text().then(function (text) {
+          try { return JSON.parse(text); }
+          catch (e) { throw new Error('the server sent back something that isn’t data (starts with “' + text.slice(0, 40) + '”)'); }
+        });
+      });
+  }
+
+  /* ---------------- courses ---------------- */
   var PORTALS = {
-    algebra: { key: 'algebra', label: 'Algebra 1', api: Portal,
-               ready: Portal.REGISTRY.filter(function(r){ return r.status === 'ready'; }) },
-    tsi:     { key: 'tsi',     label: 'TSI',       api: TSIPortal,
-               ready: TSIPortal.REGISTRY.filter(function(r){ return r.status === 'ready'; }) }
+    algebra: { key: 'algebra', label: 'Algebra 1', api: Portal, ready: Portal.REGISTRY.filter(function (r) { return r.status === 'ready'; }),
+               views: [['roster', 'Roster'], ['standards', 'Standards'], ['staar', 'STAAR tests']] },
+    tsi:     { key: 'tsi', label: 'TSI', api: TSIPortal, ready: TSIPortal.REGISTRY.filter(function (r) { return r.status === 'ready'; }),
+               views: [['roster', 'Roster'], ['standards', 'Standards'], ['crc', 'Practice tests']] }
   };
-  var subject = 'algebra';          // 'algebra' | 'tsi' — which registry/API drives every rollup below
-  function activePortal(){ return PORTALS[subject]; }
+  var subject = 'algebra', view = 'roster';
+  function P() { return PORTALS[subject]; }
+  var cache = { algebra: null, tsi: null };
+  var raw = [];
+  var expanded = {};
+  var sortState = {};
+  var detailGrouped = true;
+  var staarForm = null, staarOpenSE = null;
+  var passwordSet = true;
 
-  var expandedIds = {};   // student id -> true while its Summary row is expanded inline
-
-  var studentsBySubject = { algebra: null, tsi: null };  // cache: null = not fetched yet for that tab
-  var raw = [];               // current subject's students, with rollups already attached
-  var view = 'summary';       // 'summary' | 'detail' | 'crc'  (crc is TSI-only)
-  var sortState = { summary: {key:'name', dir:1}, detail: {key:'name', dir:1}, crc: {key:'score', dir:-1} };
-
-  var VIEW_CAPTIONS = {
-    summary: 'One row per student — overall roll-up across every standard. Click the <b>+</b> at the end of a row to spot-check that one student\u2019s per-standard detail without leaving Summary; click it again to collapse. Switch to Detail to see every student\u2019s breakdown at once instead.',
-    detail:  'One row per student per standard they\u2019ve started \u2014 sort by \u201cStandard\u201d to compare the whole filtered group on one topic at a time.',
-    crc:     'One row per student with practice-test activity. <b>Only finished tests are counted</b> \u2014 a test still in progress shows as a chip and adds nothing to Raw or the strand columns until the student completes it. These numbers stay separate from Mastered/Progress on purpose: the test targets roughly 50% difficulty, so folding it into standards mastery would understate what students know. Sort by <b>Weakest</b> or a strand column to group students who need the same reteach. A <b>*</b> marks older records where the count may include unfinished work.'
-  };
+  /* 10 lowest-performing Algebra I readiness SEs on STAAR, 2021-2025 (statewide). */
+  var HARD = ['A.11B', 'A.3D', 'A.5C', 'A.7C', 'A.6A', 'A.9C', 'A.2I', 'A.5A', 'A.2A', 'A.8A'];
+  var HARD_NAMES = { 'A.11B': 'Laws of exponents', 'A.3D': 'Graph linear inequalities', 'A.5C': 'Solve systems', 'A.7C': 'Quadratic transformations',
+    'A.6A': 'Quadratic domain & range', 'A.9C': 'Write exponential functions', 'A.2I': 'Write systems from situations', 'A.5A': 'Solve linear equations',
+    'A.2A': 'Linear domain & range', 'A.8A': 'Solve quadratic equations' };
+  var CATS = ['Number & algebraic methods', 'Describing & graphing linear', 'Writing & solving linear', 'Quadratic functions', 'Exponential functions'];
+  var TIERS = [['approaches', 'Approaches', 'var(--apr)'], ['meets', 'Meets', 'var(--mts)'], ['masters', 'Masters', 'var(--mst)']];
+  var FORMS = []; TIERS.forEach(function (t) { [25, 50].forEach(function (n) { FORMS.push({ id: t[0] + '-' + n, tier: t[0], name: t[1] + ' · ' + n, color: t[2] }); }); });
+  function formName(f) { for (var i = 0; i < FORMS.length; i++) if (FORMS[i].id === f) return FORMS[i].name; return f; }
+  var LOW = 0.5;
 
   /* ---------------- data shaping ---------------- */
+  function normalizeData(d) { if (!d || typeof d !== 'object') d = {}; if (!d.skills || typeof d.skills !== 'object') d.skills = {}; return d; }
 
-  function normalizeData(d){
-    if (!d || typeof d !== 'object') return {skills:{}};
-    if (!d.skills || typeof d.skills !== 'object') d.skills = {};
-    return d;
-  }
-
-  /* One student's roll-up across every READY standard — same math as the
-     student-side report (Portal.totals()), just parameterized over an
-     explicit data blob instead of always reading this device's own. */
-  function overallFor(d){
-    var p = activePortal();
-    var a=0, c=0, mastered=0, progSum=0, hints=0, last=0;
-    p.ready.forEach(function(r){
+  function overallFor(d) {
+    var p = P(), a = 0, c = 0, mastered = 0, progSum = 0, hints = 0, last = 0;
+    p.ready.forEach(function (r) {
       var st = p.api.statsForD(d, r);
-      a += st.attempts; c += st.correct;
-      if (st.mastered) mastered += 1;
-      progSum += st.progress; hints += st.hints;
-      if (st.last > last) last = st.last;
+      a += st.attempts; c += st.correct; if (st.mastered) mastered++; progSum += st.progress; hints += st.hints; if (st.last > last) last = st.last;
     });
-    return {
-      attempts:a, correct:c, mastered:mastered, total:p.ready.length,
-      progress: p.ready.length ? progSum/p.ready.length : 0,
-      hints:hints, last:last, accuracy: a ? c/a : 0
-    };
+    var focus = 0;
+    if (subject === 'algebra') HARD.forEach(function (id) { if (Portal.computeStats(d.skills[id]).mastered) focus++; });
+    return { attempts: a, correct: c, mastered: mastered, total: p.ready.length, progress: p.ready.length ? progSum / p.ready.length : 0, hints: hints, last: last, accuracy: a ? c / a : 0, focus: focus };
   }
 
-  /* Recompute every loaded student's rollup for whichever subject is active.
-     Cheap (pure in-memory math over already-fetched data), so this runs on
-     every subject-toggle click with no refetch. */
-  function recomputeOverall(){
-    raw.forEach(function(s){
-      s.overall = overallFor(s.d);
-      /* TSI only — the Algebra 1 portal has no adaptive practice test. */
-      s.crc = (subject === 'tsi') ? crcFor(s.d) : null;
-    });
+  /* STAAR practice tests (Algebra 1): d.staar is the per-attempt summary log
+     ({t, f, s, m, c:[[earned,possible]x5], se:"12B:1/1,…", k: test code}),
+     d.staarResume one unfinished test. */
+  function parseSE(str) {
+    var out = {};
+    String(str || '').split(',').forEach(function (p) { var m = /^([0-9A-Z]+):(\d+)\/(\d+)$/.exec(p); if (m) out['A.' + m[1]] = [+m[2], +m[3]]; });
+    return out;
+  }
+  function staarFor(d) {
+    var log = (Array.isArray(d.staar) ? d.staar : []).filter(function (a) { return a && a.f && a.m; }).sort(function (a, b) { return a.t - b.t; });
+    log.forEach(function (a) { a.p = a.s / a.m; a.seMap = parseSE(a.se); });
+    var r = d.staarResume, open = null;
+    if (r && !r.cleared && r.ans && r.at && Date.now() - r.at < 14 * 86400000) open = { f: r.f, answered: r.ans.filter(function (x) { return x != null; }).length, total: r.ans.length, at: r.at };
+    var tier = {};
+    log.forEach(function (a) { var tr = a.f.split('-')[0]; if (tier[tr] == null || a.p > tier[tr]) tier[tr] = a.p; });
+    var latest = log.length ? log[log.length - 1] : null;
+    return { log: log, latest: latest, tier: tier, open: open, low: !!(latest && latest.p < LOW), last: Math.max(latest ? latest.t : 0, open ? open.at : 0) };
   }
 
-  function loadStudents(portalKey, list){
-    var processed = list.map(function(s){
-      var d = normalizeData(s.data);
-      return {
-        id: s.id, name: s.name || '', teacher: s.teacher || '',
-        klass: (s['class'] != null ? s['class'] : '') || '',
-        updated: s.updated || '', parseError: !!s.parseError,
-        d: d
-      };
-    });
-    studentsBySubject[portalKey] = processed;
-    if (subject !== portalKey) return;   // user switched away before this fetch landed — cache it, don't render it
-    raw = processed;
-    recomputeOverall();
-    buildFilterOptions();
-    renderAll();
-  }
-
-  /* ---------------- filters ---------------- */
-
-  function optionCounts(field){
-    var m = {};
-    raw.forEach(function(s){ var v = s[field] || '(unassigned)'; m[v] = (m[v]||0) + 1; });
-    return m;
-  }
-  function buildFilterOptions(){
-    [['teacherSel','teacher','All teachers'], ['classSel','klass','All periods']].forEach(function(spec){
-      var sel = $('#'+spec[0]), field = spec[1], allLabel = spec[2];
-      var counts = optionCounts(field);
-      var keys = Object.keys(counts).sort();
-      var cur = sel.value;
-      sel.innerHTML = '<option value="">'+allLabel+' ('+raw.length+')</option>' +
-        keys.map(function(k){ return '<option value="'+esc(k)+'">'+esc(k)+' ('+counts[k]+')</option>'; }).join('');
-      if (keys.indexOf(cur) !== -1) sel.value = cur;
-    });
-  }
-  /* Nothing renders until the teacher actually picks something — with a
-     couple hundred students, a default list (even "active only") turned out
-     to still not be the useful starting point in the classroom. hasChosen()
-     is the single gate render() checks before showing the table at all;
-     typing a search or picking Teacher/Class counts as choosing, same as
-     explicitly picking a Show option. */
-  function hasChosen(){
-    return !!($('#qInput').value || '').trim() || !!$('#teacherSel').value ||
-           !!$('#classSel').value || !!$('#activitySel').value;
-  }
-  /* Most recent of standards-practice activity and (TSI) CRC test activity,
-     since a student mid-practice-test wouldn't show as active by
-     standards-practice timestamps alone — exactly the moment "Active now"
-     needs to catch during a testing session. */
-  var ACTIVE_WINDOW_HOURS = 3;
-  function lastActiveTs(s){
-    return Math.max(s.overall.last || 0, (s.crc && s.crc.last) || 0);
-  }
-  function filteredStudents(){
-    var q = ($('#qInput').value || '').trim().toLowerCase();
-    var t = $('#teacherSel').value, c = $('#classSel').value;
-    var activeOnly = $('#activitySel').value === 'active';
-    var cutoff = Date.now() - ACTIVE_WINDOW_HOURS * 3600000;
-    return raw.filter(function(s){
-      if (t && (s.teacher || '(unassigned)') !== t) return false;
-      if (c && (s.klass || '(unassigned)') !== c) return false;
-      if (q && s.name.toLowerCase().indexOf(q) === -1 && String(s.id).indexOf(q) === -1) return false;
-      if (activeOnly && !q && !t && !c && lastActiveTs(s) < cutoff) return false;
-      return true;
-    });
-  }
-
-  /* ---------------- sorting ---------------- */
-
-  function sortRows(rows, dir, get){
-    rows.sort(function(a,b){
-      var va = get(a), vb = get(b);
-      if (typeof va === 'string'){ va = va.toLowerCase(); vb = vb.toLowerCase(); }
-      if (va < vb) return -1*dir;
-      if (va > vb) return 1*dir;
-      return 0;
-    });
-    return rows;
-  }
-
-  /* ---------------- column models ---------------- */
-
-  /* ===================================================================
-     ADAPTIVE PRACTICE TEST (TSI only)
-     -------------------------------------------------------------------
-     These results deliberately live OUTSIDE the registry: the test targets
-     roughly 50% difficulty by design, so folding it into mastery would drag
-     every standard's recent-accuracy down. That is why nothing below ever
-     touches overallFor() — the two sets of numbers stay separate on purpose.
-
-     Two sources, because older records only have the first:
-       skills['CRC.TEST']  — tests taken, tests passed, and `lv`, a 1-5 score
-                             BAND. Always present once a test is finished.
-       data.tests[]        — the full per-attempt log with exact scores and
-                             dates. Only present for tests synced after the
-                             Apps Script mergeData_ fix; earlier attempts had
-                             this stripped at the server, so we fall back to
-                             the band and report a range instead of a number.
-     =================================================================== */
-  var CRC_STRANDS = [
-    { key:'AR',  id:'CRC.AR'  }, { key:'QR',  id:'CRC.QR'  },
-    { key:'PSR', id:'CRC.PSR' }, { key:'GSR', id:'CRC.GSR' }
-  ];
-
-  var RESUME_MAX_AGE_DAYS = 14;   // must match getResume() in portal-tsi.js
-
-  /* An unfinished test in the resume slot. Not counted anywhere — shown as its
-     own "in progress" state so a teacher can see who is mid-test without that
-     work inflating anyone's totals. Mirrors the client's expiry rule so a
-     lapsed test stops showing here too, even before the student next loads
-     the hub and it gets reaped for real. */
-  function openTestFor(d){
+  /* ---------------- TSI practice test (unchanged rules from the classic tracker) ---------------- */
+  var CRC_STRANDS = [{ key: 'AR', id: 'CRC.AR' }, { key: 'QR', id: 'CRC.QR' }, { key: 'PSR', id: 'CRC.PSR' }, { key: 'GSR', id: 'CRC.GSR' }];
+  var RESUME_MAX_AGE_DAYS = 14;
+  function openTestFor(d) {
     var r = d && d.resume;
     if (!r || r.cleared || !r.at) return null;
     if ((Date.now() - r.at) > RESUME_MAX_AGE_DAYS * 86400000) return null;
     var n = r.n || (Array.isArray(r.picks) ? r.picks.length : 0);
-    if (!n) return null;
-    return { answered: n, at: r.at };
+    return n ? { answered: n, at: r.at } : null;
   }
-
-  function crcFor(d){
-    d = d || {};
-    var skills = d.skills || {};
-    var t = skills['CRC.TEST'];
-    var log = Array.isArray(d.tests) ? d.tests.slice().sort(function(x,y){ return (x.t||0)-(y.t||0); }) : [];
-    var open = openTestFor(d);
-
-    /* Counts come from the per-attempt log when we have it, because that is
-       finished tests only, by construction. Records from before the sync fix
-       have no log, so we fall back to the CRC.* counters and mark them — those
-       may still include questions from tests that were never finished. */
-    var strands = {}, items = 0, correct = 0, weakest = null, last = 0, estimated = false;
-
-    if (log.length){
-      CRC_STRANDS.forEach(function(c){ strands[c.key] = { c:0, n:0, acc:0 }; });
-      log.forEach(function(e){
+  function crcFor(d) {
+    var skills = d.skills || {}, t = skills['CRC.TEST'];
+    var log = Array.isArray(d.tests) ? d.tests.slice().sort(function (x, y) { return (x.t || 0) - (y.t || 0); }) : [];
+    var open = openTestFor(d), strands = {}, items = 0, correct = 0, weakest = null, last = 0, estimated = false;
+    if (log.length) {
+      CRC_STRANDS.forEach(function (c) { strands[c.key] = { c: 0, n: 0, acc: 0 }; });
+      log.forEach(function (e) {
         var st = e.s || {};
-        CRC_STRANDS.forEach(function(c){
-          var pair = st[c.key];
-          if (!pair) return;
-          strands[c.key].c += (pair[0] || 0);
-          strands[c.key].n += (pair[1] || 0);
-        });
+        CRC_STRANDS.forEach(function (c) { var pr = st[c.key]; if (!pr) return; strands[c.key].c += (pr[0] || 0); strands[c.key].n += (pr[1] || 0); });
         if (e.t > last) last = e.t;
       });
-      CRC_STRANDS.forEach(function(c){
-        var v = strands[c.key];
-        if (!v.n) { strands[c.key] = null; return; }
+      CRC_STRANDS.forEach(function (c) {
+        var v = strands[c.key]; if (!v.n) { strands[c.key] = null; return; }
         v.acc = v.c / v.n; items += v.n; correct += v.c;
         if (!weakest || v.acc < weakest.acc) weakest = { key: c.key, acc: v.acc };
       });
     } else {
       estimated = true;
-      CRC_STRANDS.forEach(function(c){
-        var sk = skills[c.id];
-        if (!sk || !sk.a) { strands[c.key] = null; return; }
-        strands[c.key] = { c: sk.c, n: sk.a, acc: sk.c / sk.a };
-        items += sk.a; correct += sk.c;
+      CRC_STRANDS.forEach(function (c) {
+        var sk = skills[c.id]; if (!sk || !sk.a) { strands[c.key] = null; return; }
+        strands[c.key] = { c: sk.c, n: sk.a, acc: sk.c / sk.a }; items += sk.a; correct += sk.c;
         if (sk.t > last) last = sk.t;
-        if (!weakest || (sk.c/sk.a) < weakest.acc) weakest = { key: c.key, acc: sk.c/sk.a };
+        if (!weakest || (sk.c / sk.a) < weakest.acc) weakest = { key: c.key, acc: sk.c / sk.a };
       });
     }
-
-    if (!t && !items && !open) return null;        // no practice-test activity at all
+    if (!t && !items && !open) return null;
     if (t && t.t > last) last = t.t;
     if (open && open.at > last) last = open.at;
-
-    var taken  = t ? t.a : 0;
-    var passed = t ? t.c : 0;
-    var exact  = log.length ? log[log.length-1].score : null;
-    var best   = log.length ? Math.max.apply(null, log.map(function(e){ return e.score; })) : null;
-    var first  = log.length ? log[0].score : null;
-    var band   = t ? (t.lv || 1) : null;
-
+    var band = t ? (t.lv || 1) : null;
     return {
-      taken: taken, passed: passed, log: log,
-      exact: exact, best: best,
-      gain: (log.length > 1) ? (exact - first) : null,
-      band: band,
-      lo: band ? Math.max(910, Math.round(910 + (band-1.5)*20)) : null,
-      hi: band ? Math.min(990, Math.round(910 + (band-0.5)*20)) : null,
-      strands: strands, items: items, correct: correct,
-      open: open, estimated: estimated && items > 0,
-      weakest: weakest, last: last
+      taken: t ? t.a : 0, passed: t ? t.c : 0, log: log,
+      exact: log.length ? log[log.length - 1].score : null,
+      best: log.length ? Math.max.apply(null, log.map(function (e) { return e.score; })) : null,
+      band: band, lo: band ? Math.max(910, Math.round(910 + (band - 1.5) * 20)) : null, hi: band ? Math.min(990, Math.round(910 + (band - 0.5) * 20)) : null,
+      strands: strands, items: items, correct: correct, open: open, estimated: estimated && items > 0, weakest: weakest, last: last
     };
   }
-
-  /* Score cell: an exact number when we have the log, otherwise the band range
-     with a marker, so a teacher can tell a measurement from an estimate. */
-  function crcScoreCell(x){
-    if (x.exact != null){
-      return '<b>'+x.exact+'</b>' + (x.best != null && x.best !== x.exact ? ' <span class="muted">(best '+x.best+')</span>' : '');
-    }
-    if (x.lo != null) return '<span title="Exact score was lost before the sync fix — this is the stored 1-5 band">'+x.lo+'\u2013'+x.hi+' <span class="muted">est.</span></span>';
-    return '\u2014';
+  function crcScoreCell(x) {
+    if (x.exact != null) return '<b>' + x.exact + '</b>' + (x.best != null && x.best !== x.exact ? ' <span class="muted">(best ' + x.best + ')</span>' : '');
+    if (x.lo != null) return '<span title="Exact score was lost before the sync fix — this is the stored 1-5 band">' + x.lo + '–' + x.hi + ' <span class="muted">est.</span></span>';
+    return '—';
+  }
+  function crcScoreList(x) {
+    if (x.log && x.log.length) return x.log.map(function (e) { return e.score >= 950 ? '<b style="color:var(--ok)">' + e.score + '</b>' : String(e.score); }).join(', ');
+    return crcScoreCell(x);
   }
 
-  function crcStrandCell(v){
-    if (!v) return '<td class="num muted">\u2014</td>';
-    var tone = v.acc >= 0.8 ? 'var(--ok)' : (v.acc < 0.5 ? 'var(--err)' : 'inherit');
-    return '<td class="num" style="color:'+tone+'">'+v.c+'/'+v.n+'</td>';
+  function shape(list) {
+    return list.map(function (s) { return { id: s.id, name: s.name || '', teacher: s.teacher || '', klass: (s['class'] != null ? s['class'] : '') || '', parseError: !!s.parseError, d: normalizeData(s.data) }; });
+  }
+  function recompute() {
+    raw.forEach(function (s) {
+      s.overall = overallFor(s.d);
+      s.staar = subject === 'algebra' ? staarFor(s.d) : null;
+      s.crc = subject === 'tsi' ? crcFor(s.d) : null;
+      s.last = Math.max(s.overall.last || 0, (s.staar && s.staar.last) || 0, (s.crc && s.crc.last) || 0);
+    });
   }
 
-  var CRC_COLS = [
-    {key:'name',    label:'Student',   get:function(s){ return s.name || '(no name)'; }},
-    {key:'id',      label:'ID',        get:function(s){ return s.id; }},
-    {key:'teacher', label:'Teacher',   get:function(s){ return s.teacher || '\u2014'; }},
-    {key:'klass',   label:'Period',    get:function(s){ return s.klass || '\u2014'; }},
-    {key:'taken',   label:'Tests',     get:function(s){ return s.crc ? s.crc.taken : -1; }},
-    {key:'passed',  label:'\u2265950',get:function(s){ return s.crc ? s.crc.passed : -1; }},
-    {key:'score',   label:'Score',     get:function(s){ return s.crc ? (s.crc.exact != null ? s.crc.exact : (s.crc.lo || 0)) : -1; }},
-    {key:'raw',     label:'Raw',       get:function(s){ return s.crc && s.crc.items ? s.crc.correct/s.crc.items : -1; }},
-    {key:'ar',      label:'AR',        get:function(s){ return s.crc && s.crc.strands.AR  ? s.crc.strands.AR.acc  : -1; }},
-    {key:'qr',      label:'QR',        get:function(s){ return s.crc && s.crc.strands.QR  ? s.crc.strands.QR.acc  : -1; }},
-    {key:'psr',     label:'PSR',       get:function(s){ return s.crc && s.crc.strands.PSR ? s.crc.strands.PSR.acc : -1; }},
-    {key:'gsr',     label:'GSR',       get:function(s){ return s.crc && s.crc.strands.GSR ? s.crc.strands.GSR.acc : -1; }},
-    {key:'weak',    label:'Weakest',   get:function(s){ return s.crc && s.crc.weakest ? s.crc.weakest.key : ''; }},
-    {key:'last',    label:'Last Test', get:function(s){ return s.crc ? s.crc.last : 0; }}
-  ];
-
-  function renderCrcRows(rows){
-    rows = rows.filter(function(s){ return !!s.crc; });
-    if (!rows.length) return '<tr><td colspan="'+(CRC_COLS.length+1)+'" style="color:var(--muted)">'+
-      'No practice-test activity for these filters yet.</td></tr>';
-    return rows.map(function(s){
-      var x = s.crc;
-      var progress = x.open
-        ? '<span class="chip-prog" title="Answered '+x.open.answered+' of 20. Not counted until they finish.">in progress '+x.open.answered+'/20</span>'
-        : '';
-      var scoreCell = x.taken ? crcScoreCell(x)
-                    : (x.open ? progress : '<span class="muted">—</span>');
-      var crcId = 'crc:'+s.id;
-      var isOpen = !!expandedIds[crcId];
-      var who = esc(s.name || 'this student');
-      var mainRow = '<tr class="rosterRow">'+
-        '<td>'+esc(s.name || '(no name)')+(x.taken && x.open ? ' '+progress : '')+'</td>'+
-        '<td>'+esc(s.id)+'</td>'+
-        '<td>'+esc(s.teacher || '—')+'</td>'+
-        '<td>'+esc(s.klass || '—')+'</td>'+
-        '<td class="num'+(x.taken?'':' muted')+'">'+(x.taken||0)+'</td>'+
-        '<td class="num'+(x.taken?'':' muted')+'">'+(x.taken ? x.passed : '—')+'</td>'+
-        '<td class="num">'+scoreCell+'</td>'+
-        '<td class="num">'+(x.items ? x.correct+'/'+x.items+(x.estimated?' <span class="muted" title="From before the sync fix — may include questions from tests that were never finished">*</span>':'') : '—')+'</td>'+
-        CRC_STRANDS.map(function(c){ return crcStrandCell(x.strands[c.key]); }).join('')+
-        '<td>'+(x.weakest ? '<b>'+x.weakest.key+'</b> <span class="muted">'+Math.round(x.weakest.acc*100)+'%</span>' : '—')+'</td>'+
-        '<td class="num muted">'+fmtDate(x.last)+'</td>'+
-        '<td class="expandCell"><button type="button" class="expandBtn'+(isOpen?' is-open':'')+'" '+
-          'data-id="'+esc(crcId)+'" aria-expanded="'+(isOpen?'true':'false')+'" '+
-          'title="'+(isOpen?'Collapse':'Show')+' '+who+'’s test codes">'+(isOpen?'−':'+')+'</button></td>'+
-      '</tr>';
-      if (!isOpen) return mainRow;
-      return mainRow + '<tr class="expandRow" data-expand-for="'+esc(crcId)+'">'+
-        '<td colspan="'+(CRC_COLS.length+1)+'">'+crcDetailHTML(s)+'</td></tr>';
-    }).join('');
+  /* ---------------- filters ---------------- */
+  var ACTIVE_HOURS = 3;
+  function buildFilterOptions() {
+    [['teacherSel', 'teacher', 'All teachers'], ['classSel', 'klass', 'All periods']].forEach(function (spec) {
+      var sel = $('#' + spec[0]), counts = {};
+      raw.forEach(function (s) { var v = s[spec[1]] || '(unassigned)'; counts[v] = (counts[v] || 0) + 1; });
+      var keys = Object.keys(counts).sort(), cur = sel.value;
+      sel.innerHTML = '<option value="">' + spec[2] + '</option>' + keys.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + counts[k] + ')</option>'; }).join('');
+      if (keys.indexOf(cur) !== -1) sel.value = cur;
+    });
+  }
+  function isActive(s) { return s.last >= Date.now() - ACTIVE_HOURS * 3600000; }
+  function filtered() {
+    var q = ($('#qInput').value || '').trim().toLowerCase(), t = $('#teacherSel').value, c = $('#classSel').value;
+    var activeOnly = $('#showSel').value === 'active' && !q && !t && !c;
+    var lowOnly = subject === 'algebra' && $('#lowOnly').checked;
+    return raw.filter(function (s) {
+      if (t && (s.teacher || '(unassigned)') !== t) return false;
+      if (c && (s.klass || '(unassigned)') !== c) return false;
+      if (q && s.name.toLowerCase().indexOf(q) === -1 && String(s.id).indexOf(q) === -1) return false;
+      if (activeOnly && !isActive(s)) return false;
+      if (lowOnly && !(s.staar && s.staar.low)) return false;
+      return true;
+    });
   }
 
-  /* Per-student list of finished CRC attempts with their resume/review codes,
-     newest first, each with a one-click copy so a teacher can pull a specific
-     test back up without retyping a 6-character code by hand. */
-  function crcDetailHTML(s){
-    var log = (s.crc && s.crc.log) || [];
-    if (!log.length) return '<div class="miniDetailEmpty">No finished practice tests logged for this student yet.</div>';
-    var body = log.slice().reverse().map(function(e){
-      var code = e.code || '';
-      return '<tr>'+
-        '<td class="num muted">'+fmtDate(e.t)+'</td>'+
-        '<td class="num">'+(e.score != null ? e.score : '—')+'</td>'+
-        '<td>'+(e.ready ? '<span class="chip-ok">Ready ✓</span>' : '<span class="chip-prog">Not yet</span>')+'</td>'+
-        '<td class="num">'+(e.right!=null && e.n!=null ? e.right+'/'+e.n : '—')+'</td>'+
-        '<td>'+(code ? '<span class="testCode">'+esc(code)+'</span>' : '<span class="muted">—</span>')+'</td>'+
-        '<td>'+(code ? '<button type="button" class="copyCodeBtn" data-code="'+esc(code)+'">Copy</button>' : '')+'</td>'+
-        '<td class="expandCell"><button type="button" class="clearItemBtn" title="Delete this test attempt" '+
-          'data-student="'+esc(s.id)+'" data-kind="test" data-key="'+esc(e.t)+'" data-label="the '+fmtDate(e.t)+' test">×</button></td>'+
-      '</tr>';
-    }).join('');
-    return '<table class="miniDetailTable"><thead><tr>'+
-      '<th>Date</th><th>Score</th><th>Result</th><th>Raw</th><th>Test code</th><th></th><th></th>'+
-      '</tr></thead><tbody>'+body+'</tbody></table>';
+  /* ---------------- tables ---------------- */
+  function sortRows(rows, st, cols) {
+    var col = cols.filter(function (c) { return c.key === st.key; })[0] || cols[0];
+    return rows.slice().sort(function (a, b) {
+      var va = col.get(a), vb = col.get(b);
+      if (typeof va === 'string') { va = va.toLowerCase(); vb = String(vb).toLowerCase(); }
+      return va < vb ? -st.dir : va > vb ? st.dir : 0;
+    });
+  }
+  function head(cols, st, tail) {
+    return '<thead><tr>' + cols.map(function (c) {
+      var on = c.key === st.key;
+      return '<th scope="col" data-sort="' + c.key + '" class="' + (on ? 'active ' : '') + (c.num ? 'num' : '') + '" aria-sort="' + (on ? (st.dir === 1 ? 'ascending' : 'descending') : 'none') + '">' + esc(c.label) + (on ? '<span class="arrow">' + (st.dir === 1 ? '▲' : '▼') + '</span>' : '') + '</th>';
+    }).join('') + (tail ? '<th scope="col" style="cursor:default"><span class="sr" style="position:absolute;left:-9999px">Details</span></th>' : '') + '</tr></thead>';
+  }
+  function st(v, defKey, defDir) { var k = subject + ':' + v; if (!sortState[k]) sortState[k] = { key: defKey, dir: defDir || 1 }; return sortState[k]; }
+  function bar(p, label) { return '<div class="bar"><i style="--w:' + Math.round(p * 100) + '%"></i><span>' + label + '</span></div>'; }
+  function expandBtn(key, who) { var on = !!expanded[key]; return '<td><button type="button" class="xbtn" data-x="' + esc(key) + '" aria-expanded="' + on + '" aria-label="' + (on ? 'Hide' : 'Show') + ' detail for ' + esc(who) + '">' + (on ? '−' : '+') + '</button></td>'; }
+  function whoCell(s) { return '<td class="who"><b>' + esc(s.name || '(no name)') + (s.parseError ? ' <span title="Saved data couldn’t be read" style="color:var(--err)">⚠</span>' : '') + '</b><span>' + esc(s.id) + '</span></td>'; }
+  function tierCell(p) { return p == null ? '<td class="num muted">—</td>' : '<td class="num' + (p < LOW ? ' lowTxt' : '') + '">' + pct(p) + '</td>'; }
+  function statusChip(s) {
+    var x = s.staar;
+    if (x.open && (!x.latest || x.open.at > x.latest.t)) return '<span class="chip prog">Testing · ' + x.open.answered + '/' + x.open.total + '</span>';
+    if (!x.latest) return '<span class="chip none">No tests yet</span>';
+    if (x.low) return '<span class="chip low">Low test score</span>';
+    return '<span class="chip ok">On track</span>';
+  }
+  function emptyRow(n, msg) { return '<tr><td colspan="' + n + '"><div class="empty">' + msg + '</div></td></tr>'; }
+  function emptyMsg() {
+    return $('#showSel').value === 'active' && !$('#qInput').value && !$('#teacherSel').value && !$('#classSel').value
+      ? '<h2>No one is active right now</h2>Nobody has practiced or tested in the last 3 hours. Choose <b>All students</b>, or pick a teacher or period.'
+      : '<h2>No students match</h2>Try a different search or filter.';
   }
 
-  var SUMMARY_COLS = [
-    {key:'name',     label:'Student',     get:function(s){ return s.name || '(no name)'; }},
-    {key:'id',       label:'ID',          get:function(s){ return s.id; }},
-    {key:'teacher',  label:'Teacher',     get:function(s){ return s.teacher || '\u2014'; }},
-    {key:'klass',    label:'Period',      get:function(s){ return s.klass || '\u2014'; }},
-    {key:'mastered', label:'Mastered',    get:function(s){ return s.overall.mastered; }},
-    {key:'progress', label:'Progress',    get:function(s){ return s.overall.progress; }},
-    {key:'attempts', label:'Attempts',    get:function(s){ return s.overall.attempts; }},
-    {key:'accuracy', label:'Accuracy',    get:function(s){ return s.overall.accuracy; }},
-    {key:'hints',    label:'Hints',       get:function(s){ return s.overall.hints; }},
-    {key:'last',     label:'Last Active', get:function(s){ return s.overall.last; }}
-  ];
-
-  /* TSI-only receipt column — just "did they take it and what did they get,"
-     no mastery math, so it stays out of SUMMARY_COLS proper and only gets
-     appended when subject is 'tsi' (Algebra 1 has no CRC test to show). */
-  var CRC_SUMMARY_COL = {key:'crcTest', label:'Practice Test',
-    get:function(s){
-      if (!s.crc) return -4;
-      if (s.crc.exact != null) return s.crc.exact;
-      if (s.crc.taken) return s.crc.lo || -1;
-      if (s.crc.open) return -2;
-      return -3;
-    }};
-  function summaryCols(){
-    return (subject === 'tsi') ? SUMMARY_COLS.concat([CRC_SUMMARY_COL]) : SUMMARY_COLS;
-  }
-  /* Every finished score, not just the latest + a count — "950 ×2" told you
-     there were two tests but not whether the other one was a 910 or a 990. */
-  function crcScoreList(x){
-    if (x.log && x.log.length){
-      return x.log.map(function(e){
-        return e.score >= 950 ? '<b style="color:var(--ok)">'+e.score+'</b>' : String(e.score);
-      }).join(', ');
-    }
-    return crcScoreCell(x);   // pre-sync-fix record: no per-attempt log, just the band
-  }
-  function crcSummaryCell(s){
-    var x = s.crc;
-    if (!x) return '<td class="num muted">—</td>';
-    if (x.taken) return '<td class="num">'+crcScoreList(x)+'</td>';
-    if (x.open) return '<td class="num"><span class="chip-prog" title="Answered '+x.open.answered+' of 20. Not counted until they finish.">in progress '+x.open.answered+'/20</span></td>';
-    return '<td class="num muted">—</td>';
-  }
-
-  var DETAIL_COLS = [
-    {key:'name',      label:'Student',     get:function(r){ return r.name || '(no name)'; }},
-    {key:'teacher',   label:'Teacher',     get:function(r){ return r.teacher || '\u2014'; }},
-    {key:'klass',     label:'Period',      get:function(r){ return r.klass || '\u2014'; }},
-    {key:'std',       label:'Standard',    get:function(r){ return r.stdCode; }},
-    {key:'progress',  label:'Progress',    get:function(r){ return r.st.progress; }},
-    {key:'mastered',  label:'Mastered',    get:function(r){ return r.st.mastered ? 1 : 0; }},
-    {key:'attempts',  label:'Attempts',    get:function(r){ return r.st.attempts; }},
-    {key:'correct',   label:'Correct',     get:function(r){ return r.st.correct; }},
-    {key:'recentAcc', label:'Recent 10',   get:function(r){ return r.st.recentAcc; }},
-    {key:'hints',     label:'Hints',       get:function(r){ return r.st.hints; }},
-    {key:'last',      label:'Last Active', get:function(r){ return r.st.last; }}
-  ];
-
-  function flattenDetail(students){
-    var p = activePortal();
-    var out = [];
-    students.forEach(function(s){
-      p.ready.forEach(function(r){
-        var st = p.api.statsForD(s.d, r);
-        if (!st.attempts) return;   // matches the student-side report's own "skip untouched standards" rule
-        out.push({name:s.name, id:s.id, teacher:s.teacher, klass:s.klass,
-          stdCode:(r.code||r.id), stdId:r.id, stdName:r.name, st:st});
+  /* standards table for one student (shared by Roster detail and Standards) */
+  function flattenDetail(students) {
+    var p = P(), out = [];
+    students.forEach(function (s) {
+      p.ready.forEach(function (r) {
+        var stt = p.api.statsForD(s.d, r); if (!stt.attempts) return;
+        out.push({ name: s.name, id: s.id, teacher: s.teacher, klass: s.klass, stdCode: r.code || r.id, stdId: r.id, stdName: r.name, st: stt });
       });
     });
     return out;
   }
-
-  /* Detail has two layouts sharing one dataset: flat (DETAIL_COLS, sortable
-     by Standard across every student at once) and grouped (one collapsed
-     row per student, click to expand — same interaction as Summary). Grouped
-     has nothing standard-shaped to sort by, so it gets its own column set. */
-  var detailGrouped = true;
-  var GROUPED_DETAIL_COLS = [
-    {key:'name',    label:'Student', get:function(g){ return g.name || '(no name)'; }},
-    {key:'id',      label:'ID',      get:function(g){ return g.id; }},
-    {key:'teacher', label:'Teacher', get:function(g){ return g.teacher || '—'; }},
-    {key:'klass',   label:'Period',  get:function(g){ return g.klass || '—'; }},
-    {key:'count',   label:'Standards Started', get:function(g){ return g.rows.length; }}
-  ];
-  function groupedDetailRows(students){
-    var byId = {};
-    flattenDetail(students).forEach(function(r){
-      var g = byId[r.id];
-      if (!g) g = byId[r.id] = {id:r.id, name:r.name, teacher:r.teacher, klass:r.klass, rows:[]};
-      g.rows.push(r);
-    });
-    return Object.keys(byId).map(function(id){ return byId[id]; });
+  function stdChip(r) { return !r.st.attempts ? '<span class="chip none">Not started</span>' : r.st.mastered ? '<span class="chip done">Mastered ✓</span>' : '<span class="chip prog">In progress</span>'; }
+  function standardsMini(rows) {
+    if (!rows.length) return '<div class="muted">No practice standards started yet.</div>';
+    return '<table class="mini"><thead><tr><th>Standard</th><th>Progress</th><th>Status</th><th>Attempts</th><th>Recent 10</th><th>Hints</th><th>Last active</th><th></th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td><b>' + esc(r.stdCode) + '</b></td><td>' + bar(r.st.progress, pct(r.st.progress)) + '</td><td>' + stdChip(r) + '</td><td>' + r.st.attempts + '</td><td>' + (r.st.attempts ? pct(r.st.recentAcc) : '—') + '</td><td>' + r.st.hints + '</td><td>' + fmtDate(r.st.last) + '</td>' +
+          '<td><button type="button" class="del" title="Delete this module’s data" data-del="skill" data-student="' + esc(r.id) + '" data-key="' + esc(r.stdId) + '" data-label="' + esc(r.stdCode) + '">×</button></td></tr>';
+      }).join('') + '</tbody></table>';
   }
-
-  /* ---------------- rendering ---------------- */
-
-  function statusChip(mastered, attempts){
-    if (!attempts) return '<span class="chip-none">Not started</span>';
-    if (mastered) return '<span class="chip-ok">Mastered \u2713</span>';
-    return '<span class="chip-prog">In progress</span>';
+  function staarMini(s, onlyForm) {
+    var log = s.staar.log.filter(function (a) { return !onlyForm || a.f === onlyForm; }).slice().reverse();
+    var openTxt = s.staar.open ? '<div style="margin-bottom:8px"><span class="chip prog">In progress: ' + esc(formName(s.staar.open.f)) + ', ' + s.staar.open.answered + ' of ' + s.staar.open.total + ' answered</span></div>' : '';
+    if (!log.length) return openTxt + '<div class="muted">No STAAR practice tests finished yet.</div>';
+    return openTxt + '<table class="mini"><thead><tr><th>Date</th><th>Test</th><th>Score</th>' + CATS.map(function (c, i) { return '<th title="' + esc(c) + '">Cat ' + (i + 1) + '</th>'; }).join('') + '<th>Test code</th><th></th></tr></thead><tbody>' +
+      log.map(function (a) {
+        return '<tr><td>' + fmtDate(a.t) + '</td><td>' + esc(formName(a.f)) + '</td><td class="' + (a.p < LOW ? 'lowTxt' : '') + '"><b>' + pct(a.p) + '</b> (' + a.s + '/' + a.m + ')</td>' +
+          (a.c || []).map(function (c) { return '<td>' + (c[1] ? pct(c[0] / c[1]) : '—') + '</td>'; }).join('') +
+          '<td>' + (a.k ? '<span class="code">' + esc(a.k) + '</span> <button type="button" class="copy" data-copy="' + esc(a.k) + '">Copy</button>' : '<span class="muted">—</span>') + '</td>' +
+          '<td><button type="button" class="del" title="Delete this test attempt" data-del="staar" data-student="' + esc(s.id) + '" data-key="' + a.t + '" data-label="the ' + esc(formName(a.f)) + ' test from ' + fmtDate(a.t) + '">×</button></td></tr>';
+      }).join('') + '</tbody></table>';
   }
-  function barCell(p){
-    return '<div class="mbarWrap"><div class="mbar"><i style="width:'+Math.round(p*100)+'%"></i></div>'+pct(p)+'</div>';
-  }
-
-  function renderHead(cols, activeKey, dir, extraCellHTML){
-    return '<tr>' + cols.map(function(c){
-      var isActive = c.key === activeKey;
-      return '<th data-key="'+c.key+'" class="'+(isActive?'active':'')+'">'+esc(c.label)+
-        (isActive ? '<span class="arrow">'+(dir===1?'\u25B2':'\u25BC')+'</span>' : '') + '</th>';
-    }).join('') + (extraCellHTML || '') + '</tr>';
-  }
-
-  /* Which REGISTRY section a CRC strand's weak result should point a
-     recommendation at — CRC.AR lives in the 'alg' section, etc. */
-  var SEC_FOR_CRC_STRAND = { AR:'alg', QR:'quant', GSR:'geo', PSR:'prob' };
-
-  /* First not-yet-mastered ready standard, optionally scoped to one section.
-     Same rule as portal-tsi.js's own nextOnPath(), just parameterized over
-     an explicit data blob (like statsForD) instead of always reading this
-     device's own data, and optionally narrowed to a section. */
-  function recommendedStandard(d, sec){
-    var p = activePortal();
-    for (var i = 0; i < p.ready.length; i++){
-      var r = p.ready[i];
-      if (sec && r.sec !== sec) continue;
-      if (!p.api.statsForD(d, r).mastered) return r;
-    }
-    return null;
-  }
-
-  /* Ties the practice test's weakest strand to a concrete standard to study:
-     prefer the first unmastered standard in that weak section, falling back
-     to the general next-on-path standard if that section is already clear. */
-  function practiceRecommendation(s){
-    var x = s.crc;
-    var weakSec = (x && x.weakest) ? SEC_FOR_CRC_STRAND[x.weakest.key] : null;
-    var rec = weakSec ? recommendedStandard(s.d, weakSec) : null;
-    var fromWeak = !!rec;
-    if (!rec) rec = recommendedStandard(s.d, null);
-    return { rec: rec, fromWeak: fromWeak };
-  }
-
-  /* Top-of-dropdown "receipt" — practice-test results and a study
-     recommendation, visible the instant a teacher expands a row instead of
-     needing a trip to the CRC tab. TSI only; Algebra 1 has no CRC test. */
-  function practiceTestBlockHTML(s){
-    if (subject !== 'tsi') return '';
-    var x = s.crc;
-    var testsHTML;
-    if (x && (x.taken || x.open)){
-      var parts = x.taken ? [crcScoreList(x)] : [];
-      if (x.open) parts.push('<span class="chip-prog" title="Answered '+x.open.answered+' of 20. Not counted until they finish.">in progress '+x.open.answered+'/20</span>');
-      testsHTML = parts.join(' ');
-      if (x.weakest) testsHTML += ' <span class="muted">(weakest: <b>'+esc(x.weakest.key)+'</b> '+Math.round(x.weakest.acc*100)+'%)</span>';
-    } else {
-      testsHTML = '<span class="muted">No practice test activity yet.</span>';
-    }
-
-    var rc = practiceRecommendation(s);
-    var recHTML = !rc.rec
-      ? '<span class="muted">All ready standards mastered — nothing to recommend.</span>'
-      : '<b>'+esc(rc.rec.code || rc.rec.id)+'</b> — '+esc(rc.rec.name)+
-        (rc.fromWeak ? ' <span class="muted">(their weakest test area)</span>' : '');
-
-    return '<div class="miniPracticeBlock">'+
-      '<div class="miniPracticeRow"><span class="miniLabel">Practice test</span>'+testsHTML+'</div>'+
-      '<div class="miniPracticeRow"><span class="miniLabel">Study next</span>'+recHTML+'</div>'+
-    '</div>';
-  }
-
-  /* Per-standard breakdown table for one student's already-flattened rows —
-     shared by Summary's dropdown and Detail's grouped-by-student mode so
-     both render the exact same table instead of two copies of this markup. */
-  function standardsTableHTML(rows){
-    if (!rows.length) return '<div class="miniDetailEmpty">No standards modules started yet.</div>';
-    var body = rows.map(function(r){
-      return '<tr>'+
-        '<td><b>'+esc(r.stdCode)+'</b></td>'+
-        '<td>'+barCell(r.st.progress)+'</td>'+
-        '<td>'+statusChip(r.st.mastered, r.st.attempts)+'</td>'+
-        '<td class="num">'+r.st.attempts+'</td>'+
-        '<td class="num">'+r.st.correct+'</td>'+
-        '<td class="num">'+(r.st.attempts ? pct(r.st.recentAcc) : '\u2014')+'</td>'+
-        '<td class="num">'+r.st.hints+'</td>'+
-        '<td class="num muted">'+fmtDate(r.st.last)+'</td>'+
-        '<td class="expandCell"><button type="button" class="clearItemBtn" title="Delete this module\u2019s data" '+
-          'data-student="'+esc(r.id)+'" data-kind="skill" data-key="'+esc(r.stdId)+'" data-label="'+esc(r.stdCode)+'">\u00d7</button></td>'+
-      '</tr>';
+  function crcMini(s) {
+    var x = s.crc, log = (x && x.log) || [];
+    var rows = log.slice().reverse().map(function (e) {
+      return '<tr><td>' + fmtDate(e.t) + '</td><td>' + (e.score != null ? e.score : '—') + '</td><td>' + (e.ready ? '<span class="chip done">Ready ✓</span>' : '<span class="chip prog">Not yet</span>') + '</td><td>' + (e.right != null && e.n != null ? e.right + '/' + e.n : '—') + '</td>' +
+        '<td>' + (e.code ? '<span class="code">' + esc(e.code) + '</span> <button type="button" class="copy" data-copy="' + esc(e.code) + '">Copy</button>' : '—') + '</td>' +
+        '<td><button type="button" class="del" title="Delete this test attempt" data-del="test" data-student="' + esc(s.id) + '" data-key="' + esc(e.t) + '" data-label="the ' + fmtDate(e.t) + ' test">×</button></td></tr>';
     }).join('');
-    return '<table class="miniDetailTable"><thead><tr>'+
-      '<th>Standard</th><th>Progress</th><th>Mastered</th><th>Attempts</th>'+
-      '<th>Correct</th><th>Recent 10</th><th>Hints</th><th>Last Active</th><th></th>'+
-      '</tr></thead><tbody>'+body+'</tbody></table>';
+    return rows ? '<table class="mini"><thead><tr><th>Date</th><th>Score</th><th>Result</th><th>Raw</th><th>Test code</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="muted">No finished practice tests logged yet.</div>';
   }
 
-  /* Compact per-standard breakdown for ONE student, reusing flattenDetail
-     scoped to a single-element array — same rollup, no separate math. */
-  function miniDetailHTML(s){
-    return practiceTestBlockHTML(s) + standardsTableHTML(flattenDetail([s]));
-  }
-
-  /* Detail, grouped mode: one collapsed row per student — same expand
-     interaction as Summary, keyed 'detail:<id>' so it doesn't collide with
-     Summary's own expandedIds entries for the same student. */
-  function renderGroupedDetailRows(groups){
-    if (!groups.length) return '<tr><td colspan="'+(GROUPED_DETAIL_COLS.length+1)+'" style="color:var(--muted)">No standards modules started yet for these filters.</td></tr>';
-    return groups.map(function(g){
-      var key = 'detail:'+g.id;
-      var isOpen = !!expandedIds[key];
-      var who = esc(g.name || 'this student');
-      var mainRow = '<tr class="rosterRow">'+
-        '<td>'+esc(g.name || '(no name)')+'</td>'+
-        '<td class="num muted">'+esc(g.id)+'</td>'+
-        '<td>'+esc(g.teacher || '\u2014')+'</td>'+
-        '<td>'+esc(g.klass || '\u2014')+'</td>'+
-        '<td class="num">'+g.rows.length+'</td>'+
-        '<td class="expandCell"><button type="button" class="expandBtn'+(isOpen?' is-open':'')+'" '+
-          'data-id="'+esc(key)+'" aria-expanded="'+(isOpen?'true':'false')+'" '+
-          'title="'+(isOpen?'Collapse':'Show')+' '+who+'\u2019s per-standard detail">'+(isOpen?'\u2212':'+')+'</button></td>'+
-      '</tr>';
-      if (!isOpen) return mainRow;
-      return mainRow + '<tr class="expandRow" data-expand-for="'+esc(key)+'">'+
-        '<td colspan="'+(GROUPED_DETAIL_COLS.length+1)+'">'+standardsTableHTML(g.rows)+'</td></tr>';
-    }).join('');
-  }
-
-  function renderSummaryRows(rows){
-    var cols = summaryCols();
-    var isTsi = (subject === 'tsi');
-    if (!rows.length) return '<tr><td colspan="'+(cols.length+1)+'" style="color:var(--muted)">No students match these filters.</td></tr>';
-    return rows.map(function(s){
-      var warn = s.parseError ? '<span class="warnDot" title="Could not read this student\u2019s saved progress data \u2014 shown as zero"></span>' : '';
-      var isOpen = !!expandedIds[s.id];
-      var who = esc(s.name || 'this student');
-      var mainRow = '<tr class="rosterRow">'+
-        '<td>'+esc(s.name || '(no name)')+warn+'</td>'+
-        '<td class="num muted">'+esc(s.id)+'</td>'+
-        '<td>'+esc(s.teacher || '\u2014')+'</td>'+
-        '<td>'+esc(s.klass || '\u2014')+'</td>'+
-        '<td class="num">'+s.overall.mastered+' / '+s.overall.total+'</td>'+
-        '<td class="num">'+barCell(s.overall.progress)+'</td>'+
-        '<td class="num">'+s.overall.attempts+'</td>'+
-        '<td class="num">'+(s.overall.attempts ? pct(s.overall.accuracy) : '\u2014')+'</td>'+
-        '<td class="num">'+s.overall.hints+'</td>'+
-        '<td class="num muted">'+fmtDate(s.overall.last)+'</td>'+
-        (isTsi ? crcSummaryCell(s) : '')+
-        '<td class="expandCell"><button type="button" class="expandBtn'+(isOpen?' is-open':'')+'" '+
-          'data-id="'+esc(s.id)+'" aria-expanded="'+(isOpen?'true':'false')+'" '+
-          'title="'+(isOpen?'Collapse':'Show')+' '+who+'\u2019s per-standard detail">'+(isOpen?'\u2212':'+')+'</button></td>'+
-      '</tr>';
-      if (!isOpen) return mainRow;
-      return mainRow + '<tr class="expandRow" data-expand-for="'+esc(s.id)+'">'+
-        '<td colspan="'+(cols.length+1)+'">'+miniDetailHTML(s)+'</td></tr>';
-    }).join('');
-  }
-  function renderDetailRows(rows){
-    if (!rows.length) return '<tr><td colspan="'+DETAIL_COLS.length+'" style="color:var(--muted)">No standards modules started yet for these filters.</td></tr>';
-    return rows.map(function(r){
-      return '<tr class="rosterRow stdRow">'+
-        '<td>'+esc(r.name || '(no name)')+'</td>'+
-        '<td>'+esc(r.teacher || '\u2014')+'</td>'+
-        '<td>'+esc(r.klass || '\u2014')+'</td>'+
-        '<td><b>'+esc(r.stdCode)+'</b></td>'+
-        '<td class="num">'+barCell(r.st.progress)+'</td>'+
-        '<td>'+statusChip(r.st.mastered, r.st.attempts)+'</td>'+
-        '<td class="num">'+r.st.attempts+'</td>'+
-        '<td class="num">'+r.st.correct+'</td>'+
-        '<td class="num">'+(r.st.attempts ? pct(r.st.recentAcc) : '\u2014')+'</td>'+
-        '<td class="num">'+r.st.hints+'</td>'+
-        '<td class="num muted">'+fmtDate(r.st.last)+'</td>'+
-      '</tr>';
-    }).join('');
-  }
-
-  function renderStats(students){
-    var n = students.length, cards;
-
-    if (view === 'crc'){
-      /* The practice test is not standards practice, so the standards tiles
-         say nothing useful here. Show what this view is actually about. */
-      var tested = 0, tests = 0, passed = 0, inProgress = 0, strandTot = {};
-      CRC_STRANDS.forEach(function(c){ strandTot[c.key] = {c:0, n:0}; });
-      students.forEach(function(s){
-        var x = s.crc; if (!x) return;
-        if (x.taken) { tested++; tests += x.taken; passed += x.passed; }
-        if (x.open) inProgress++;
-        CRC_STRANDS.forEach(function(c){
-          var v = x.strands[c.key]; if (!v) return;
-          strandTot[c.key].c += v.c; strandTot[c.key].n += v.n;
-        });
-      });
-      var weakest = null;
-      CRC_STRANDS.forEach(function(c){
-        var v = strandTot[c.key]; if (!v.n) return;
-        var acc = v.c / v.n;
-        if (!weakest || acc < weakest.acc) weakest = { key:c.key, acc:acc };
-      });
-      cards = [
-        {n: tested, l: 'Students with a finished test'},
-        {n: tests,  l: 'Tests completed'},
-        {n: tests ? Math.round(passed/tests*100)+'%' : '\u2014', l: 'Tests at or above 950'},
-        {n: weakest ? weakest.key + ' ' + Math.round(weakest.acc*100)+'%' : '\u2014', l: 'Weakest strand (group)'}
-      ];
-      if (inProgress) cards.push({n: inProgress, l: 'Tests in progress'});
-      $('#statRow').innerHTML = cards.map(function(c){
-        return '<div class="statCard"><div class="n">'+c.n+'</div><div class="l">'+c.l+'</div></div>';
-      }).join('');
-      return;
-    }
-
-    var totalAttempts = 0, progSum = 0, masteredSum = 0, testsCount = 0;
-    students.forEach(function(s){
-      totalAttempts += s.overall.attempts; progSum += s.overall.progress; masteredSum += s.overall.mastered;
-      if (s.crc && s.crc.taken) testsCount += s.crc.taken;
-    });
-    /* Summary already has its own dedicated Practice Test column now, so its
-       stat row leads with that instead of Standards mastered \u2014 Detail is
-       where standards mastery belongs. TSI only; Algebra 1 has no test. */
-    var thirdCard = (view === 'summary' && subject === 'tsi')
-      ? {n: testsCount, l: 'Practice tests completed'}
-      : {n: masteredSum, l: 'Standards mastered (total)'};
-    cards = [
-      {n:n, l:'Students shown'},
-      {n:n ? Math.round(progSum/n*100)+'%' : '\u2014', l:'Avg. progress'},
-      thirdCard,
-      {n:totalAttempts, l:'Total attempts'}
+  /* ---------------- ROSTER ---------------- */
+  function rosterCols() {
+    var base = [
+      { key: 'name', label: 'Student', get: function (s) { return s.name || '~'; } },
+      { key: 'teacher', label: 'Teacher', get: function (s) { return s.teacher || '~'; } },
+      { key: 'klass', label: 'Period', get: function (s) { return s.klass || '~'; } },
+      { key: 'mastered', label: 'Skills mastered', get: function (s) { return s.overall.mastered; } }
     ];
-    $('#statRow').innerHTML = cards.map(function(c){
-      return '<div class="statCard"><div class="n">'+c.n+'</div><div class="l">'+c.l+'</div></div>';
-    }).join('');
-  }
-
-  function render(){
-    if (!hasChosen()){
-      $('#statCardWrap').style.display = 'none';
-      $('#tableWrap').style.display = 'none';
-      $('#warnBanner').innerHTML = '';
-      $('#viewCaption').innerHTML = '';
-      $('#detailModeSwitch').style.display = 'none';
-      $('#stateArea').innerHTML = '<div class="chooserPrompt">'+
-        '<h2>Search for a student, or choose a filter above</h2>'+
-        '<p>Type a name or ID, or pick a Teacher, Class period, or a "Show" option to load students.</p>'+
-      '</div>';
-      return;
-    }
-    $('#statCardWrap').style.display = '';
-    $('#tableWrap').style.display = '';
-    $('#stateArea').innerHTML = '';
-
-    var students = filteredStudents();
-    renderStats(students);
-    $('#viewCaption').innerHTML = VIEW_CAPTIONS[view];
-
-    var badCount = students.filter(function(s){ return s.parseError; }).length;
-    $('#warnBanner').innerHTML = badCount
-      ? '<div class="warnBanner">'+badCount+' student record'+(badCount===1?'':'s')+' couldn\u2019t be read (corrupted saved data) \u2014 showing as zero progress until re-synced.</div>'
-      : '';
-
-    $('#detailModeSwitch').style.display = (view === 'detail') ? '' : 'none';
-
-    var cols = view === 'summary' ? summaryCols()
-             : view === 'crc' ? CRC_COLS
-             : detailGrouped ? GROUPED_DETAIL_COLS
-             : DETAIL_COLS;
-    var st = sortState[view];
-    var colDef = cols.filter(function(c){ return c.key === st.key; })[0] || cols[0];
-
-    $('#repHead').innerHTML = renderHead(cols, st.key, st.dir, (view==='summary' || view==='crc' || (view==='detail' && detailGrouped)) ? '<th class="expandHead"></th>' : '');
-    if (view === 'summary'){
-      var rows = sortRows(students.slice(), st.dir, colDef.get);
-      $('#repRows').innerHTML = renderSummaryRows(rows);
-    } else if (view === 'crc'){
-      var crows = sortRows(students.slice(), st.dir, colDef.get);
-      $('#repRows').innerHTML = renderCrcRows(crows);
-    } else if (detailGrouped){
-      var grows = sortRows(groupedDetailRows(students), st.dir, colDef.get);
-      $('#repRows').innerHTML = renderGroupedDetailRows(grows);
+    if (subject === 'algebra') {
+      base.push({ key: 'focus', label: 'Focus 10', num: true, get: function (s) { return s.overall.focus; } });
+      TIERS.forEach(function (t) { base.push({ key: t[0], label: t[1], num: true, get: function (s) { var v = s.staar.tier[t[0]]; return v == null ? -1 : v; } }); });
+      base.push({ key: 'last', label: 'Last active', get: function (s) { return s.last; } });
+      base.push({ key: 'status', label: 'Status', get: function (s) { return s.staar.low ? 0 : s.staar.latest ? 2 : 1; } });
     } else {
-      var drows = sortRows(flattenDetail(students), st.dir, colDef.get);
-      $('#repRows').innerHTML = renderDetailRows(drows);
+      base.push({ key: 'accuracy', label: 'Accuracy', num: true, get: function (s) { return s.overall.accuracy; } });
+      base.push({ key: 'crc', label: 'Practice test', get: function (s) { return s.crc ? (s.crc.exact != null ? s.crc.exact : (s.crc.lo || 0)) : -1; } });
+      base.push({ key: 'last', label: 'Last active', get: function (s) { return s.last; } });
     }
+    return base;
   }
-
-  function renderAll(){
-    $('#filterCard').style.display = '';
-    $('#statCardWrap').style.display = '';
-    $('#tableWrap').style.display = '';
-    $('#stateArea').innerHTML = '';
-    var teacherCount = Object.keys(optionCounts('teacher')).length;
-    var classCount = Object.keys(optionCounts('klass')).length;
-    $('#pillsRow').innerHTML =
-      '<span class="pill">Students <b>'+raw.length+'</b></span>'+
-      '<span class="pill">Teachers <b>'+teacherCount+'</b></span>'+
-      '<span class="pill">Class periods <b>'+classCount+'</b></span>';
-    render();
+  function renderRoster(list) {
+    var cols = rosterCols(), sst = st('roster', 'name', 1), rows = sortRows(list, sst, cols);
+    var body = rows.length ? rows.map(function (s) {
+      var key = 'r:' + s.id, o = s.overall, html = '<tr class="row">' + whoCell(s) + '<td>' + esc(s.teacher || '—') + '</td><td>' + esc(s.klass || '—') + '</td>' +
+        '<td>' + bar(o.total ? o.mastered / o.total : 0, o.mastered + ' / ' + o.total) + '</td>';
+      if (subject === 'algebra') {
+        html += '<td class="num">' + o.focus + ' / 10</td>' + TIERS.map(function (t) { return tierCell(s.staar.tier[t[0]]); }).join('') +
+          '<td>' + ago(s.last) + '</td><td>' + statusChip(s) + '</td>';
+      } else {
+        var x = s.crc;
+        html += '<td class="num">' + (o.attempts ? pct(o.accuracy) : '—') + '</td><td>' + (x ? (x.taken ? crcScoreList(x) : x.open ? '<span class="chip prog">in progress ' + x.open.answered + '/20</span>' : '—') : '<span class="muted">—</span>') + '</td><td>' + ago(s.last) + '</td>';
+      }
+      html += expandBtn(key, s.name) + '</tr>';
+      if (expanded[key]) {
+        html += '<tr class="expand"><td colspan="' + (cols.length + 1) + '"><div class="miniGrid">' +
+          '<div><div class="miniH">Practice standards</div>' + standardsMini(flattenDetail([s])) + '</div>' +
+          (subject === 'algebra' ? '<div><div class="miniH">STAAR practice tests</div>' + staarMini(s) + '</div>' : '<div><div class="miniH">Practice tests</div>' + crcMini(s) + '</div>') +
+          '</div></td></tr>';
+      }
+      return html;
+    }).join('') : emptyRow(cols.length + 1, emptyMsg());
+    return '<div class="tableWrap"><table class="t">' + head(cols, sst, true) + '<tbody>' + body + '</tbody></table></div>';
   }
-
-  /* ---------------- CSV export (Detail grain, respects current filters) ---------------- */
-
-  function csvEscape(v){ var s = (v==null) ? '' : String(v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
-
-  /* Practice-test export. One row per student, matching what the view shows.
-     score_is_estimate flags rows where the exact score was lost before the
-     Apps Script fix and only the 1-5 band survived. */
-  function downloadCrcCSV(){
-    var rows = filteredStudents().filter(function(s){ return !!s.crc; });
-    var headers = ['student_name','student_id','teacher','class_period','status',
-      'tests_taken','tests_at_or_above_950','score','score_is_estimate',
-      'raw_correct','raw_items','counts_may_include_unfinished',
-      'AR','QR','PSR','GSR','weakest_strand','last_test'];
-    var lines = [headers.map(csvEscape).join(',')];
-    rows.forEach(function(s){
-      var x = s.crc;
-      var cell = function(k){ return x.strands[k] ? x.strands[k].c+'/'+x.strands[k].n : ''; };
-      lines.push([
-        s.name, s.id, s.teacher, s.klass,
-        x.taken ? 'Completed' : (x.open ? 'In progress ('+x.open.answered+'/20)' : 'No finished test'),
-        x.taken || 0, x.taken ? x.passed : '',
-        x.exact != null ? x.exact : (x.lo != null ? x.lo+'-'+x.hi : ''),
-        x.exact != null ? 'no' : (x.lo != null ? 'yes' : ''),
-        x.correct, x.items, x.estimated ? 'yes' : 'no',
-        cell('AR'), cell('QR'), cell('PSR'), cell('GSR'),
-        x.weakest ? x.weakest.key : '', fmtDate(x.last)
-      ].map(csvEscape).join(','));
-    });
-    var blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8;'});
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'tsi_practice_tests.csv';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(a.href);
-  }
-  function downloadCSV(){
-    if (view === 'crc') return downloadCrcCSV();
-    var rows = flattenDetail(filteredStudents());
-    var headers = ['student_name','student_id','teacher','class_period','standard','standard_name',
-      'attempts','correct','overall_accuracy','recent_10_accuracy','hints','level','last_active','status'];
-    var lines = [headers.map(csvEscape).join(',')];
-    rows.forEach(function(r){
-      lines.push([
-        r.name, r.id, r.teacher, r.klass, r.stdCode, r.stdName,
-        r.st.attempts, r.st.correct,
-        r.st.attempts ? (r.st.correct/r.st.attempts).toFixed(4) : '',
-        r.st.attempts ? r.st.recentAcc.toFixed(4) : '',
-        r.st.hints, r.st.level||1, fmtDate(r.st.last),
-        r.st.mastered ? 'Mastered' : 'In progress'
-      ].map(csvEscape).join(','));
-    });
-    var blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8;'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a'); a.href = url; a.download = 'teacher_report_'+subject+'_'+fmtDate(Date.now())+'.csv';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
-  }
-
-  /* ---------------- fetch / states ---------------- */
-
-  function showState(html, isErr){
-    $('#filterCard').style.display = 'none';
-    $('#statCardWrap').style.display = 'none';
-    $('#tableWrap').style.display = 'none';
-    $('#warnBanner').innerHTML = '';
-    $('#stateArea').innerHTML = '<div class="state'+(isErr?' err':'')+'">'+html+'</div>';
-  }
-  /* Retries with backoff and cache-busts every attempt (cache:'no-store' plus
-     a unique _ts param) before giving up. Two real failure modes look
-     identical from here \u2014 a transient Apps Script error under concurrent
-     load (common at morning peak usage), and a caching layer between the
-     browser and Google (a school's content-filtering proxy, or the browser
-     itself) serving back a stale bad response to everyone hitting this same
-     URL \u2014 and both are fixed the same way: never let it be the same request
-     twice, and don't treat one failure as final. */
-  function fetchReport(portalKey, attempt){
-    portalKey = portalKey || subject;
-    attempt = attempt || 1;
-    if (!REPORT_URL || REPORT_URL.indexOf('PASTE_') === 0){
-      showState('<h3>Not connected yet</h3>Paste the same Apps Script URL used for SYNC_URL in portal.js into the REPORT_URL constant near the top of this page\u2019s script \u2014 the report reuses that deployment\u2019s doGet with a ?report=all param (see Code.gs).', true);
-      return;
+  function rosterStats(list) {
+    var activeAll = raw.filter(isActive).length, n = list.length, m = 0, tests = 0, low = 0, tested = 0;
+    list.forEach(function (s) { m += s.overall.mastered; if (s.staar) { tests += s.staar.log.length; if (s.staar.low) low++; if (s.staar.log.length) tested++; } });
+    var total = P().ready.length;
+    var tiles = [
+      { cls: 'key', l: 'Active now', n: activeAll, s: 'in the last 3 hours, whole roster' },
+      { l: 'Students shown', n: n, s: n ? 'average ' + Math.round(m / n) + ' of ' + total + ' skills mastered' : '' }
+    ];
+    if (subject === 'algebra') {
+      tiles.push({ l: 'STAAR tests finished', n: tests, s: tested + ' of these students tested' });
+      tiles.push({ cls: low ? 'bad' : '', l: 'Low test scores', n: low, s: 'latest test below 50%' });
+    } else {
+      var crcT = 0; list.forEach(function (s) { if (s.crc) crcT += s.crc.taken; });
+      tiles.push({ l: 'Practice tests completed', n: crcT, s: 'students shown' });
     }
-    var MAX_ATTEMPTS = 4;
-    showState('Loading ' + PORTALS[portalKey].label + ' report\u2026' + (attempt > 1 ? ' (retry ' + (attempt - 1) + '/' + (MAX_ATTEMPTS - 1) + ')' : ''));
-    var url = REPORT_URL + (REPORT_URL.indexOf('?')===-1 ? '?' : '&') + 'report=all&portal=' + encodeURIComponent(portalKey) + '&_ts=' + Date.now();
-    fetch(url, { cache: 'no-store' })
-      .then(function(r){
-        return r.text().then(function(text){
-          var res;
-          try { res = JSON.parse(text); }
-          catch (e) { throw new Error('server sent back ' + (r.headers.get('content-type') || 'unknown content') + ' instead of JSON \u2014 starts with "' + esc(text.slice(0, 40)) + '"'); }
-          return res;
-        });
-      })
-      .then(function(res){
-        if (!res || !res.ok){
-          showState('<h3>Couldn\u2019t load the report</h3>'+esc((res && res.error) || 'Unknown error')+'. Check the Apps Script has the report=all addition (and the '+esc(PORTALS[portalKey].label)+' tab exists) and was redeployed as a new version.', true);
-          return;
-        }
-        loadStudents(portalKey, res.students || []);
-      })
-      .catch(function(err){
-        if (attempt < MAX_ATTEMPTS){
-          setTimeout(function(){ fetchReport(portalKey, attempt + 1); }, attempt * 1200);
-          return;
-        }
-        showState('<h3>Couldn\u2019t reach the report after ' + MAX_ATTEMPTS + ' tries</h3>' +
-          'This means Google\u2019s Apps Script deployment itself is failing or overloaded right now \u2014 not a caching problem, since every retry used a fresh, unique request. ' +
-          'Open the Apps Script project \u2192 <b>Executions</b> (left sidebar) and look at what happened during this time; that log shows the real error. ' +
-          'A brief wait and reload also often clears it, since Apps Script throttles a deployment under heavy simultaneous use (e.g. many students syncing at once).<br>('+esc(err)+')', true);
+    return tiles;
+  }
+
+  /* ---------------- STANDARDS ---------------- */
+  var DETAIL_COLS = [
+    { key: 'name', label: 'Student', get: function (r) { return r.name || '~'; } },
+    { key: 'teacher', label: 'Teacher', get: function (r) { return r.teacher || '~'; } },
+    { key: 'klass', label: 'Period', get: function (r) { return r.klass || '~'; } },
+    { key: 'std', label: 'Standard', get: function (r) { return r.stdCode; } },
+    { key: 'progress', label: 'Progress', get: function (r) { return r.st.progress; } },
+    { key: 'mastered', label: 'Status', get: function (r) { return r.st.mastered ? 1 : 0; } },
+    { key: 'attempts', label: 'Attempts', num: true, get: function (r) { return r.st.attempts; } },
+    { key: 'recent', label: 'Recent 10', num: true, get: function (r) { return r.st.recentAcc; } },
+    { key: 'hints', label: 'Hints', num: true, get: function (r) { return r.st.hints; } },
+    { key: 'last', label: 'Last active', get: function (r) { return r.st.last; } }
+  ];
+  var GROUP_COLS = [
+    { key: 'name', label: 'Student', get: function (g) { return g.name || '~'; } },
+    { key: 'teacher', label: 'Teacher', get: function (g) { return g.teacher || '~'; } },
+    { key: 'klass', label: 'Period', get: function (g) { return g.klass || '~'; } },
+    { key: 'count', label: 'Standards started', num: true, get: function (g) { return g.rows.length; } },
+    { key: 'mastered', label: 'Mastered', num: true, get: function (g) { return g.rows.filter(function (r) { return r.st.mastered; }).length; } }
+  ];
+  function focusCard(list) {
+    if (subject !== 'algebra' || !list.length) return '';
+    var rows = HARD.map(function (id) {
+      var m = 0, started = 0, prog = 0;
+      list.forEach(function (s) { var x = Portal.computeStats(s.d.skills[id]); if (x.mastered) m++; if (x.attempts) started++; prog += x.progress; });
+      return { id: id, m: m, started: started, prog: prog / list.length };
+    }).sort(function (a, b) { return a.m / list.length - b.m / list.length || a.prog - b.prog; });
+    return '<div class="card"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline"><h2 style="margin:0;font-size:19px">Focus standards: the 10 hardest on STAAR</h2><span class="muted" style="font-size:14px">' + list.length + ' students shown · lowest mastery first</span></div>' +
+      '<div class="tableWrap" style="margin-top:10px;border:0"><table class="t"><thead><tr><th scope="col" style="cursor:default">SE</th><th scope="col" style="cursor:default">Skill</th><th scope="col" style="cursor:default">Mastered</th><th scope="col" style="cursor:default">Started</th><th scope="col" style="cursor:default">Average progress</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td><b>' + r.id + '</b></td><td>' + esc(HARD_NAMES[r.id]) + '</td><td>' + bar(r.m / list.length, r.m + ' / ' + list.length) + '</td><td>' + r.started + '</td><td>' + pct(r.prog) + '</td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+  }
+  function renderStandards(list) {
+    var html = focusCard(list);
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap" role="group" aria-label="Layout"><button type="button" class="gbtn" data-mode="grouped" aria-pressed="' + detailGrouped + '"' + (detailGrouped ? ' style="background:var(--teal);color:#fff;border-color:var(--teal)"' : '') + '>Grouped by student</button><button type="button" class="gbtn" data-mode="flat" aria-pressed="' + !detailGrouped + '"' + (!detailGrouped ? ' style="background:var(--teal);color:#fff;border-color:var(--teal)"' : '') + '>Every student × standard (sort by standard)</button></div>';
+    if (detailGrouped) {
+      var byId = {};
+      flattenDetail(list).forEach(function (r) { (byId[r.id] = byId[r.id] || { id: r.id, name: r.name, teacher: r.teacher, klass: r.klass, rows: [] }).rows.push(r); });
+      var groups = Object.keys(byId).map(function (k) { return byId[k]; }), sst = st('stdG', 'name', 1);
+      var body = groups.length ? sortRows(groups, sst, GROUP_COLS).map(function (g) {
+        var key = 's:' + g.id;
+        return '<tr class="row"><td class="who"><b>' + esc(g.name || '(no name)') + '</b><span>' + esc(g.id) + '</span></td><td>' + esc(g.teacher || '—') + '</td><td>' + esc(g.klass || '—') + '</td><td class="num">' + g.rows.length + '</td><td class="num">' + GROUP_COLS[4].get(g) + '</td>' + expandBtn(key, g.name) + '</tr>' +
+          (expanded[key] ? '<tr class="expand"><td colspan="6">' + standardsMini(g.rows) + '</td></tr>' : '');
+      }).join('') : emptyRow(6, emptyMsg());
+      html += '<div class="tableWrap"><table class="t" data-table="stdG">' + head(GROUP_COLS, sst, true) + '<tbody>' + body + '</tbody></table></div>';
+    } else {
+      var sst2 = st('stdF', 'std', 1), rows = sortRows(flattenDetail(list), sst2, DETAIL_COLS);
+      var b2 = rows.length ? rows.map(function (r) {
+        return '<tr class="row"><td class="who"><b>' + esc(r.name || '(no name)') + '</b><span>' + esc(r.id) + '</span></td><td>' + esc(r.teacher || '—') + '</td><td>' + esc(r.klass || '—') + '</td><td><b>' + esc(r.stdCode) + '</b></td><td>' + bar(r.st.progress, pct(r.st.progress)) + '</td><td>' + stdChip(r) + '</td><td class="num">' + r.st.attempts + '</td><td class="num">' + (r.st.attempts ? pct(r.st.recentAcc) : '—') + '</td><td class="num">' + r.st.hints + '</td><td>' + fmtDate(r.st.last) + '</td></tr>';
+      }).join('') : emptyRow(DETAIL_COLS.length, emptyMsg());
+      html += '<div class="tableWrap"><table class="t" data-table="stdF">' + head(DETAIL_COLS, sst2, false) + '<tbody>' + b2 + '</tbody></table></div>';
+    }
+    return html;
+  }
+
+  /* ---------------- STAAR TESTS ---------------- */
+  function bestOn(s, f) { var b = null; s.staar.log.forEach(function (a) { if (a.f === f && (!b || a.p > b.p)) b = a; }); return b; }
+  function latestOn(s, f) { var l = null; s.staar.log.forEach(function (a) { if (a.f === f && (!l || a.t > l.t)) l = a; }); return l; }
+  function renderStaar(list) {
+    var counts = {}; FORMS.forEach(function (f) { counts[f.id] = 0; });
+    list.forEach(function (s) { s.staar.log.forEach(function (a) { if (counts[a.f] != null) counts[a.f]++; }); });
+    if (!staarForm || (!counts[staarForm] && FORMS.some(function (f) { return counts[f.id]; }))) {
+      staarForm = FORMS.slice().sort(function (a, b) { return counts[b.id] - counts[a.id]; })[0].id;
+    }
+    var chips = '<div class="formChips" role="group" aria-label="Test form">' + FORMS.map(function (f) {
+      return '<button type="button" class="formChip" style="--c:' + f.color + '" data-form="' + f.id + '" aria-pressed="' + (f.id === staarForm) + '">' + f.name + '<small>(' + counts[f.id] + ')</small></button>';
+    }).join('') + '</div>';
+    var tested = list.filter(function (s) { return latestOn(s, staarForm); });
+    if (!tested.length) return chips + '<div class="card empty"><h2>No ' + esc(formName(staarForm)) + ' tests yet</h2>No student shown has finished this test. Try another form above, or choose All students.</div>';
+
+    var cat = CATS.map(function () { return [0, 0]; }), se = {}, sumP = 0, low = 0, attempts = 0;
+    tested.forEach(function (s) {
+      var b = bestOn(s, staarForm), l = latestOn(s, staarForm);
+      sumP += b.p; if (l.p < LOW) low++;
+      attempts += s.staar.log.filter(function (a) { return a.f === staarForm; }).length;
+      (b.c || []).forEach(function (c, i) { cat[i][0] += c[0]; cat[i][1] += c[1]; });
+      Object.keys(b.seMap).forEach(function (k) { var e = se[k] || (se[k] = { e: 0, p: 0, missed: [] }); e.e += b.seMap[k][0]; e.p += b.seMap[k][1]; if (b.seMap[k][0] < b.seMap[k][1]) e.missed.push(s); });
+    });
+    var tiles = '<div class="stats">' +
+      '<div class="stat"><div class="l">Students tested</div><div class="n">' + tested.length + '</div><div class="s">of ' + list.length + ' shown · ' + attempts + ' attempts</div></div>' +
+      '<div class="stat"><div class="l">Class average</div><div class="n">' + pct(sumP / tested.length) + '</div><div class="s">best attempt per student</div></div>' +
+      '<div class="stat' + (low ? ' bad' : '') + '"><div class="l">Below 50%</div><div class="n">' + low + '</div><div class="s">on their latest attempt</div></div></div>';
+    var bars = '<div class="card"><h2 style="margin:0 0 4px;font-size:19px">Class average by STAAR category</h2><div class="muted" style="font-size:14px">Best attempt per student</div>' +
+      CATS.map(function (c, i) { var p = cat[i][1] ? cat[i][0] / cat[i][1] : 0; return cat[i][1] ? '<div class="catRow"><span>' + (i + 1) + ' · ' + esc(c) + '</span><b style="text-align:right">' + pct(p) + '</b><div class="catBar"><i class="' + (p < LOW ? 'low' : '') + '" style="width:' + Math.round(p * 100) + '%"></i></div></div>' : ''; }).join('') + '</div>';
+    var focusRows = HARD.filter(function (k) { return se[k]; }).map(function (k) { return { k: k, p: se[k].e / se[k].p, missed: se[k].missed }; }).sort(function (a, b) { return a.p - b.p; });
+    var focus = '<div class="card"><h2 style="margin:0 0 4px;font-size:19px">Focus standards on this test</h2><div class="muted" style="font-size:14px">Hardest first. Select a number to see who missed it.</div>' +
+      (focusRows.length ? '<table class="mini" style="margin-top:10px"><thead><tr><th>SE</th><th>Skill</th><th>Correct</th><th>Missed it</th></tr></thead><tbody>' + focusRows.map(function (r) {
+        var open = staarOpenSE === r.k;
+        return '<tr><td><b>' + r.k + '</b></td><td>' + esc(HARD_NAMES[r.k]) + '</td><td class="' + (r.p < LOW ? 'lowTxt' : '') + '">' + pct(r.p) + '</td><td>' + (r.missed.length ? '<button type="button" class="linkish" data-se="' + r.k + '" aria-expanded="' + open + '">' + r.missed.length + ' student' + (r.missed.length > 1 ? 's' : '') + '</button>' : '0') + '</td></tr>' +
+          (open ? '<tr><td colspan="4" class="names">' + r.missed.map(function (s) { return esc(s.name || s.id) + (s.klass ? ' (' + esc(s.klass) + ')' : ''); }).join(', ') + '</td></tr>' : '');
+      }).join('') + '</tbody></table>' : '<div class="muted" style="margin-top:8px">None of the 10 hardest standards were on these attempts.</div>') + '</div>';
+
+    var cols = [
+      { key: 'name', label: 'Student', get: function (s) { return s.name || '~'; } },
+      { key: 'teacher', label: 'Teacher', get: function (s) { return s.teacher || '~'; } },
+      { key: 'klass', label: 'Period', get: function (s) { return s.klass || '~'; } },
+      { key: 'n', label: 'Attempts', num: true, get: function (s) { return s.staar.log.filter(function (a) { return a.f === staarForm; }).length; } },
+      { key: 'latest', label: 'Latest', num: true, get: function (s) { return latestOn(s, staarForm).p; } },
+      { key: 'best', label: 'Best', num: true, get: function (s) { return bestOn(s, staarForm).p; } }
+    ];
+    CATS.forEach(function (c, i) { cols.push({ key: 'c' + i, label: 'Cat ' + (i + 1), num: true, get: function (s) { var b = bestOn(s, staarForm), x = b.c && b.c[i]; return x && x[1] ? x[0] / x[1] : -1; } }); });
+    cols.push({ key: 'weak', label: 'Weakest', get: function (s) { var b = bestOn(s, staarForm), w = -1, wp = 2; (b.c || []).forEach(function (x, i) { if (x[1] && x[0] / x[1] < wp) { wp = x[0] / x[1]; w = i; } }); return w; } });
+    var sst = st('staar', 'latest', 1);
+    var body = sortRows(tested, sst, cols).map(function (s) {
+      var b = bestOn(s, staarForm), l = latestOn(s, staarForm), key = 't:' + s.id, w = cols[cols.length - 1].get(s);
+      return '<tr class="row">' + whoCell(s) + '<td>' + esc(s.teacher || '—') + '</td><td>' + esc(s.klass || '—') + '</td><td class="num">' + cols[3].get(s) + '</td>' +
+        '<td class="num' + (l.p < LOW ? ' lowTxt' : '') + '">' + pct(l.p) + ' <span class="muted" style="font-weight:400">' + fmtDate(l.t) + '</span></td><td class="num">' + pct(b.p) + '</td>' +
+        CATS.map(function (c, i) { var x = b.c && b.c[i]; return x && x[1] ? '<td class="num' + (x[0] / x[1] < LOW ? ' lowTxt' : '') + '">' + pct(x[0] / x[1]) + '</td>' : '<td class="num muted">—</td>'; }).join('') +
+        '<td>' + (w >= 0 ? esc(CATS[w]) : '—') + '</td>' + expandBtn(key, s.name) + '</tr>' +
+        (expanded[key] ? '<tr class="expand"><td colspan="' + (cols.length + 1) + '">' + staarMini(s, staarForm) + '</td></tr>' : '');
+    }).join('');
+    return chips + tiles + '<div class="two">' + bars + focus + '</div>' +
+      '<div class="tableWrap"><table class="t" data-table="staar">' + head(cols, sst, true) + '<tbody>' + body + '</tbody></table></div>';
+  }
+
+  /* ---------------- TSI PRACTICE TESTS ---------------- */
+  var CRC_COLS = [
+    { key: 'name', label: 'Student', get: function (s) { return s.name || '~'; } },
+    { key: 'teacher', label: 'Teacher', get: function (s) { return s.teacher || '~'; } },
+    { key: 'klass', label: 'Period', get: function (s) { return s.klass || '~'; } },
+    { key: 'taken', label: 'Tests', num: true, get: function (s) { return s.crc.taken; } },
+    { key: 'passed', label: '≥950', num: true, get: function (s) { return s.crc.passed; } },
+    { key: 'score', label: 'Score', num: true, get: function (s) { return s.crc.exact != null ? s.crc.exact : (s.crc.lo || 0); } },
+    { key: 'raw', label: 'Raw', num: true, get: function (s) { return s.crc.items ? s.crc.correct / s.crc.items : -1; } },
+    { key: 'ar', label: 'AR', num: true, get: function (s) { return s.crc.strands.AR ? s.crc.strands.AR.acc : -1; } },
+    { key: 'qr', label: 'QR', num: true, get: function (s) { return s.crc.strands.QR ? s.crc.strands.QR.acc : -1; } },
+    { key: 'psr', label: 'PSR', num: true, get: function (s) { return s.crc.strands.PSR ? s.crc.strands.PSR.acc : -1; } },
+    { key: 'gsr', label: 'GSR', num: true, get: function (s) { return s.crc.strands.GSR ? s.crc.strands.GSR.acc : -1; } },
+    { key: 'weak', label: 'Weakest', get: function (s) { return s.crc.weakest ? s.crc.weakest.key : ''; } },
+    { key: 'last', label: 'Last test', get: function (s) { return s.crc.last; } }
+  ];
+  function renderCrc(list) {
+    var rows = list.filter(function (s) { return !!s.crc; }), sst = st('crc', 'score', -1);
+    var body = rows.length ? sortRows(rows, sst, CRC_COLS).map(function (s) {
+      var x = s.crc, key = 'c:' + s.id;
+      var strand = function (v) { return !v ? '<td class="num muted">—</td>' : '<td class="num" style="color:' + (v.acc >= 0.8 ? 'var(--ok)' : v.acc < 0.5 ? 'var(--err)' : 'inherit') + '">' + v.c + '/' + v.n + '</td>'; };
+      return '<tr class="row">' + whoCell(s) + '<td>' + esc(s.teacher || '—') + '</td><td>' + esc(s.klass || '—') + '</td><td class="num">' + (x.taken || 0) + '</td><td class="num">' + (x.taken ? x.passed : '—') + '</td>' +
+        '<td class="num">' + (x.taken ? crcScoreCell(x) : x.open ? '<span class="chip prog">in progress ' + x.open.answered + '/20</span>' : '—') + '</td>' +
+        '<td class="num">' + (x.items ? x.correct + '/' + x.items + (x.estimated ? ' <span class="muted" title="From before the sync fix — may include unfinished tests">*</span>' : '') : '—') + '</td>' +
+        CRC_STRANDS.map(function (c) { return strand(x.strands[c.key]); }).join('') +
+        '<td>' + (x.weakest ? '<b>' + x.weakest.key + '</b> <span class="muted">' + pct(x.weakest.acc) + '</span>' : '—') + '</td><td>' + fmtDate(x.last) + '</td>' + expandBtn(key, s.name) + '</tr>' +
+        (expanded[key] ? '<tr class="expand"><td colspan="' + (CRC_COLS.length + 1) + '">' + crcMini(s) + '</td></tr>' : '');
+    }).join('') : emptyRow(CRC_COLS.length + 1, '<h2>No practice-test activity</h2>Nobody shown has started a practice test.');
+    return '<div class="tableWrap"><table class="t" data-table="crc">' + head(CRC_COLS, sst, true) + '<tbody>' + body + '</tbody></table></div>' +
+      '<div class="foot">Only finished tests are counted; a test in progress shows as a chip. A * marks older records that may include unfinished work.</div>';
+  }
+  function crcStats(list) {
+    var tested = 0, tests = 0, passed = 0, prog = 0;
+    list.forEach(function (s) { var x = s.crc; if (!x) return; if (x.taken) { tested++; tests += x.taken; passed += x.passed; } if (x.open) prog++; });
+    return [{ l: 'Students with a finished test', n: tested }, { l: 'Tests completed', n: tests }, { l: 'At or above 950', n: tests ? pct(passed / tests) : '—' }, { l: 'Tests in progress', n: prog }];
+  }
+
+  /* ---------------- render ---------------- */
+  function renderNav() {
+    $('#viewNav').innerHTML = P().views.map(function (v) { return '<button type="button" role="tab" data-view="' + v[0] + '" aria-selected="' + (v[0] === view) + '">' + v[1] + '</button>'; }).join('');
+    $all('#courseSwitch button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-subject') === subject ? 'true' : 'false'); });
+    $('#lowWrap').classList.toggle('hidden', subject !== 'algebra');
+  }
+  function render() {
+    renderNav();
+    var list = filtered();
+    var bad = list.filter(function (s) { return s.parseError; }).length;
+    $('#warnBanner').innerHTML = bad ? '<div class="banner warn">' + bad + ' student record' + (bad > 1 ? 's' : '') + ' couldn’t be read and show as zero until the student syncs again.</div>' : '';
+    var tiles = view === 'crc' ? crcStats(list) : view === 'staar' ? null : rosterStats(list);
+    $('#statRow').innerHTML = tiles ? tiles.map(function (t) { return '<div class="stat ' + (t.cls || '') + '"><div class="l">' + t.l + '</div><div class="n">' + t.n + '</div>' + (t.s ? '<div class="s">' + t.s + '</div>' : '') + '</div>'; }).join('') : '';
+    $('#statRow').classList.toggle('hidden', !tiles);
+    $('#viewArea').innerHTML = view === 'standards' ? renderStandards(list) : view === 'staar' ? '<div style="display:flex;flex-direction:column;gap:14px">' + renderStaar(list) + '</div>' : view === 'crc' ? renderCrc(list) : renderRoster(list);
+  }
+
+  /* ---------------- CSV ---------------- */
+  function csvCell(v) { var s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function download(name, rows) {
+    var blob = new Blob([rows.map(function (r) { return r.map(csvCell).join(','); }).join('\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500);
+  }
+  function iso(ms) { return ms ? new Date(ms).toISOString().slice(0, 10) : ''; }
+  function downloadCSV() {
+    var list = filtered(), today = iso(Date.now());
+    if (view === 'staar') {
+      var rows = [['student_name', 'student_id', 'teacher', 'class_period', 'date', 'test', 'points', 'possible', 'percent', 'cat1', 'cat2', 'cat3', 'cat4', 'cat5', 'test_code']];
+      list.forEach(function (s) { s.staar.log.forEach(function (a) {
+        rows.push([s.name, s.id, s.teacher, s.klass, iso(a.t), formName(a.f), a.s, a.m, Math.round(a.p * 100)].concat((a.c || []).map(function (c) { return c[1] ? c[0] + '/' + c[1] : ''; })).concat([a.k || '']));
+      }); });
+      return download('staar_practice_tests_' + today + '.csv', rows);
+    }
+    if (view === 'crc') {
+      var cr = [['student_name', 'student_id', 'teacher', 'class_period', 'tests_taken', 'tests_at_or_above_950', 'score', 'score_is_estimate', 'raw_correct', 'raw_items', 'AR', 'QR', 'PSR', 'GSR', 'weakest_strand', 'last_test']];
+      list.filter(function (s) { return s.crc; }).forEach(function (s) {
+        var x = s.crc, cell = function (k) { return x.strands[k] ? x.strands[k].c + '/' + x.strands[k].n : ''; };
+        cr.push([s.name, s.id, s.teacher, s.klass, x.taken || 0, x.taken ? x.passed : '', x.exact != null ? x.exact : (x.lo != null ? x.lo + '-' + x.hi : ''), x.exact != null ? 'no' : (x.lo != null ? 'yes' : ''), x.correct, x.items, cell('AR'), cell('QR'), cell('PSR'), cell('GSR'), x.weakest ? x.weakest.key : '', iso(x.last)]);
       });
+      return download('tsi_practice_tests_' + today + '.csv', cr);
+    }
+    var dr = [['student_name', 'student_id', 'teacher', 'class_period', 'standard', 'standard_name', 'attempts', 'correct', 'overall_accuracy', 'recent_10_accuracy', 'hints', 'last_active', 'status']];
+    flattenDetail(list).forEach(function (r) {
+      dr.push([r.name, r.id, r.teacher, r.klass, r.stdCode, r.stdName, r.st.attempts, r.st.correct, r.st.attempts ? (r.st.correct / r.st.attempts).toFixed(4) : '', r.st.attempts ? r.st.recentAcc.toFixed(4) : '', r.st.hints, iso(r.st.last), r.st.mastered ? 'Mastered' : 'In progress']);
+    });
+    download('teacher_report_' + subject + '_' + today + '.csv', dr);
   }
 
-  /* Delete one item — a single skill's data or a single CRC test-log entry
-     — for one student. Mirrors portal.js's own sync POST exactly (same
-     URL, same text/plain content-type to avoid a CORS preflight) so this
-     reuses a request shape already proven to work cross-origin against
-     this exact Apps Script deployment. On success, updates the already-
-     fetched in-memory copy directly (no network round trip) so the row
-     disappears immediately instead of waiting on a full report refetch. */
-  function postClearItem(kind, studentId, key, onDone){
-    fetch(REPORT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action:'clearItem', portal:subject, id:studentId, kind:kind, key:key })
-    })
-      .then(function(r){ return r.json(); })
-      .then(function(res){
-        if (res && res.ok) { onDone(); }
-        else { alert('Couldn’t delete that — '+((res && res.error) || 'unknown error')+'. Refresh and try again.'); }
-      })
-      .catch(function(err){ alert('Couldn’t reach the server to delete that. ('+err+')'); });
+  /* ---------------- loading / sign in ---------------- */
+  function showOnly(which) {
+    $('#login').classList.toggle('hidden', which !== 'login');
+    $('#app').classList.toggle('hidden', which !== 'app');
+    if (which !== 'state') $('#stateArea').innerHTML = '';
+    $('#viewNav').classList.toggle('hidden', which !== 'app');
+    $('#refreshBtn').classList.toggle('hidden', which !== 'app');
+    $('#signOutBtn').classList.toggle('hidden', which !== 'app' || !passwordSet);
+    $('#courseSwitch').classList.toggle('hidden', which !== 'app');
   }
-
-  /* ---------------- wiring ---------------- */
-
-  $('#refreshBtn').addEventListener('click', function(){ fetchReport(subject); });
+  function showState(html, err) { showOnly('state'); $('#stateArea').innerHTML = '<div class="card state' + (err ? ' err' : '') + '">' + html + '</div>'; }
+  function showLogin(msg) {
+    showOnly('login');
+    $('#loginMsg').textContent = msg || ''; $('#loginMsg').className = 'msg' + (msg ? ' err' : '');
+    $('#loginBtn').disabled = false;
+    setTimeout(function () { $('#pw').focus(); }, 30);
+  }
+  function load(portalKey, attempt) {
+    portalKey = portalKey || subject; attempt = attempt || 1;
+    showState('Loading ' + PORTALS[portalKey].label + '…' + (attempt > 1 ? ' (retry ' + (attempt - 1) + ')' : ''));
+    api({ action: 'report', portal: portalKey }).then(function (res) {
+      if (res && res.auth) { clearKey(); showLogin(res.error); return; }
+      if (!res || !res.ok) { showState('<h3>Couldn’t load the tracker</h3>' + esc((res && res.error) || 'Unknown error') + '. If you just updated Code.gs, make sure it was deployed as a new version.', true); return; }
+      cache[portalKey] = shape(res.students || []);
+      if (portalKey !== subject) return;
+      raw = cache[portalKey];
+      recompute(); buildFilterOptions(); showOnly('app'); render();
+    }).catch(function (err) {
+      if (attempt < 4) { setTimeout(function () { load(portalKey, attempt + 1); }, attempt * 1200); return; }
+      showState('<h3>Couldn’t reach the tracker after 4 tries</h3>Google’s Apps Script may be busy (for example, a whole class saving at once). Wait a moment and select Refresh. If it keeps happening, check Executions in the Apps Script project for the error.<br><span class="muted">(' + esc(err.message || err) + ')</span>', true);
+    });
+  }
+  /* First visit: ask Code.gs whether a password is set at all. */
+  function start() {
+    showState('Connecting…');
+    api({ action: 'checkKey' }).then(function (res) {
+      if (res && res.ok) {
+        passwordSet = !!res.passwordSet;
+        $('#pwBanner').innerHTML = passwordSet ? '' : '<div class="banner warn"><b>No teacher password is set yet</b>, so anyone with the link can open this tracker. In the spreadsheet, choose Portal Tools → Set teacher password.</div>';
+        load(subject);
+      } else if (res && res.auth) { clearKey(); showLogin(getKey() ? res.error : ''); }
+      else if (res && /unknown|bad id/i.test(res.error || '')) {
+        showState('<h3>Code.gs needs the update</h3>The tracker now uses a teacher password, and the Apps Script hasn’t been updated yet. Paste the new Code.gs and deploy it as a new version, then reload this page.', true);
+      } else showState('<h3>Couldn’t connect</h3>' + esc((res && res.error) || 'Unknown error'), true);
+    }).catch(function (err) { showState('<h3>Couldn’t reach the server</h3>Check the internet connection and reload. <span class="muted">(' + esc(err.message || err) + ')</span>', true); });
+  }
+  $('#loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pw = $('#pw').value; if (!pw) return;
+    $('#loginBtn').disabled = true; $('#loginMsg').className = 'msg'; $('#loginMsg').textContent = 'Checking…';
+    setKey(pw, $('#remember').checked);
+    api({ action: 'checkKey' }).then(function (res) {
+      if (res && res.ok) { $('#pw').value = ''; passwordSet = !!res.passwordSet; load(subject); }
+      else { clearKey(); showLogin((res && res.error) || 'That password isn’t right.'); }
+    }).catch(function () { clearKey(); showLogin('Couldn’t reach the server. Check the connection and try again.'); });
+  });
+  $('#signOutBtn').addEventListener('click', function () { clearKey(); cache = { algebra: null, tsi: null }; raw = []; expanded = {}; showLogin(''); });
+  $('#refreshBtn').addEventListener('click', function () { load(subject); });
   $('#csvBtn').addEventListener('click', downloadCSV);
-  $('#qInput').addEventListener('input', render);
-  $('#teacherSel').addEventListener('change', render);
-  $('#classSel').addEventListener('change', render);
-  $('#activitySel').addEventListener('change', render);
-  document.querySelectorAll('#subjectSwitch .viewBtn').forEach(function(b){
-    b.addEventListener('click', function(){
-      var next = b.getAttribute('data-subject');
-      if (next === subject) return;
-      subject = next;
-      document.querySelectorAll('#subjectSwitch .viewBtn').forEach(function(x){ x.classList.toggle('is-active', x===b); });
-      expandedIds = {};   // per-standard ids differ across subjects; collapse any open detail rows
-      syncCrcTab();
-      if (studentsBySubject[subject]){
-        // Already fetched this tab this session — swap in the cache, no network round trip.
-        raw = studentsBySubject[subject];
-        recomputeOverall();
-        buildFilterOptions();
-        renderAll();
-      } else {
-        fetchReport(subject);
-      }
-    });
+  ['#qInput'].forEach(function (s) { $(s).addEventListener('input', render); });
+  ['#showSel', '#teacherSel', '#classSel', '#lowOnly'].forEach(function (s) { $(s).addEventListener('change', render); });
+  $('#courseSwitch').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-subject]'); if (!b) return;
+    var next = b.getAttribute('data-subject'); if (next === subject) return;
+    subject = next; expanded = {};
+    if (!P().views.some(function (v) { return v[0] === view; })) view = 'roster';
+    if (cache[subject]) { raw = cache[subject]; recompute(); buildFilterOptions(); render(); } else load(subject);
   });
-  /* The practice test is a TSI feature; hide its tab on Algebra 1 and fall
-     back to Summary if it was the active view when the subject changed. */
-  function syncCrcTab(){
-    var isTsi = (subject === 'tsi');
-    $('#crcTab').style.display = isTsi ? '' : 'none';
-    if (!isTsi && view === 'crc'){
-      view = 'summary';
-      document.querySelectorAll('.viewBtn[data-view]').forEach(function(x){
-        x.classList.toggle('is-active', x.getAttribute('data-view') === 'summary');
-      });
-    }
+  $('#viewNav').addEventListener('click', function (e) { var b = e.target.closest('button[data-view]'); if (!b) return; view = b.getAttribute('data-view'); render(); });
+
+  function deleteItem(btn) {
+    var sid = btn.getAttribute('data-student'), kind = btn.getAttribute('data-del'), key = btn.getAttribute('data-key'), label = btn.getAttribute('data-label') || key;
+    if (!confirm('Delete ' + label + ' for student ' + sid + '? This can’t be undone.')) return;
+    btn.disabled = true;
+    api({ action: 'clearItem', portal: subject, id: sid, kind: kind, key: key }).then(function (res) {
+      if (res && res.auth) { clearKey(); showLogin(res.error); return; }
+      if (!res || !res.ok) { btn.disabled = false; alert('Couldn’t delete that: ' + ((res && res.error) || 'unknown error') + '. Refresh and try again.'); return; }
+      var s = raw.filter(function (x) { return x.id === sid; })[0];
+      if (s) {
+        if (kind === 'skill') delete s.d.skills[key];
+        if (kind === 'test' && s.d.tests) s.d.tests = s.d.tests.filter(function (t) { return String(t.t) !== String(key); });
+        if (kind === 'staar' && s.d.staar) s.d.staar = s.d.staar.filter(function (t) { return String(t.t) !== String(key); });
+        recompute();
+      }
+      render();
+    }).catch(function (err) { btn.disabled = false; alert('Couldn’t reach the server to delete that. (' + err + ')'); });
   }
-
-  document.querySelectorAll('.viewBtn[data-view]').forEach(function(b){
-    b.addEventListener('click', function(){
-      view = b.getAttribute('data-view');
-      document.querySelectorAll('.viewBtn[data-view]').forEach(function(x){ x.classList.toggle('is-active', x===b); });
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var x = t.closest && t.closest('[data-x]'); if (x) { var k = x.getAttribute('data-x'); if (expanded[k]) delete expanded[k]; else expanded[k] = true; render(); return; }
+    var del = t.closest && t.closest('[data-del]'); if (del) { deleteItem(del); return; }
+    var cp = t.closest && t.closest('[data-copy]'); if (cp) { var code = cp.getAttribute('data-copy'); var done = function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1200); }; if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done); else done(); return; }
+    var fm = t.closest && t.closest('[data-form]'); if (fm) { staarForm = fm.getAttribute('data-form'); staarOpenSE = null; expanded = {}; render(); return; }
+    var se = t.closest && t.closest('[data-se]'); if (se) { var k2 = se.getAttribute('data-se'); staarOpenSE = staarOpenSE === k2 ? null : k2; render(); return; }
+    var md = t.closest && t.closest('[data-mode]'); if (md) { detailGrouped = md.getAttribute('data-mode') === 'grouped'; render(); return; }
+    var th = t.closest && t.closest('th[data-sort]'); if (th) {
+      var table = th.closest('table'), tk = table && table.getAttribute('data-table');
+      var name = tk || (view === 'roster' ? 'roster' : view);
+      var sst = st(name, th.getAttribute('data-sort'), 1), key = th.getAttribute('data-sort');
+      if (sst.key === key) sst.dir = -sst.dir; else { sst.key = key; sst.dir = /^(name|teacher|klass|std|weak)$/.test(key) ? 1 : -1; }
       render();
-    });
-  });
-  document.querySelectorAll('#detailModeSwitch .viewBtn').forEach(function(b){
-    b.addEventListener('click', function(){
-      detailGrouped = (b.getAttribute('data-detail-mode') === 'grouped');
-      document.querySelectorAll('#detailModeSwitch .viewBtn').forEach(function(x){ x.classList.toggle('is-active', x===b); });
-      render();
-    });
-  });
-  document.addEventListener('click', function(e){
-    var copyBtn = e.target.closest('.copyCodeBtn');
-    if (copyBtn){
-      var code = copyBtn.getAttribute('data-code') || '';
-      var showCopied = function(){
-        var prev = copyBtn.textContent;
-        copyBtn.textContent = 'Copied';
-        setTimeout(function(){ copyBtn.textContent = prev; }, 1200);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(code).then(showCopied, showCopied);
-      } else {
-        showCopied();
-      }
-      return;
     }
-    var expandBtn = e.target.closest('.expandBtn');
-    if (expandBtn){
-      var sid = expandBtn.getAttribute('data-id');
-      if (expandedIds[sid]) delete expandedIds[sid]; else expandedIds[sid] = true;
-      render();
-      return;
-    }
-    var clearBtn = e.target.closest('.clearItemBtn');
-    if (clearBtn){
-      var studentId = clearBtn.getAttribute('data-student');
-      var kind = clearBtn.getAttribute('data-kind');
-      var key = clearBtn.getAttribute('data-key');
-      var label = clearBtn.getAttribute('data-label') || key;
-      if (!confirm('Delete '+label+' for student '+studentId+'? This cannot be undone.')) return;
-      clearBtn.disabled = true;
-      postClearItem(kind, studentId, key, function(){
-        var s = raw.filter(function(x){ return x.id === studentId; })[0];
-        if (s && s.d){
-          if (kind === 'skill' && s.d.skills) delete s.d.skills[key];
-          if (kind === 'test' && s.d.tests) s.d.tests = s.d.tests.filter(function(t){ return String(t.t) !== String(key); });
-          recomputeOverall();
-        }
-        render();
-      });
-      return;
-    }
-    var th = e.target.closest('th[data-key]'); if (!th) return;
-    var key = th.getAttribute('data-key');
-    var st = sortState[view];
-    if (st.key === key) st.dir = -st.dir; else { st.key = key; st.dir = 1; }
-    render();
   });
 
-  fetchReport();
+  start();
 })();
 </script>
 </body>

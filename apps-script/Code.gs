@@ -1,7 +1,7 @@
 /* =====================================================================
    EEHS Algebra 1 Portal — Sync backend + teacher tools (Google Apps Script)
    ---------------------------------------------------------------------
-   ONE FILE, FIVE JOBS:
+   ONE FILE, SIX JOBS:
 
    1. SYNC BACKEND (doGet / doPost).
       The portal's browser code calls this to push/pull student progress.
@@ -47,6 +47,13 @@
       The question-by-question answers never come here — they stay on the
       student's device — so a record cannot outgrow the 50,000-character
       cell limit. Portal Tools > "Check record sizes" shows the largest.
+
+   6. TEACHER PASSWORD. The teacher tracker (job 3) and the delete-one-
+      item tool (job 4) only answer when the request carries the teacher
+      password. Set it from Portal Tools > "Set teacher password"; only a
+      SHA-256 hash is stored (Script Properties), never the password.
+      Until a password is set, job 3 keeps working the old open way so
+      nothing breaks mid-update. Student syncing (job 1) never needs it.
 
    SHEET LAYOUT (tab named "Sheet1"):
      A: id        -> student's 6-digit ID (sync key)
@@ -127,7 +134,13 @@ function doPost(e) {
     // Teacher-portal "delete one item" action — routed first, entirely
     // separate from the student self-sync path below (which always
     // identifies itself with body.code, never body.action).
-    if (body.action === 'clearItem') return handleClearItem_(body);
+    if (body.action === 'report' || body.action === 'clearItem' || body.action === 'checkKey') {
+      var auth = checkTeacherKey_(body.teacherKey);
+      if (!auth.ok) return json_({ ok: false, error: auth.error, auth: true });
+      if (body.action === 'checkKey') return json_({ ok: true, passwordSet: auth.passwordSet });
+      if (body.action === 'clearItem') return handleClearItem_(body);
+      return handleTeacherReport_({ parameter: { portal: body.portal } });
+    }
 
     var sheet = sheetForPortal_(body.portal);
     var id = String(body.code || '').trim();
@@ -218,7 +231,10 @@ function handleClearItem_(body) {
 }
 
 function doGet(e) {
-  if (e.parameter && e.parameter.report === 'all') return handleTeacherReport_(e);
+  if (e.parameter && e.parameter.report === 'all') {
+    if (teacherKeyHash_()) return json_({ ok: false, error: 'This report now needs the teacher password. Open the updated tracker page.', auth: true });
+    return handleTeacherReport_(e);
+  }
   try {
     var sheet = sheetForPortal_(e.parameter && e.parameter.portal);
     var id = String((e.parameter && e.parameter.code) || '').trim();
@@ -402,6 +418,9 @@ function onOpen() {
     .addItem('TSI: clear unfinished practice-test counts', 'menuClearAbandonedCRC')
     .addSeparator()
     .addItem('Check record sizes', 'menuCheckRecordSizes')
+    .addSeparator()
+    .addItem('Set teacher password', 'menuSetTeacherPassword')
+    .addItem('Remove teacher password', 'menuRemoveTeacherPassword')
     .addToUi();
 }
 
@@ -477,6 +496,59 @@ function menuClearAbandonedCRC() {
 }
 
 function ui_() { return SpreadsheetApp.getUi(); }
+
+/* ==========================================================================
+   TEACHER PASSWORD   (job 6)
+   Only a salted SHA-256 hash is kept, in Script Properties (not on any
+   sheet tab, so sharing the spreadsheet doesn't share it). Wrong guesses
+   are counted for 10 minutes; after 20 the tracker is locked until the
+   count expires, which makes guessing impractical.
+   ========================================================================== */
+var KEY_PROP = 'TEACHER_KEY_HASH', SALT_PROP = 'TEACHER_KEY_SALT';
+var BAD_KEY_CACHE = 'badTeacherKeyCount', BAD_KEY_LIMIT = 20, BAD_KEY_WINDOW = 600;
+
+function hashKey_(key, salt) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + String(key), Utilities.Charset.UTF_8);
+  return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
+}
+function teacherKeyHash_() { return PropertiesService.getScriptProperties().getProperty(KEY_PROP); }
+
+/* {ok:true, passwordSet} or {ok:false, error}. No password set yet: open. */
+function checkTeacherKey_(key) {
+  var props = PropertiesService.getScriptProperties();
+  var hash = props.getProperty(KEY_PROP);
+  if (!hash) return { ok: true, passwordSet: false };
+  var cache = CacheService.getScriptCache();
+  var bad = Number(cache.get(BAD_KEY_CACHE) || 0);
+  if (bad >= BAD_KEY_LIMIT) return { ok: false, error: 'Too many wrong passwords. Wait 10 minutes and try again.' };
+  if (key && hashKey_(key, props.getProperty(SALT_PROP) || '') === hash) return { ok: true, passwordSet: true };
+  cache.put(BAD_KEY_CACHE, String(bad + 1), BAD_KEY_WINDOW);
+  return { ok: false, error: key ? 'That password isn\u2019t right.' : 'Enter the teacher password.' };
+}
+
+function menuSetTeacherPassword() {
+  var a = ui_().prompt('Set teacher password', 'Choose a password for the teacher tracker (at least 8 characters).\nEveryone who uses the tracker will need it.', ui_().ButtonSet.OK_CANCEL);
+  if (a.getSelectedButton() !== ui_().Button.OK) return;
+  var pw = a.getResponseText();
+  if (!pw || pw.length < 8) { ui_().alert('Use at least 8 characters. No changes made.'); return; }
+  var b = ui_().prompt('Set teacher password', 'Type the same password again:', ui_().ButtonSet.OK_CANCEL);
+  if (b.getSelectedButton() !== ui_().Button.OK) return;
+  if (b.getResponseText() !== pw) { ui_().alert('The two passwords didn\u2019t match. No changes made.'); return; }
+  var salt = Utilities.getUuid();
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty(SALT_PROP, salt);
+  props.setProperty(KEY_PROP, hashKey_(pw, salt));
+  CacheService.getScriptCache().remove(BAD_KEY_CACHE);
+  ui_().alert('Teacher password set.\n\nThe tracker now asks for it, and the old open report link no longer returns student data. Student progress saving is not affected.');
+}
+
+function menuRemoveTeacherPassword() {
+  if (!teacherKeyHash_()) { ui_().alert('No teacher password is set.'); return; }
+  if (!confirmTyped_('Remove teacher password', 'This makes the teacher report open again to anyone who has the web app link.', 'REMOVE')) return;
+  var props = PropertiesService.getScriptProperties();
+  props.deleteProperty(KEY_PROP); props.deleteProperty(SALT_PROP);
+  ui_().alert('Teacher password removed.');
+}
 
 /* ==========================================================================
    CHECK RECORD SIZES   (read-only)
