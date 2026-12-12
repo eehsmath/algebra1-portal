@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAAR practice test</title>
+<link rel="stylesheet" href="staar.css?v=20261212a">
+</head>
+<body>
+<script src="../portal.js?v=20261212a"></script>
+
+<header class="hdr">
+  <div class="hdrIn">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a href="index.html">&lsaquo; STAAR tests</a>
+      <span class="hdrTitle"><span id="formTitle">STAAR Algebra I practice</span><span class="tierTag" id="tierTag"></span></span>
+    </div>
+    <span class="who" id="who"></span>
+  </div>
+</header>
+
+<div id="chrome" class="hidden">
+  <nav class="qnav" aria-label="Questions">
+    <div class="qnavIn">
+      <div id="qtabs" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      <span class="spacer"></span>
+      <button type="button" class="navBtn ghost" id="reviewBtn">Review / Submit</button>
+    </div>
+  </nav>
+  <div class="tools" id="toolsBar">
+    <div class="toolsIn" role="toolbar" aria-label="Test tools">
+      <button type="button" class="tb" id="tCalc" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm1 2v5h10V4H7zm0 7v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zm-8 4v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg>Desmos</button>
+      <button type="button" class="tb" id="tRef" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h8M8 7h5"/></svg>Reference</button>
+      <button type="button" class="tb" id="tHl" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h16"/><path d="M14.5 4.5l5 5L10 19H5v-5z"/></svg>Highlighter</button>
+      <button type="button" class="tb" id="tReader" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M3 4h18M3 20h18"/></svg>Line reader</button>
+      <button type="button" class="tb" id="tNote" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Notepad</button>
+      <button type="button" class="tb" id="tElim" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M5 19L19 5"/></svg>Answer eliminator</button>
+      <button type="button" class="tb dr" id="tDR" aria-pressed="false" title="Lays draggable domain and range bands on a graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 18h18M6 3v18"/><circle cx="10" cy="18" r="2" fill="currentColor"/><circle cx="18" cy="18" r="2"/></svg>Domain &amp; Range tool</button>
+      <span class="spacer"></span>
+      <button type="button" class="tb flag" id="flagBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Flag for review</button>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- identity gate (only when the portal has no student or guest yet) -->
+  <section id="gate" class="center hidden">
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <h1 style="margin:0">Before you start</h1>
+      <p style="margin:0">Enter your 6-digit student ID so your score is saved for your teacher.</p>
+      <label class="field">Student ID<input id="gateId" inputmode="numeric" autocomplete="off" maxlength="6"></label>
+      <div class="msg" id="gateMsg" role="status"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="bigBtn" id="gateGo">Save my work with this ID</button>
+        <button type="button" class="bigBtn ghost" id="gateGuest">Practice as a guest (not saved)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- start / resume -->
+  <section id="startScreen" class="center hidden">
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h1 style="margin:0" id="startTitle"></h1>
+      <p style="margin:0">Algebra I &middot; <span id="startPts"></span> &middot; works like the online STAAR test.</p>
+      <ul style="margin:0;padding-left:22px">
+        <li>Tools: the Desmos Texas STAAR calculator, the reference sheet, highlighter, line reader, notepad, answer eliminator, and the Domain &amp; Range tool on graphs.</li>
+        <li>Flag any question to come back to it. Your answers save as you go, so you can stop and finish later.</li>
+        <li>Hints, steps and Desmos directions for every question open in the review after you submit.</li>
+      </ul>
+      <p class="msg" id="startMsg" style="color:var(--bad);margin:0"></p>
+      <div id="resumeBox" class="hidden" style="border:2px solid var(--teal);border-radius:10px;padding:14px;background:var(--teal-l)">
+        <b>Pick up where you left off?</b>
+        <div id="resumeInfo" style="margin:4px 0 10px"></div>
+        <button type="button" class="bigBtn" id="resumeBtn">Resume test</button>
+      </div>
+      <div><button type="button" class="bigBtn" id="startBtn">Start test</button></div>
+    </div>
+  </section>
+
+  <!-- one question -->
+  <div id="item" class="item hidden"></div>
+
+  <!-- review before submitting -->
+  <section id="reviewScreen" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h1 style="margin:0">Review your answers</h1>
+      <p style="margin:0" id="revSummary"></p>
+      <p style="margin:0;color:var(--bad);font-weight:700" id="revWarn"></p>
+      <div class="revGrid" id="revGrid"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="bigBtn ghost" id="backToTest">Back to the test</button>
+        <button type="button" class="bigBtn" id="submitBtn">Submit test</button>
+        <div id="confirmBox" class="hidden" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <b>Submit now? You can&rsquo;t change answers after this.</b>
+          <button type="button" class="bigBtn" id="confirmYes">Yes, submit</button>
+          <button type="button" class="bigBtn ghost" id="confirmNo">Not yet</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- results -->
+  <section id="results" class="center hidden" style="max-width:980px">
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="score">
+        <div class="big" id="resScore"></div>
+        <div><div style="font-size:20px;font-weight:700" id="resPts"></div><div style="color:var(--muted)" id="resDate"></div></div>
+      </div>
+      <p id="resLow" class="hidden" style="margin:0;padding:10px 14px;border-radius:8px;background:var(--bad-l);color:var(--bad);font-weight:700">Below 50%. Go through the review below, then practice the categories in orange.</p>
+      <h2 style="margin:6px 0 0;font-size:20px">Points by STAAR category</h2>
+      <div class="bars" id="resBars"></div>
+      <h2 style="margin:6px 0 0;font-size:20px">Every question</h2>
+      <p style="margin:0;color:var(--muted)">Open any question to see the correct answer, the steps, and how to check it with Desmos.</p>
+      <div class="revGrid" id="resMissed"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="bigBtn" id="resReview">Review from question 1</button>
+        <a class="bigBtn ghost" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">Back to STAAR tests</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot hidden" id="footer">
+  <div class="footIn">
+    <button type="button" class="bigBtn ghost" id="prevBtn">Back</button>
+    <span class="spacer"></span>
+    <button type="button" class="bigBtn" id="nextBtn">Next</button>
+  </div>
+</footer>
+
+<!-- Desmos Texas STAAR testing calculator -->
+<div class="panel" id="calcPanel" role="dialog" aria-label="Desmos calculator">
+  <div class="panelHead"><b>Desmos &mdash; Texas STAAR calculator</b><button type="button" class="panelX" id="calcX" aria-label="Close calculator">&times;</button></div>
+  <iframe id="calcFrame" title="Desmos Texas STAAR testing calculator"></iframe>
+</div>
+
+<!-- Notepad -->
+<div class="panel" id="notePanel" role="dialog" aria-label="Notepad">
+  <div class="panelHead"><b>Notepad &middot; this question</b><button type="button" class="panelX" id="noteX" aria-label="Close notepad">&times;</button></div>
+  <label class="sr" for="noteText">Notes for this question</label>
+  <textarea id="noteText" placeholder="Work it out here&hellip;"></textarea>
+</div>
+
+<!-- STAAR Algebra I reference materials -->
+<div class="panel" id="refPanel" role="dialog" aria-label="Reference materials">
+  <div class="panelHead"><b>STAAR Algebra I reference materials</b><button type="button" class="panelX" id="refX" aria-label="Close reference materials">&times;</button></div>
+  <div class="refBody ref">
+    <h3>FACTORING</h3>
+    <table>
+      <tr><td>Perfect square trinomials</td><td class="m"><i>a</i><sup>2</sup> + 2<i>ab</i> + <i>b</i><sup>2</sup> = (<i>a</i> + <i>b</i>)<sup>2</sup><br><i>a</i><sup>2</sup> &minus; 2<i>ab</i> + <i>b</i><sup>2</sup> = (<i>a</i> &minus; <i>b</i>)<sup>2</sup></td></tr>
+      <tr><td>Difference of squares</td><td class="m"><i>a</i><sup>2</sup> &minus; <i>b</i><sup>2</sup> = (<i>a</i> &minus; <i>b</i>)(<i>a</i> + <i>b</i>)</td></tr>
+    </table>
+    <h3>PROPERTIES OF EXPONENTS</h3>
+    <table>
+      <tr><td>Product of powers</td><td class="m"><i>a</i><sup><i>m</i></sup><i>a</i><sup><i>n</i></sup> = <i>a</i><sup>(<i>m</i> + <i>n</i>)</sup></td></tr>
+      <tr><td>Quotient of powers</td><td class="m"><span class="frac"><span><i>a</i><sup><i>m</i></sup></span><span><i>a</i><sup><i>n</i></sup></span></span> = <i>a</i><sup>(<i>m</i> &minus; <i>n</i>)</sup></td></tr>
+      <tr><td>Power of a power</td><td class="m">(<i>a</i><sup><i>m</i></sup>)<sup><i>n</i></sup> = <i>a</i><sup><i>mn</i></sup></td></tr>
+      <tr><td>Rational exponent</td><td class="m"><i>a</i><sup><span class="frac"><span><i>m</i></span><span><i>n</i></span></span></sup> = <sup><i>n</i></sup>&radic;<span class="rad"><i>a</i><sup><i>m</i></sup></span></td></tr>
+      <tr><td>Negative exponent</td><td class="m"><i>a</i><sup>&minus;<i>n</i></sup> = <span class="frac"><span>1</span><span><i>a</i><sup><i>n</i></sup></span></span></td></tr>
+    </table>
+    <h3>LINEAR EQUATIONS</h3>
+    <table>
+      <tr><td>Standard form</td><td class="m"><i>Ax</i> + <i>By</i> = <i>C</i></td></tr>
+      <tr><td>Slope-intercept form</td><td class="m"><i>y</i> = <i>mx</i> + <i>b</i></td></tr>
+      <tr><td>Point-slope form</td><td class="m"><i>y</i> &minus; <i>y</i><sub>1</sub> = <i>m</i>(<i>x</i> &minus; <i>x</i><sub>1</sub>)</td></tr>
+      <tr><td>Slope of a line</td><td class="m"><i>m</i> = <span class="frac"><span><i>y</i><sub>2</sub> &minus; <i>y</i><sub>1</sub></span><span><i>x</i><sub>2</sub> &minus; <i>x</i><sub>1</sub></span></span></td></tr>
+    </table>
+    <h3>QUADRATIC EQUATIONS</h3>
+    <table>
+      <tr><td>Standard form</td><td class="m"><i>f</i>(<i>x</i>) = <i>ax</i><sup>2</sup> + <i>bx</i> + <i>c</i></td></tr>
+      <tr><td>Vertex form</td><td class="m"><i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> &minus; <i>h</i>)<sup>2</sup> + <i>k</i></td></tr>
+      <tr><td>Quadratic formula</td><td class="m"><i>x</i> = <span class="frac"><span>&minus;<i>b</i> &plusmn; &radic;<span class="rad"><i>b</i><sup>2</sup> &minus; 4<i>ac</i></span></span><span>2<i>a</i></span></span></td></tr>
+      <tr><td>Axis of symmetry</td><td class="m"><i>x</i> = <span class="frac"><span>&minus;<i>b</i></span><span>2<i>a</i></span></span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- line reader -->
+<div id="lineReader" aria-hidden="true"><div class="shade a"></div><div class="win"></div><div class="shade b"></div></div>
+
+<script src="player.js?v=20261212a"></script>
+<script>window.STAAR_V = '20261212a'; STAAR.load();</script>
+</body>
+</html>

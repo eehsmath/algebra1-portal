@@ -460,7 +460,7 @@
         cb(false, msg);                 // stay guest, nothing committed
         return;
       }
-      var merged = resOrReason;
+      var merged = keepStaar(resOrReason, local);
       merged.student = merged.student || {};
       merged.student.code = id;          // ensure the id is present locally
       commitStudent(merged);             // now a student on this device
@@ -480,7 +480,7 @@
     if (!d.student || !ID_RE.test(d.student.code || '')) { cb(false); return; }
     syncRoundTrip(d.student.code, d, function (ok, resOrReason) {
       if (!ok) { cb(false); return; }
-      var merged = resOrReason;
+      var merged = keepStaar(resOrReason, load()); // load() again: a test may have finished mid-request
       merged.student = merged.student || {};
       merged.student.code = d.student.code;
       if (HAS_LS) { try { localStorage.setItem(LS_KEY, JSON.stringify(merged)); } catch (e) {} }
@@ -554,6 +554,80 @@
     mem = null; memMode = 'none';
   }
 
+  /* ================================================================== */
+  /*  STAAR PRACTICE TESTS                                              */
+  /*  d.staar       : finished-attempt summaries (small, synced). Kept   */
+  /*                  per form: the best score plus the 3 most recent.   */
+  /*  d.staarResume : one unfinished test, newest `at` wins on merge; a  */
+  /*                  {cleared:true, at} tombstone marks it finished.    */
+  /*  Code.gs mergeData_ has matching rules for both keys. Until that    */
+  /*  version is deployed the server drops them, so keepStaar() below    */
+  /*  folds the local copies back in after every pull — nothing a       */
+  /*  student finished can be lost to an older backend.                  */
+  /* ================================================================== */
+  var STAAR_RECENT = 3;
+  function pruneStaar(list) {
+    var byForm = {}, seen = {};
+    (list || []).forEach(function (a) {
+      if (!a || typeof a !== 'object' || !a.f) return;
+      var k = String(a.t) + '|' + a.f;
+      if (seen[k]) return;
+      seen[k] = true;
+      (byForm[a.f] = byForm[a.f] || []).push(a);
+    });
+    var out = [];
+    Object.keys(byForm).forEach(function (f) {
+      var arr = byForm[f].sort(function (x, y) { return (x.t || 0) - (y.t || 0); });
+      var keep = arr.slice(-STAAR_RECENT);
+      var best = arr.reduce(function (b, a) {
+        var ra = a.m ? a.s / a.m : 0, rb = b && b.m ? b.s / b.m : -1;
+        return ra > rb ? a : b;
+      }, null);
+      if (best && keep.indexOf(best) === -1) keep.unshift(best);
+      out = out.concat(keep);
+    });
+    return out.sort(function (x, y) { return (x.t || 0) - (y.t || 0); });
+  }
+  function pickResume(a, b) {
+    if (a && b) return ((b.at || 0) >= (a.at || 0)) ? b : a;
+    return b || a || null;
+  }
+  /* Fold `local`'s STAAR keys into a freshly pulled `server` record. */
+  function keepStaar(server, local) {
+    if (!server || !local) return server;
+    var merged = pruneStaar((server.staar || []).concat(local.staar || []));
+    if (merged.length) server.staar = merged; else delete server.staar;
+    var r = pickResume(server.staarResume, local.staarResume);
+    if (r) server.staarResume = r; else delete server.staarResume;
+    return server;
+  }
+  function staarRecord(attempt) {
+    var d = load();
+    d.staar = pruneStaar((d.staar || []).concat([attempt]));
+    d.staarResume = { cleared: true, at: Date.now() };
+    save(d);
+    schedulePush();
+    return d.staar;
+  }
+  function staarLog() { return (load().staar || []).slice(); }
+  function staarResume() {
+    var r = load().staarResume;
+    return (r && !r.cleared) ? r : null;
+  }
+  function staarSaveResume(snap) {
+    var d = load();
+    snap.at = Date.now();
+    d.staarResume = snap;
+    save(d);
+    schedulePush();
+  }
+  function staarDiscardResume() {
+    var d = load();
+    d.staarResume = { cleared: true, at: Date.now() };
+    save(d);
+    schedulePush();
+  }
+
   /* ---------------- expose ---------------- */
   window.Portal = {
     KEY: KEY,
@@ -592,6 +666,14 @@
     reportCode: reportCode,
     decodeReport: decodeReport,
     resetAll: resetAll,
+
+    /* STAAR practice tests */
+    staarRecord: staarRecord,
+    staarLog: staarLog,
+    staarResume: staarResume,
+    staarSaveResume: staarSaveResume,
+    staarDiscardResume: staarDiscardResume,
+    pruneStaar: pruneStaar,
 
     storageAvailable: HAS_LS,
     sessionAvailable: HAS_SS,

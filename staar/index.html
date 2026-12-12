@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAAR practice tests · Algebra 1</title>
+<link rel="stylesheet" href="staar.css?v=20261212a">
+<style>
+  .tierGrid{display:flex; flex-wrap:wrap; gap:18px}
+  .tier{flex:1 1 320px; min-width:0; background:#fff; border:1px solid var(--rule); border-radius:14px; overflow:hidden; display:flex; flex-direction:column}
+  .tier .band{height:8px}
+  .tier .in{padding:20px 22px 22px; display:flex; flex-direction:column; gap:12px; flex:1}
+  .tier h2{margin:0; font-size:26px}
+  .tier p{margin:0; color:var(--muted); font-size:16px}
+  .go{display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:54px; padding:0 18px; border-radius:10px; text-decoration:none; font-weight:700; font-size:18px}
+  .go small{font-weight:400; font-size:14px}
+  .go.soon{background:#f0f2f4 !important; color:var(--muted) !important; border:2px dashed #b9c6cd !important; cursor:default}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{display:inline-flex; align-items:center; min-height:34px; padding:0 12px; border-radius:8px; background:var(--teal-l); color:var(--teal-d); font-size:14px; font-weight:700}
+  table.hist{border-collapse:separate; border-spacing:0; width:100%; font-size:16px}
+  table.hist th, table.hist td{padding:11px 12px; border-bottom:1px solid #e3eaee; text-align:left}
+  table.hist thead th{background:#f3f6f8; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+</style>
+</head>
+<body>
+<script src="../portal.js?v=20261212a"></script>
+<header class="hdr">
+  <div class="hdrIn">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a href="../index.html">&lsaquo; Algebra 1 Portal</a>
+      <span class="hdrTitle">STAAR practice tests</span>
+    </div>
+    <span class="who" id="who"></span>
+  </div>
+</header>
+<main class="main" style="display:flex;flex-direction:column;gap:22px;padding-bottom:48px">
+  <div>
+    <h1 style="margin:0 0 6px;font-size:32px">STAAR practice tests</h1>
+    <p style="margin:0;color:var(--muted);max-width:800px">Pick a level and a length. Each test looks and works like the online STAAR Algebra I test, with the same tools and question types. Hints, steps and Desmos directions open in the review after you submit.</p>
+  </div>
+  <section class="card" aria-labelledby="toolsH" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 20px">
+    <h2 id="toolsH" style="margin:0 8px 0 0;font-size:16px">Tools on every test</h2>
+    <div class="chips">
+      <span class="chip">Desmos Texas STAAR calculator</span><span class="chip">Reference sheet</span><span class="chip">Highlighter</span><span class="chip">Line reader</span><span class="chip">Notepad</span><span class="chip">Flag for review</span><span class="chip">Answer eliminator</span><span class="chip" style="background:var(--dr-l);color:var(--dr-d)">Domain &amp; Range tool</span>
+    </div>
+  </section>
+  <section class="tierGrid" id="tiers" aria-label="Choose a test"></section>
+  <section class="card" aria-labelledby="histH" style="display:flex;flex-direction:column;gap:10px">
+    <h2 id="histH" style="margin:0;font-size:20px">My test history</h2>
+    <div id="hist"></div>
+  </section>
+</main>
+<script>
+(function () {
+  var AVAILABLE = { 'meets-25': true };   /* add each form id here as it is written */
+  var TIERS = [
+    { id: 'approaches', name: 'Approaches', color: '#9a4a06', tint: '#fff7ef', edge: '#f1d3b4',
+      desc: 'One-step questions with clean numbers. A good check of the basics before a harder level.',
+      types: 'Mostly multiple choice, some multiselect and drag-and-drop.' },
+    { id: 'meets', name: 'Meets', color: '#1d4ed8', tint: '#f2f6ff', edge: '#c6d4f7',
+      desc: 'Two-step questions in real-world settings, built like the real test.',
+      types: 'Every STAAR question type, including graphing and typed answers.' },
+    { id: 'masters', name: 'Masters', color: '#6d28d9', tint: '#f8f4ff', edge: '#dccbf5',
+      desc: 'Multi-step, unfamiliar problems: asymptotes, negative exponents, special systems, “which is NOT true.”',
+      types: 'Mostly drag-and-drop, typed answers, graphing and multiselect.' }
+  ];
+  var NAMES = {}; TIERS.forEach(function (t) { NAMES[t.id] = t.name; });
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var P = window.Portal;
+  var mode = P.mode();
+  document.getElementById('who').textContent = mode === 'student' ? (P.studentName() || 'ID ' + P.studentId()) : mode === 'guest' ? 'Guest · not saved' : 'Not signed in';
+
+  function render() {
+    var log = P.staarLog();
+    var best = {};
+    log.forEach(function (a) { var r = a.m ? a.s / a.m : 0; if (best[a.f] == null || r > best[a.f]) best[a.f] = r; });
+    var html = '';
+    TIERS.forEach(function (t) {
+      function btn(len) {
+        var id = t.id + '-' + len, label = len === 25 ? '25 questions' : '50 questions · full test';
+        if (!AVAILABLE[id]) return '<span class="go soon" aria-disabled="true"><span>' + label + '</span><small>Coming soon</small></span>';
+        var sub = best[id] != null ? 'Best ' + Math.round(best[id] * 100) + '%' : 'Not taken';
+        var style = len === 25 ? 'background:' + t.color + ';color:#fff' : 'background:' + t.tint + ';color:' + t.color + ';border:2px solid ' + t.color;
+        return '<a class="go" href="test.html?form=' + id + '" style="' + style + '"><span>' + label + '</span><small>' + sub + '</small></a>';
+      }
+      html += '<div class="tier" style="border-color:' + t.edge + '"><div class="band" style="background:' + t.color + '"></div><div class="in">' +
+        '<h2 style="color:' + t.color + '">' + t.name + '</h2><p>' + t.desc + '</p><p><b style="color:var(--ink)">Question types:</b> ' + t.types + '</p>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;margin-top:auto">' + btn(25) + btn(50) + '</div></div></div>';
+    });
+    document.getElementById('tiers').innerHTML = html;
+
+    var detail = {};
+    try { detail = JSON.parse(localStorage.getItem('eehsAlg1.staarDetail.v1') || '{}'); } catch (e) {}
+    var rows = log.slice().sort(function (a, b) { return b.t - a.t; });
+    var h = document.getElementById('hist');
+    if (!rows.length) { h.innerHTML = '<p style="margin:0;color:var(--muted)">No practice tests finished yet.</p>'; return; }
+    var cats = ['Number &amp; algebraic methods', 'Describing &amp; graphing linear', 'Writing &amp; solving linear', 'Quadratic functions', 'Exponential functions'];
+    h.innerHTML = '<div style="overflow-x:auto"><table class="hist"><thead><tr><th scope="col">Date</th><th scope="col">Test</th><th scope="col">Score</th><th scope="col">Weakest category</th><th scope="col">Review</th></tr></thead><tbody>' +
+      rows.map(function (a) {
+        var p = a.m ? Math.round(100 * a.s / a.m) : 0;
+        var weak = '', wr = 2;
+        (a.c || []).forEach(function (c, k) { if (c[1] && c[0] / c[1] < wr) { wr = c[0] / c[1]; weak = cats[k]; } });
+        var parts = String(a.f).split('-');
+        var name = (NAMES[parts[0]] || parts[0]) + ' · ' + parts[1];
+        var rev = detail[a.t] ? '<a href="test.html?form=' + esc(a.f) + '&amp;review=' + a.t + '">See every question</a>' : '<span style="color:var(--muted)">On the device used</span>';
+        return '<tr><td>' + new Date(a.t).toLocaleDateString([], { month: 'short', day: 'numeric' }) + '</td><th scope="row">' + esc(name) + '</th><td><b style="color:' + (p < 50 ? 'var(--bad)' : 'inherit') + '">' + p + '%</b> (' + a.s + '/' + a.m + ')</td><td>' + weak + '</td><td>' + rev + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  render();
+  if (mode === 'student') P.refresh(function () { render(); });
+})();
+</script>
+</body>
+</html>
