@@ -363,14 +363,20 @@
   var TOOL = { hl: false, elim: false, dr: false, reader: false };
 
   function freshState(seed) {
-    return { f: FORM.id, seed: seed || null, i: 0, ans: ITEMS.map(function () { return null; }), flags: [], notes: [], hl: {}, elim: {}, dr: {} };
+    return { f: FORM.id, seed: seed || null, o: ORDER_V, i: 0, ans: ITEMS.map(function () { return null; }), flags: [], notes: [], hl: {}, elim: {}, dr: {} };
   }
   /* Build the question list. A generated form makes a new test from each
      code; a fixed form ignores the code. */
-  function buildItems(seed) {
+  /* `ordered` (default true) shows the questions in a shuffled order drawn
+     from its own random stream, so the generator's questions are untouched
+     and a shared code still gives everyone the same order. Tests saved
+     before shuffling existed have no `o` flag and rebuild unshuffled. */
+  var ORDER_V = 1;
+  function buildItems(seed, ordered) {
     if (!FORM.generate) { ITEMS = FORM.items; return; }
     ITEMS = FORM.generate(window.STAARGen.rng(FORM.id + ':' + seed));
     ITEMS.forEach(function (it, k) { it.id = it.id || (FORM.id + '-' + seed + '-' + (k + 1)); });
+    if (ordered !== false) ITEMS = window.STAARGen.rng(FORM.id + ':order:' + seed).shuffle(ITEMS);
   }
   /* Progress saves on this device after every answer. It goes to the
      teacher sheet at most once a minute (and when the tab is hidden, and
@@ -825,11 +831,11 @@
        synced attempt near 250 characters — see the size note in Code.gs. */
     var se = Object.keys(sum.se).map(function (k) { return k.replace(/^A\./, '') + ':' + sum.se[k][0] + '/' + sum.se[k][1]; }).join(',');
     var att = { t: Date.now(), f: FORM.id, s: sum.s, m: sum.m, c: sum.c, se: se };
-    if (S.seed) att.k = S.seed;   /* test code: rebuilds the exact questions */
+    if (S.seed) { att.k = S.seed; att.o = ORDER_V; }   /* test code (+ order version): rebuilds the exact test */
     try { window.Portal.staarRecord(att); } catch (e) {}
     try {
       var all = JSON.parse(localStorage.getItem(DETAIL_KEY) || '{}');
-      all[att.t] = { f: FORM.id, k: S.seed, ans: S.ans };
+      all[att.t] = { f: FORM.id, k: S.seed, o: S.o, ans: S.ans };
       var keys = Object.keys(all).sort(); while (keys.length > 12) delete all[keys.shift()];
       localStorage.setItem(DETAIL_KEY, JSON.stringify(all));
     } catch (e) {}
@@ -1024,7 +1030,7 @@
   /* ------------------------------------------------------------------ */
   function startTest(state) {
     MODE = 'test';
-    if (state) buildItems(state.seed);
+    if (state) buildItems(state.seed, !!state.o);
     else {
       var code = FORM.generate ? (window.STAARGen.cleanCode($('#codeIn') && $('#codeIn').value) || window.STAARGen.newCode()) : null;
       buildItems(code);
@@ -1048,8 +1054,8 @@
       var all = {}; try { all = JSON.parse(localStorage.getItem(DETAIL_KEY) || '{}'); } catch (e) {}
       var d = all[rv];
       if (d && d.f === FORM.id && (d.k || !FORM.generate)) {
-        buildItems(d.k);
-        if (d.ans && d.ans.length === ITEMS.length) { S = freshState(d.k); REVIEW = { t: +rv, k: d.k, ans: d.ans }; showCode(); showResults(REVIEW); return; }
+        buildItems(d.k, !!d.o);
+        if (d.ans && d.ans.length === ITEMS.length) { S = freshState(d.k); S.o = d.o; REVIEW = { t: +rv, k: d.k, ans: d.ans }; showCode(); showResults(REVIEW); return; }
       }
       $('#startMsg').textContent = (d && d.f === FORM.id && !d.k) ? 'That test was taken before tests became generated, so its questions can\u2019t be shown again. Your score is still in your test history.' : 'The question-by-question review for that test is saved on the device where it was taken. Your score is still in your test history.';
     }
@@ -1063,7 +1069,7 @@
     var resumeBox = $('#resumeBox');
     var resOk = false;
     if (res && res.f === FORM.id && res.ans) {
-      if (FORM.generate && res.seed) { buildItems(res.seed); resOk = res.ans.length === ITEMS.length; }
+      if (FORM.generate && res.seed) { buildItems(res.seed, !!res.o); resOk = res.ans.length === ITEMS.length; }
       else if (!FORM.generate) resOk = res.ans.length === ITEMS.length;
     }
     if (resOk) {
