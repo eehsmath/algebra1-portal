@@ -722,7 +722,7 @@ tr.expand td{background:#f7fafc; white-space:normal; padding:14px 16px 18px}
     var tiles = view === 'crc' ? crcStats(list) : view === 'staar' ? null : rosterStats(list);
     $('#statRow').innerHTML = tiles ? tiles.map(function (t) { return '<div class="stat ' + (t.cls || '') + '"><div class="l">' + t.l + '</div><div class="n">' + t.n + '</div>' + (t.s ? '<div class="s">' + t.s + '</div>' : '') + '</div>'; }).join('') : '';
     $('#statRow').classList.toggle('hidden', !tiles);
-    $('#viewArea').innerHTML = view === 'standards' ? renderStandards(list) : view === 'staar' ? '<div style="display:flex;flex-direction:column;gap:14px">' + renderStaar(list) + '</div>' : view === 'crc' ? renderCrc(list) : renderRoster(list);
+    $('#viewArea').innerHTML = view === 'standards' ? '<div style="display:flex;flex-direction:column;gap:14px">' + renderStandards(list) + '</div>' : view === 'staar' ? '<div style="display:flex;flex-direction:column;gap:14px">' + renderStaar(list) + '</div>' : view === 'crc' ? renderCrc(list) : renderRoster(list);
   }
 
   /* ---------------- CSV ---------------- */
