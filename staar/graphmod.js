@@ -256,6 +256,11 @@
         var t = e.target;
         if (mode !== 'sol' && t.classList && t.classList.contains('sgPt')) {
           var gi = +t.getAttribute('data-g'), pi = +t.getAttribute('data-p');
+          /* Lines of a system often cross at a grid point. If the student is
+             still placing points on the active graph, a click on the OTHER
+             graph's point there adds a point to the active graph instead of
+             grabbing that one. */
+          if (gi !== mode && R.g[mode] && R.g[mode].p.length < 2) { drag = null; return; }
           mode = gi; selPt = [gi, pi]; drag = { gi: gi, pi: pi, moved: false };
           try { G.svg.setPointerCapture(e.pointerId); } catch (err) {}
           e.preventDefault(); draw(); return;
