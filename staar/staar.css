@@ -171,14 +171,25 @@ td.keyOk{background:var(--ok-l)} td.keyBad{background:var(--bad-l)}
 .panel{position:fixed; z-index:60; background:#fff; border:1px solid var(--rule); border-radius:10px; box-shadow:0 20px 50px -12px rgba(20,38,58,.45); display:none; flex-direction:column; overflow:hidden}
 .panel.show{display:flex}
 .panelHead{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; background:#f3f6f8; border-bottom:1px solid var(--rule); cursor:move; flex:none}
-.panelHead b{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
-.panelX{border:0; background:transparent; font-size:22px; line-height:1; color:var(--muted); min-width:36px; min-height:36px}
-#calcPanel{right:20px; bottom:84px; width:min(460px, calc(100vw - 40px)); height:min(560px, calc(100vh - 170px))}
+.panelHead b{font-size:16px; letter-spacing:.02em; color:var(--ink)}
+.panelBtns{display:flex; align-items:center; gap:4px}
+.panelX, .panelBtn{border:0; background:transparent; font-size:26px; line-height:1; color:var(--ink); min-width:40px; min-height:40px; display:inline-flex; align-items:center; justify-content:center; border-radius:8px}
+.panelBtn svg{width:22px; height:22px}
+.panelX:hover, .panelBtn:hover{background:#e3eaee; color:var(--ink)}
+.panel.max .panelMax svg{transform:rotate(180deg)}
+/* resize grip: bottom-right corner, like the STAAR test's blue handle */
+.rsz{position:absolute; right:6px; bottom:6px; width:36px; height:36px; border-radius:50%; background:#2f7bd8; color:#fff; display:flex; align-items:center; justify-content:center; cursor:nwse-resize; touch-action:none; box-shadow:0 2px 6px rgba(0,0,0,.3); z-index:2}
+.rsz svg{width:20px; height:20px}
+.panel.max .rsz{display:none}
+.panel.busy iframe{pointer-events:none}
+.panel.max{border-radius:0; box-shadow:none}
+#calcPanel{left:24px; top:170px; width:min(620px, calc(100vw - 48px)); height:min(640px, calc(100vh - 260px))}
 #calcPanel iframe{flex:1; width:100%; border:0}
 #notePanel{right:20px; bottom:84px; width:min(380px, calc(100vw - 40px)); height:300px}
 #notePanel textarea{flex:1; border:0; padding:12px; resize:none; font-size:17px}
-#refPanel{left:50%; top:90px; transform:translateX(-50%); width:min(720px, calc(100vw - 30px)); max-height:calc(100vh - 180px)}
-#refPanel .refBody{overflow:auto; padding:6px 20px 20px}
+#refPanel{left:max(15px, calc(50% - 360px)); top:150px; width:min(720px, calc(100vw - 30px)); height:min(760px, calc(100vh - 240px))}
+#refPanel .refBody{overflow:auto; padding:12px 16px 56px; flex:1; background:#fff}
+.refImg{display:block; width:100%; max-width:900px; height:auto; margin:0 auto}
 .ref h3{font-size:15px; letter-spacing:.08em; margin:18px 0 6px; color:var(--teal-d)}
 .ref table{width:100%; border-collapse:collapse; font-size:18px}
 .ref td{padding:7px 6px; border-bottom:1px solid #e3eaee; vertical-align:middle}
@@ -226,3 +237,14 @@ td.keyOk{background:var(--ok-l)} td.keyBad{background:var(--bad-l)}
   .pane{padding:16px}
 }
 @media print{ .tools,.qnav,.foot,.panel{display:none !important} }
+
+/* ---------- tutor tools (review only) ---------- */
+.tutor{margin-top:16px; border:2px solid var(--dr); border-radius:10px; background:var(--dr-l); padding:12px 16px; display:flex; flex-direction:column; gap:10px}
+.tutorHead{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+.tutorTag{font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; background:var(--dr); padding:3px 8px; border-radius:6px}
+.tutorBtn{display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 14px; border-radius:8px; border:2px solid var(--dr); background:#fff; color:var(--dr-d); font-weight:700; font-size:15px}
+.tutorBtn svg{width:18px; height:18px}
+.tutorBtn[aria-pressed="true"]{background:var(--dr); color:#fff}
+.drHints{font-size:16px; color:#5c1426; background:#fff; border:1px solid #f3b5c3; border-radius:8px; padding:10px 14px}
+.drHints ul{margin:4px 0 0; padding-left:20px}
+.drHints li{margin:3px 0}

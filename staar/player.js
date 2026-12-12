@@ -494,19 +494,10 @@
     var saved = S.hl[S.i];
     if (saved && !review) $all('[data-hl]', box).forEach(function (n) { if (saved[n.getAttribute('data-hl')] != null) n.innerHTML = saved[n.getAttribute('data-hl')]; });
 
-    /* Domain & Range tool on the graph, if any */
-    var drBtn = $('#tDR');
-    drBtn.disabled = !curGraph;
-    if (curGraph && TOOL.dr) {
-      var dr = (review ? null : S.dr[S.i]) || drDefault(curGraph);
-      if (!review) S.dr[S.i] = dr;
-      var read = el('div', { 'class': 'drRead', 'aria-live': 'polite' });
-      stimPane.appendChild(read);
-      attachDR(curGraph, dr, persist, read);
-      stimPane.appendChild(el('div', { 'class': 'graphHelp' }, 'Drag the band’s ends along each axis. Tap an end to switch closed → open → no end (arrow).'));
+    if (review) {
+      renderReviewHelp(it, r, q);
+      if (curGraph && stimPane) renderTutor(stimPane, q);
     }
-
-    if (review) renderReviewHelp(it, r, q);
     updateNav();
     $('#flagBtn').setAttribute('aria-pressed', S.flags[S.i] ? 'true' : 'false');
     $('#noteText').value = S.notes[S.i] || '';
@@ -776,6 +767,35 @@
     body.appendChild(list);
   }
 
+  /* Tutor tools — review only, never during a test. The Domain & Range
+     tool (from the Domain/Range Lab) is laid over the question's graph,
+     with hints for using it. */
+  var DR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 18h18M6 3v18"/><circle cx="10" cy="18" r="2" fill="currentColor"/><circle cx="18" cy="18" r="2"/></svg>';
+  function renderTutor(stimPane, q) {
+    var box = el('div', { 'class': 'tutor' });
+    var head = el('div', { 'class': 'tutorHead' }, '<span class="tutorTag">Tutor tool</span>');
+    var btn = el('button', { type: 'button', 'class': 'tutorBtn', 'aria-pressed': TOOL.dr ? 'true' : 'false' }, DR_ICON + 'Domain &amp; Range tool');
+    btn.addEventListener('click', function () { TOOL.dr = !TOOL.dr; render(); });
+    head.appendChild(btn);
+    head.appendChild(el('span', { style: 'font-size:15px;color:#5c1426' }, TOOL.dr ? 'The bands are on the graph.' : 'Lay draggable domain and range bands on the graph.'));
+    box.appendChild(head);
+    if (TOOL.dr) {
+      var dr = S.dr[S.i] || drDefault(curGraph);
+      S.dr[S.i] = dr;
+      var read = el('div', { 'class': 'drRead', 'aria-live': 'polite' });
+      stimPane.appendChild(read);
+      attachDR(curGraph, dr, function () {}, read);
+      box.appendChild(el('div', { 'class': 'drHints' },
+        '<b>How to use it</b><ul>' +
+        '<li><b>Domain</b> (the band on the <i>x</i>-axis): drag the ends so the band covers every <i>x</i>-value the graph uses, from left to right.</li>' +
+        '<li><b>Range</b> (the band on the <i>y</i>-axis): drag the ends to cover every <i>y</i>-value, from the bottom to the top.</li>' +
+        '<li>Tap an end to switch: <b>closed dot</b> (that value is included) \u2192 <b>open dot</b> (not included) \u2192 <b>arrow</b> (keeps going forever).</li>' +
+        '<li>For a parabola, the vertex is the highest or lowest point, so it sets one end of the range. Arrows or \u201ccontinues without end\u201d mean that side never stops.</li>' +
+        '<li>Read your answer in the pink box under the graph, then compare it to the answer choices.</li></ul>'));
+    }
+    q.appendChild(box);
+  }
+
   /* Review screen: hint / steps / Desmos tabs under each question */
   function renderReviewHelp(it, r, q) {
     var got = scoreItem(it, r);
@@ -986,9 +1006,6 @@
     }
     document.addEventListener('pointermove', function (e) { if (TOOL.reader) placeReader(e.clientY); });
 
-    /* Domain & Range tool */
-    var drBtn = $('#tDR');
-    drBtn.addEventListener('click', function () { setTool('dr', !TOOL.dr, drBtn); render(); });
 
     /* Flag for review */
     $('#flagBtn').addEventListener('click', function () {
@@ -996,17 +1013,72 @@
       S.flags[S.i] = !S.flags[S.i]; this.setAttribute('aria-pressed', S.flags[S.i] ? 'true' : 'false'); persist(); updateNav();
     });
 
-    /* draggable panels */
+    /* Panels (calculator, reference, notepad): drag by the title bar,
+       resize from the blue corner grip, and expand to fill the question
+       area below the tool bar — the same three moves the STAAR test
+       allows. While dragging, the Desmos iframe ignores the pointer so it
+       can't swallow the drag. */
+    function pinToLeftTop(p) {
+      var r = p.getBoundingClientRect();
+      p.style.transform = 'none'; p.style.right = 'auto'; p.style.bottom = 'auto';
+      p.style.left = r.left + 'px'; p.style.top = r.top + 'px';
+      p.style.width = r.width + 'px'; p.style.height = r.height + 'px';
+      return r;
+    }
+    function questionArea() {
+      var bar = $('#toolsBar').getBoundingClientRect(), foot = $('#footer');
+      var top = Math.max(0, bar.bottom);
+      var bottom = foot.classList.contains('hidden') ? 0 : foot.getBoundingClientRect().height;
+      return { top: top, bottom: bottom };
+    }
     $all('.panel').forEach(function (p) {
-      var head = $('.panelHead', p), d = null;
+      var head = $('.panelHead', p), d = null, saved = null;
       head.addEventListener('pointerdown', function (e) {
-        if (e.target.closest('button')) return;
-        var r = p.getBoundingClientRect(); d = { dx: e.clientX - r.left, dy: e.clientY - r.top };
-        p.style.transform = 'none'; p.style.left = r.left + 'px'; p.style.top = r.top + 'px'; p.style.right = 'auto'; p.style.bottom = 'auto';
-        head.setPointerCapture(e.pointerId);
+        if (e.target.closest('button, a') || p.classList.contains('max')) return;
+        var r = pinToLeftTop(p); d = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+        p.classList.add('busy'); head.setPointerCapture(e.pointerId);
       });
-      head.addEventListener('pointermove', function (e) { if (!d) return; p.style.left = Math.max(0, e.clientX - d.dx) + 'px'; p.style.top = Math.max(0, e.clientY - d.dy) + 'px'; });
-      head.addEventListener('pointerup', function () { d = null; });
+      head.addEventListener('pointermove', function (e) {
+        if (!d) return;
+        p.style.left = Math.min(window.innerWidth - 80, Math.max(0, e.clientX - d.dx)) + 'px';
+        p.style.top = Math.min(window.innerHeight - 50, Math.max(0, e.clientY - d.dy)) + 'px';
+      });
+      head.addEventListener('pointerup', function () { d = null; p.classList.remove('busy'); });
+
+      var grip = $('.rsz', p);
+      if (grip) {
+        var g = null;
+        grip.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          var r = pinToLeftTop(p); g = { x: e.clientX, y: e.clientY, w: r.width, h: r.height };
+          p.classList.add('busy'); grip.setPointerCapture(e.pointerId);
+        });
+        grip.addEventListener('pointermove', function (e) {
+          if (!g) return;
+          var r = p.getBoundingClientRect();
+          p.style.width = Math.max(300, Math.min(window.innerWidth - r.left - 4, g.w + e.clientX - g.x)) + 'px';
+          p.style.height = Math.max(220, Math.min(window.innerHeight - r.top - 4, g.h + e.clientY - g.y)) + 'px';
+        });
+        grip.addEventListener('pointerup', function () { g = null; p.classList.remove('busy'); });
+      }
+
+      var maxBtn = $('.panelMax', p);
+      if (maxBtn) maxBtn.addEventListener('click', function () {
+        if (!p.classList.contains('max')) {
+          pinToLeftTop(p);
+          saved = { left: p.style.left, top: p.style.top, width: p.style.width, height: p.style.height };
+          var a = questionArea();
+          p.style.left = '0px'; p.style.top = a.top + 'px'; p.style.width = '100vw'; p.style.height = 'calc(100vh - ' + (a.top + a.bottom) + 'px)';
+          p.classList.add('max'); maxBtn.setAttribute('aria-label', 'Restore size'); maxBtn.title = 'Restore size';
+        } else {
+          if (saved) { p.style.left = saved.left; p.style.top = saved.top; p.style.width = saved.width; p.style.height = saved.height; }
+          p.classList.remove('max'); maxBtn.setAttribute('aria-label', 'Expand'); maxBtn.title = 'Expand';
+        }
+      });
+    });
+    /* keep an expanded panel fitted to the question area */
+    window.addEventListener('resize', function () {
+      $all('.panel.max').forEach(function (p) { var a = questionArea(); p.style.top = a.top + 'px'; p.style.height = 'calc(100vh - ' + (a.top + a.bottom) + 'px)'; });
     });
   }
 
