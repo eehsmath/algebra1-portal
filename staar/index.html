@@ -52,17 +52,17 @@
 </main>
 <script>
 (function () {
-  var AVAILABLE = { 'meets-25': true };   /* add each form id here as it is written */
+  var AVAILABLE = { 'approaches-25': true, 'approaches-50': true, 'meets-25': true, 'meets-50': true, 'masters-25': true, 'masters-50': true };
   var TIERS = [
     { id: 'approaches', name: 'Approaches', color: '#9a4a06', tint: '#fff7ef', edge: '#f1d3b4',
       desc: 'One-step questions with clean numbers. A good check of the basics before a harder level.',
-      types: 'Mostly multiple choice, some multiselect and drag-and-drop.' },
+      types: 'Every STAAR question type, one skill at a time.' },
     { id: 'meets', name: 'Meets', color: '#1d4ed8', tint: '#f2f6ff', edge: '#c6d4f7',
       desc: 'Two-step questions in real-world settings, built like the real test.',
       types: 'Every STAAR question type, including graphing and typed answers.' },
     { id: 'masters', name: 'Masters', color: '#6d28d9', tint: '#f8f4ff', edge: '#dccbf5',
       desc: 'Multi-step, unfamiliar problems: asymptotes, negative exponents, special systems, “which is NOT true.”',
-      types: 'Mostly drag-and-drop, typed answers, graphing and multiselect.' }
+      types: 'Every STAAR question type, including graphing a system of inequalities.' }
   ];
   var NAMES = {}; TIERS.forEach(function (t) { NAMES[t.id] = t.name; });
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

@@ -1126,8 +1126,34 @@
     }
   }
 
+  /* Shared question banks. A form file calls STAAR.need(['banks/x.js'], fn):
+     the banks load in order, then fn registers the form. boot waits for
+     every pending need. Outside a browser (the checkers) the banks are
+     already loaded, so fn runs right away. */
+  var LOADED = {}, pendingNeeds = 0, afterNeeds = [];
+  function need(files, cb) {
+    if (typeof document === 'undefined') { cb(); return; }
+    pendingNeeds++;
+    var i = 0;
+    (function nextFile() {
+      if (i >= files.length) {
+        try { cb(); } finally { if (--pendingNeeds === 0) afterNeeds.splice(0).forEach(function (f) { f(); }); }
+        return;
+      }
+      var f = files[i++];
+      if (LOADED[f]) { nextFile(); return; }
+      var sc = document.createElement('script');
+      sc.src = f + '?v=' + (window.STAAR_V || '1');
+      sc.onload = function () { LOADED[f] = true; nextFile(); };
+      sc.onerror = function () { nextFile(); };
+      document.body.appendChild(sc);
+    })();
+  }
+  function whenNeedsDone(fn) { if (pendingNeeds === 0) fn(); else afterNeeds.push(fn); }
+
   window.STAAR = {
     form: function (f) { FORMS[f.id] = f; },
+    need: need,
     boot: boot,
     /* test.html calls this: loads forms/<id>.js for ?form=<id>, then boots. */
     load: function () {
@@ -1136,12 +1162,12 @@
       if (FORMS[id]) { boot(); return; }
       var sc = document.createElement('script');
       sc.src = 'forms/' + id + '.js?v=' + (window.STAAR_V || '1');
-      sc.onload = boot; sc.onerror = boot;
+      sc.onload = function () { whenNeedsDone(boot); }; sc.onerror = boot;
       document.body.appendChild(sc);
     },
     /* exposed for tests and the form checker */
     _scoreItem: scoreItem, _gradeTyped: gradeTyped, _gradeGraph: gradeGraph, _parseExpr: parseExpr, _summarize: function (ans) { return summarize(ans); },
-    _setForm: function (id, seed) { FORM = FORMS[id]; buildItems(seed || 'TEST'); return ITEMS; },
+    _setForm: function (id, seed, noShuffle) { FORM = FORMS[id]; buildItems(seed || 'TEST', noShuffle ? false : undefined); return ITEMS; },
     _items: function () { return ITEMS; }, _state: function () { return S; },
     TIERS: TIERS, CATS: CATS
   };
