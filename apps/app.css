@@ -173,7 +173,7 @@ table.ttab{margin-top:10px}
 /* ---------- figure column: graphs beside the question (wide screens) ---------- */
 .figCol{display:none}
 @media (min-width:1000px){
-  .main.hasFig{display:grid; grid-template-columns:minmax(360px,44%) minmax(0,1fr); column-gap:32px;
+  .main.hasFig{display:grid; grid-template-columns:min(46%, var(--figMax, 560px)) minmax(0,1fr); column-gap:32px;
     grid-template-rows:auto auto auto auto auto auto 1fr auto auto; align-items:start}
   .main.hasFig > .seHead{grid-column:1 / -1; grid-row:1}
   .main.hasFig > .figCol{display:flex; flex-direction:column; gap:10px; grid-column:1; grid-row:2 / 8; margin:18px 0 14px;
@@ -183,7 +183,7 @@ table.ttab{margin-top:10px}
   .main.hasFig > .helpCol{grid-column:2; grid-row:4}
   .main.hasFig > .btnRow{grid-column:1 / -1; grid-row:8; align-self:end}
   .main.hasFig > .kbdnote{grid-column:1 / -1; grid-row:9}
-  .figCol svg.grid{width:100%; height:auto; max-height:calc(100vh - 270px); display:block; margin:0}
+  .figCol svg.grid{width:min(100%, var(--figMax, 560px)) !important; height:auto !important; max-width:100% !important; display:block; margin:0 !important}
   .figCol > *{max-width:100%}
   .main.hasFig .answer{font-size:clamp(22px,min(1.9vw,3.8vh),38px)}
   .main.hasFig .answer .in{width:3em}

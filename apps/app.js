@@ -83,13 +83,24 @@
     col.innerHTML = '';
     Array.prototype.forEach.call(svgs, function (g) { col.appendChild(figFor(g, prompt)); });
     main.classList.add('hasFig');
+    fitFig();
     /* the graph now sits to the left, so "the graph below" would mislead */
     var w = document.createTreeWalker(prompt, NodeFilter.SHOW_TEXT), t;
     while ((t = w.nextNode())) {
-      if (/\b(graph|grid|graphs)\b[^.?!]{0,40}?\bbelow\b/i.test(t.nodeValue))
-        t.nodeValue = t.nodeValue.replace(/(\b(?:graph|grid|graphs)\b[^.?!]{0,40}?)\bbelow\b/gi, '$1at left');
+      if (/\b(graph|grid|graphs|graphed)\b[^.?!]{0,40}?\bbelow\b/i.test(t.nodeValue))
+        t.nodeValue = t.nodeValue.replace(/(\b(?:graph|grid|graphs|graphed)\b[^.?!]{0,40}?)\bbelow\b/gi, '$1at left');
     }
   }
+  /* fit the graph into what is left of the screen above the action bar */
+  function fitFig() {
+    var main = document.querySelector('.main'), col = main && main.querySelector('.figCol'), bar = main && main.querySelector('.btnRow');
+    if (!col || !main.classList.contains('hasFig')) return;
+    var top = col.getBoundingClientRect().top + window.scrollY;
+    var room = window.innerHeight - top - (bar ? bar.offsetHeight : 70) - 48;
+    var n = col.querySelectorAll('svg').length || 1;
+    main.style.setProperty('--figMax', Math.max(300, Math.floor(room / n)) + 'px');
+  }
+  window.addEventListener('resize', fitFig);
   var busy = false;
   function place() {
     if (busy) return;
