@@ -19,11 +19,11 @@ button, input, select, textarea{font-family:inherit}
 :focus-visible, .in:focus-visible, .sel:focus-visible, button:focus-visible{outline:3px solid #f2b705; outline-offset:2px}
 
 /* ---------- layout ---------- */
-.wrap{width:min(1320px,100%); margin:0 auto; padding:0 20px 40px}
+.wrap{width:min(1600px,100%); margin:0 auto; padding:0 20px 40px}
 
 /* full-width teal header, like the portal home */
 .hdr{background:#1a6a85; color:#fff; border:0; border-radius:0; box-shadow:none;
-  margin:0 calc(50% - 50vw) 18px; padding:12px max(20px, calc(50vw - 640px));
+  margin:0 calc(50% - 50vw) 18px; padding:12px max(20px, calc(50vw - 800px));
   display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap}
 .back{color:#fff; background:transparent; border:2px solid #7fb3c5; border-radius:8px; font-weight:700; font-size:15px; padding:7px 12px; text-decoration:none}
 .back:hover{background:#0f4a5e}
@@ -144,16 +144,18 @@ table.ttab{margin-top:10px}
 .liftRow{position:absolute; right:22px; margin:0 !important; justify-content:flex-end; z-index:4}
 
 /* the stage */
-.prompt{order:1; font-size:clamp(20px,1.9vw,26px); margin:22px 0 10px; position:static}
+.prompt{order:1; font-size:clamp(20px,min(1.7vw,3vh),32px); margin:22px 0 10px; position:static}
 .prompt .given{font-size:1.15em; padding:.1em .4em}
-.prompt .given.givenBig{font-size:clamp(30px,3.6vw,52px); padding:.25em .6em; display:inline-block; margin:.25em 0}
+.prompt .given.givenBig{font-size:clamp(30px,min(3.8vw,7vh),78px); padding:.2em .55em; display:table; margin:.3em 0}
 #answerArea{order:2}
-.answer{font-size:clamp(26px,2.8vw,40px); gap:12px; margin:14px 0 8px}
+.answer{font-size:clamp(24px,min(2.6vw,4.6vh),52px); gap:12px; margin:14px 0 8px}
 .answer .in{height:1.85em; width:3.6em; font-size:1em; border-radius:10px}
 .answer .in.wide{width:4.6em}
 .fb{order:3; margin-top:10px; font-size:20px}
 .note{order:4; margin-top:10px; max-width:900px; font-size:17px}
 .stepsBox{order:5; margin-top:10px; max-width:900px; font-size:17px}
+.helpCol{order:5; display:flex; flex-direction:column; min-width:0}
+.helpCol > .fb:empty{display:none}
 
 /* action bar */
 .btnRow{order:9; margin-top:auto; position:sticky; bottom:0; background:#fff; z-index:5;
@@ -167,3 +169,40 @@ table.ttab{margin-top:10px}
   .btnRow .btn.check{min-width:120px; height:46px}
 }
 .answer > sup{align-self:flex-start; font-size:.6em; margin:-.1em 0 0 -10px}
+
+/* ---------- figure column: graphs beside the question (wide screens) ---------- */
+.figCol{display:none}
+@media (min-width:1000px){
+  .main.hasFig{display:grid; grid-template-columns:min(46%, var(--figMax, 560px)) minmax(0,1fr); column-gap:32px;
+    grid-template-rows:auto auto auto auto auto auto 1fr auto auto; align-items:start}
+  .main.hasFig > .seHead{grid-column:1 / -1; grid-row:1}
+  .main.hasFig > .figCol{display:flex; flex-direction:column; gap:10px; grid-column:1; grid-row:2 / 8; margin:18px 0 14px;
+    position:sticky; top:12px}
+  .main.hasFig > .prompt{grid-column:2; grid-row:2}
+  .main.hasFig > #answerArea{grid-column:2; grid-row:3}
+  .main.hasFig > .helpCol{grid-column:2; grid-row:4}
+  .main.hasFig > .btnRow{grid-column:1 / -1; grid-row:8; align-self:end}
+  .main.hasFig > .kbdnote{grid-column:1 / -1; grid-row:9}
+  .figCol svg.grid{width:min(100%, var(--figMax, 560px)) !important; height:auto !important; max-width:100% !important; display:block; margin:0 !important}
+  .figCol > *{max-width:100%}
+  .main.hasFig .answer{font-size:clamp(22px,min(1.9vw,3.8vh),38px)}
+  .main.hasFig .answer .in{width:3em}
+  .main.hasFig .answer .in.wide{width:4em}
+  .main.hasFig .prompt{margin-top:18px}
+}
+/* data tables read from the back of the room */
+.prompt table.ttab, .prompt table{font-size:1.05em}
+.prompt table td, .prompt table th{padding:.35em .75em}
+
+/* ---------- no graph, wide screen: help opens beside the problem ---------- */
+@media (min-width:1200px){
+  .main:not(.hasFig){display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,34%); column-gap:36px;
+    grid-template-rows:auto auto auto auto auto 1fr auto auto; align-items:start}
+  .main:not(.hasFig) > .seHead{grid-column:1 / -1; grid-row:1}
+  .main:not(.hasFig) > .prompt{grid-column:1; grid-row:2}
+  .main:not(.hasFig) > #answerArea{grid-column:1; grid-row:3}
+  .main:not(.hasFig) > .helpCol{grid-column:2; grid-row:2 / 7; margin-top:14px}
+  .main:not(.hasFig) > .figCol{display:none}
+  .main:not(.hasFig) > .btnRow{grid-column:1 / -1; grid-row:7; align-self:end}
+  .main:not(.hasFig) > .kbdnote{grid-column:1 / -1; grid-row:8}
+}

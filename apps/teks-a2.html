@@ -182,7 +182,7 @@
   .miniKbdBtn svg{width:17px; height:17px}
   .miniKbdBtn.active{background:#eaf1ff; border-color:#a7bbff}
 </style>
-<link rel="stylesheet" href="app.css?v=20261212c">
+<link rel="stylesheet" href="app.css?v=20261212e">
 </head>
 <body>
 <div class="wrap">
@@ -656,9 +656,17 @@ function graphSVG_H(p){
   var clip=clipLine(Rg,mv,bv);
   var above=(p.op==='ge'||p.op==='gt'), solid=(p.op==='le'||p.op==='ge');
   var x1=ax.X(clip[0]), y1=ax.Y(clip[1]), x2=ax.X(clip[2]), y2=ax.Y(clip[3]);
-  var top=0, bottom=ax.H, left=0, right=ax.W;
-  var poly=(above?[[x1,y1],[x2,y2],[right,top],[left,top]]:[[x1,y1],[x2,y2],[right,bottom],[left,bottom]]);
-  var pts=poly.map(function(pt){ return pt[0]+','+pt[1]; }).join(' ');
+  /* Shade the part of the grid square on the correct side of the line:
+     clip the square's corners against the half-plane (works whichever
+     edges the line enters and leaves through). */
+  var sq=[[-Rg,-Rg],[Rg,-Rg],[Rg,Rg],[-Rg,Rg]], poly=[];
+  function side(q){ var d=q[1]-(mv*q[0]+bv); return above?d:-d; }
+  for(var i=0;i<4;i++){
+    var P=sq[i], Q=sq[(i+1)%4], sp=side(P), sq2=side(Q);
+    if(sp>=0) poly.push(P);
+    if((sp>=0)!==(sq2>=0)){ var t=sp/(sp-sq2); poly.push([P[0]+t*(Q[0]-P[0]), P[1]+t*(Q[1]-P[1])]); }
+  }
+  var pts=poly.map(function(pt){ return ax.X(pt[0])+','+ax.Y(pt[1]); }).join(' ');
   s+='<polygon points="'+pts+'" fill="#2f6cff" fill-opacity="0.14"/>';
   s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#2f6cff" stroke-width="3.5" stroke-linecap="round"'+(solid?'':' stroke-dasharray="9,7"')+'/>';
   s+='</svg>';
@@ -760,14 +768,14 @@ function svgAxes(Rg,S){
   var W=2*Rg*S, H=2*Rg*S, i;
   function X(x){ return (x+Rg)*S; }
   function Y(y){ return (Rg-y)*S; }
-  var s='<svg viewBox="0 0 '+W+' '+H+'" width="300" height="300" style="max-width:100%;height:auto;border:1px solid #e7edff;border-radius:12px;background:#fff;margin-top:10px" xmlns="http://www.w3.org/2000/svg">';
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="300" height="300" class="grid" style="max-width:100%;height:auto;border:1px solid #e7edff;border-radius:12px;background:#fff;margin-top:10px" xmlns="http://www.w3.org/2000/svg">';
   for(i=-Rg;i<=Rg;i++){
     s+='<line x1="'+X(i)+'" y1="0" x2="'+X(i)+'" y2="'+H+'" stroke="#e9eefb" stroke-width="1"/>';
     s+='<line x1="0" y1="'+Y(i)+'" x2="'+W+'" y2="'+Y(i)+'" stroke="#e9eefb" stroke-width="1"/>';
   }
   s+='<line x1="'+X(0)+'" y1="0" x2="'+X(0)+'" y2="'+H+'" stroke="#0b52ff" stroke-width="2"/>';
   s+='<line x1="0" y1="'+Y(0)+'" x2="'+W+'" y2="'+Y(0)+'" stroke="#0b52ff" stroke-width="2"/>';
-  for(i=-Rg;i<=Rg;i+=2){ if(i===0) continue;
+  for(i=-Rg;i<=Rg;i+=2){ if(i===0||Math.abs(i)===Rg) continue;
     s+='<text x="'+X(i)+'" y="'+(Y(0)+14)+'" font-size="11" font-weight="700" fill="#5b6f96" text-anchor="middle">'+i+'</text>';
     s+='<text x="'+(X(0)-6)+'" y="'+(Y(i)+4)+'" font-size="11" font-weight="700" fill="#5b6f96" text-anchor="end">'+i+'</text>';
   }
@@ -2135,6 +2143,6 @@ if(want){ var f=SES.filter(function(s){return s.id.toLowerCase()===want.toLowerC
 newProblem();
 })();
 </script>
-<script src="app.js?v=20261212c"></script>
+<script src="app.js?v=20261212e"></script>
 </body>
 </html>
