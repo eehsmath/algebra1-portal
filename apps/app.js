@@ -48,6 +48,13 @@
     var d = getComputedStyle(n).display;
     return d.indexOf('inline') === 0 && !n.classList.contains('given') && /\S/.test(n.textContent);
   }
+  /* a long expression shrinks to stay on one line instead of wrapping */
+  function fitGivens(prompt) {
+    Array.prototype.forEach.call(prompt.querySelectorAll('.given.givenBig'), function (g) {
+      var room = prompt.clientWidth - 4, fs = parseFloat(getComputedStyle(g).fontSize), guard = 0;
+      while (g.offsetWidth > room && fs > 22 && guard++ < 40) { fs -= 2; g.style.fontSize = fs + 'px'; }
+    });
+  }
   function sizeGivens(prompt) {
     /* givens side by side (like the two equations of a system) share one size */
     var groups = [];
@@ -57,8 +64,9 @@
     });
     groups.forEach(function (gr) {
       var big = !wordy(sib(gr[0], -1), -1) && !wordy(sib(gr[gr.length - 1], 1), 1);
-      gr.forEach(function (g) { g.classList.toggle('givenBig', big); });
+      gr.forEach(function (g) { g.classList.toggle('givenBig', big); g.style.fontSize = ''; });
     });
+    fitGivens(prompt);
   }
   /* Graphs go in a figure column beside the question on wide screens.
      The grids are display-only pictures, so moving them changes nothing
@@ -68,7 +76,7 @@
     while (row && row !== prompt) {
       if (row.querySelector('input,select,button,.given,.drSeg,.drTog') || row.querySelectorAll('svg.grid').length > 1) break;
       var other = (row.textContent || '').length - (svg.textContent || '').length;
-      if (other > 80) break;
+      if (other > 80 && !row.classList.contains('graphRow')) break;
       best = row; row = row.parentElement;
     }
     return best;
@@ -78,11 +86,12 @@
     if (!col) { col = document.createElement('div'); col.className = 'figCol'; main.appendChild(col); }
     var svgs = wide ? prompt.querySelectorAll('svg.grid') : [];
     if (!svgs.length) {
-      col.innerHTML = ''; main.classList.remove('hasFig'); return;
+      col.innerHTML = ''; main.classList.remove('hasFig'); main.classList.remove('figTable'); return;
     }
     col.innerHTML = '';
     Array.prototype.forEach.call(svgs, function (g) { col.appendChild(figFor(g, prompt)); });
     main.classList.add('hasFig');
+    main.classList.toggle('figTable', !!col.querySelector('table'));
     fitFig();
     /* the graph now sits to the left, so "the graph below" would mislead */
     var w = document.createTreeWalker(prompt, NodeFilter.SHOW_TEXT), t;
@@ -96,9 +105,9 @@
     var main = document.querySelector('.main'), col = main && main.querySelector('.figCol'), bar = main && main.querySelector('.btnRow');
     if (!col || !main.classList.contains('hasFig')) return;
     var top = col.getBoundingClientRect().top + window.scrollY;
-    var room = window.innerHeight - top - (bar ? bar.offsetHeight : 70) - 48;
+    var room = window.innerHeight - top - (bar ? bar.offsetHeight : 60) - 30;
     var n = col.querySelectorAll('svg').length || 1;
-    main.style.setProperty('--figMax', Math.max(300, Math.floor(room / n)) + 'px');
+    main.style.setProperty('--figMax', Math.max(200, Math.floor(room / n)) + 'px');
   }
   window.addEventListener('resize', fitFig);
   var busy = false;
@@ -113,6 +122,12 @@
     Array.prototype.forEach.call(prompt.querySelectorAll('.drSeg,.drTog'), function (seg) {
       var r = rowFor(seg, prompt);
       if (rows.indexOf(r) < 0) rows.push(r);
+    });
+    /* setting bars the app builds inside the answer area (e.g. the domain &
+       range graph-type picker) */
+    var aa = document.getElementById('answerArea');
+    if (aa) Array.prototype.forEach.call(aa.querySelectorAll('.drCtl'), function (r) {
+      if (r.querySelector('.drSeg,.drTog') && rows.indexOf(r) < 0) rows.push(r);
     });
     var wide = window.matchMedia('(min-width: 1000px)').matches;
     var top = head.offsetTop, w = 0;
@@ -131,6 +146,17 @@
     var col = document.createElement('div'); col.className = 'helpCol';
     Array.prototype.forEach.call(main.querySelectorAll(':scope > .fb, :scope > .note, :scope > .stepsBox'), function (n) { col.appendChild(n); });
     main.insertBefore(col, btn);
+    function check() {
+      var on = Array.prototype.some.call(col.children, function (n) {
+        return n.offsetHeight > 0 && /\S/.test(n.textContent || '');
+      });
+      if (main.classList.contains('hasHelp') !== on) {
+        main.classList.toggle('hasHelp', on);
+        var pr = document.getElementById('prompt'); if (pr) fitGivens(pr);
+      }
+    }
+    new MutationObserver(check).observe(col, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
+    check();
   }
   function start() {
     var prompt = document.getElementById('prompt');
@@ -138,6 +164,8 @@
     helpStack();
     place();
     new MutationObserver(place).observe(prompt, { childList: true });
+    var aa = document.getElementById('answerArea');
+    if (aa) new MutationObserver(place).observe(aa, { childList: true });
     window.addEventListener('resize', place);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
