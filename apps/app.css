@@ -146,9 +146,9 @@ table.ttab{margin-top:10px}
 /* the stage */
 .prompt{order:1; font-size:clamp(20px,min(1.7vw,3vh),32px); margin:22px 0 10px; position:static}
 .prompt .given{font-size:1.15em; padding:.1em .4em}
-.prompt .given.givenBig{font-size:clamp(30px,min(3.8vw,7vh),78px); padding:.2em .55em; display:table; margin:.3em 0}
+.prompt .given.givenBig{font-size:clamp(30px,min(3.8vw,7vh),78px); padding:.2em .55em; display:table; margin:.3em 0; white-space:nowrap}
 #answerArea{order:2}
-.answer{font-size:clamp(24px,min(2.6vw,4.6vh),52px); gap:12px; margin:14px 0 8px}
+.answer{font-size:clamp(24px,min(2.4vw,4.4vh),44px); gap:12px; margin:14px 0 8px}
 .answer .in{height:1.85em; width:3.6em; font-size:1em; border-radius:10px}
 .answer .in.wide{width:4.6em}
 .fb{order:3; margin-top:10px; font-size:20px}
@@ -196,13 +196,30 @@ table.ttab{margin-top:10px}
 
 /* ---------- no graph, wide screen: help opens beside the problem ---------- */
 @media (min-width:1200px){
-  .main:not(.hasFig){display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,34%); column-gap:36px;
+  .main.hasHelp:not(.hasFig){display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,34%); column-gap:36px;
     grid-template-rows:auto auto auto auto auto 1fr auto auto; align-items:start}
-  .main:not(.hasFig) > .seHead{grid-column:1 / -1; grid-row:1}
-  .main:not(.hasFig) > .prompt{grid-column:1; grid-row:2}
-  .main:not(.hasFig) > #answerArea{grid-column:1; grid-row:3}
-  .main:not(.hasFig) > .helpCol{grid-column:2; grid-row:2 / 7; margin-top:14px}
-  .main:not(.hasFig) > .figCol{display:none}
-  .main:not(.hasFig) > .btnRow{grid-column:1 / -1; grid-row:7; align-self:end}
-  .main:not(.hasFig) > .kbdnote{grid-column:1 / -1; grid-row:8}
+  .main.hasHelp:not(.hasFig) > .seHead{grid-column:1 / -1; grid-row:1}
+  .main.hasHelp:not(.hasFig) > .prompt{grid-column:1; grid-row:2}
+  .main.hasHelp:not(.hasFig) > #answerArea{grid-column:1; grid-row:3}
+  .main.hasHelp:not(.hasFig) > .helpCol{grid-column:2; grid-row:2 / 7; margin-top:14px}
+  .main.hasHelp:not(.hasFig) > .figCol{display:none}
+  .main.hasHelp:not(.hasFig) > .btnRow{grid-column:1 / -1; grid-row:7; align-self:end}
+  .main.hasHelp:not(.hasFig) > .kbdnote{grid-column:1 / -1; grid-row:8}
+}
+
+/* graph + its data table side by side in the figure column */
+@media (min-width:1000px){
+  .main.hasFig.figTable{grid-template-columns:min(56%, calc(var(--figMax, 520px) + 260px)) minmax(0,1fr)}
+  .figCol .graphRow{display:flex; flex-wrap:nowrap; gap:22px; align-items:flex-start; margin:0}
+  .figCol .graphRow svg.grid{flex:1 1 auto; min-width:0}
+  .figCol .tblCol{flex:0 0 auto; max-height:var(--figMax, 520px); overflow:auto}
+  .figCol .tblCol .lbl{max-width:none; font-size:13px; font-weight:700; color:var(--muted); margin:0 0 6px}
+  .figCol table.ttab{font-size:18px; border-collapse:collapse}
+  .figCol table.ttab th, .figCol table.ttab td{padding:5px 16px; text-align:center}
+}
+/* word labels in answers ("First number =") stay with their box */
+.answer{row-gap:10px}
+@media (min-width:1000px){
+  .main.hasFig .mc{grid-template-columns:1fr !important}
+  .main.hasFig .mc button{padding:10px 14px}
 }

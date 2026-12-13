@@ -542,12 +542,103 @@
      - Matches in the skill's title count most, then its short name,
        then the official TEKS wording, then the standard's name. */
   var STOP = { the:1, a:1, an:1, of:1, and:1, to:1, in:1, for:1, how:1, with:1, on:1, i:1, do:1, what:1, is:1 };
+  /* What each skill actually has students practice, in the words a teacher
+     or student would search with. A tag counts like the skill's name, and a
+     whole-phrase match ranks the skill higher (earlier tags rank higher). */
+  var TAGS = {
+    'A.2A':'interval notation; inequality notation; domain and range; continuous; discrete; reasonable domain',
+    'A.2B':'slope intercept form; point slope form; standard form; write equation of a line; y mx b; two points; slope and a point',
+    'A.2C':'equation from a graph; equation from a table; slope intercept form; standard form; point slope form; word problem; write equation',
+    'A.2D':'direct variation; constant of variation; proportional; y kx',
+    'A.2E':'parallel lines; same slope; slope intercept form; standard form; point slope form',
+    'A.2F':'perpendicular lines; opposite reciprocal; negative reciprocal; slope intercept form; standard form; point slope form',
+    'A.2G':'horizontal line; vertical line; undefined slope; zero slope',
+    'A.2H':'linear inequality; write an inequality; standard form; slope intercept form; shading; boundary line; dashed line; solid line',
+    'A.2I':'system of equations; write a system; standard form; slope intercept form; word problem',
+    'A.3A':'slope; rise over run; slope formula; two points; slope from a table; undefined slope; zero slope',
+    'A.3B':'rate of change; unit rate; slope in context; word problem',
+    'A.3C':'x intercept; y intercept; intercepts; zeros; key features; graph a line; slope intercept form; standard form',
+    'A.3D':'graph an inequality; shading; boundary line; dashed line; solid line; test point',
+    'A.3E':'transformations; parent function; translation; shift; stretch; compression; reflection',
+    'A.3F':'graph a system; solve by graphing; intersection; no solution; infinitely many solutions; standard form; slope intercept form',
+    'A.3G':'estimate a solution; intersection; real world system; break even; word problem',
+    'A.3H':'system of inequalities; shading; overlap; test point; standard form; slope intercept form',
+    'A.4A':'correlation coefficient; r value; strength; direction; scatterplot; regression',
+    'A.4B':'association; causation; correlation vs causation',
+    'A.4C':'line of best fit; trend line; linear regression; prediction; scatterplot; slope meaning; intercept meaning',
+    'A.5A':'solve equations; multi step equations; distributive property; variables on both sides',
+    'A.5B':'solve inequalities; multi step inequalities; flip the sign',
+    'A.5C':'solve a system; substitution; elimination; word problem; standard form; slope intercept form',
+    'A.6A':'domain and range; parabola; interval notation; vertex',
+    'A.6B':'vertex form; standard form quadratic; convert vertex form; expand',
+    'A.6C':'factored form; standard form quadratic; zeros; roots; x intercepts; write a quadratic',
+    'A.7A':'vertex; axis of symmetry; zeros; roots; maximum; minimum; y intercept; parabola',
+    'A.7B':'factors; zeros; roots; x intercepts; factored form',
+    'A.7C':'quadratic transformations; vertex form; shift; stretch; reflection; parent function',
+    'A.8A':'quadratic formula; factoring; completing the square; square roots; solve a quadratic; roots',
+    'A.8B':'quadratic regression; model data; prediction',
+    'A.9A':'domain and range; asymptote; exponential',
+    'A.9B':'initial value; growth factor; decay factor; percent rate',
+    'A.9C':'exponential growth; exponential decay; compound interest; percent increase; percent decrease',
+    'A.9D':'asymptote; y intercept; growth; decay; exponential graph',
+    'A.9E':'exponential regression; model data; prediction',
+    'A.10A':'combine like terms; add polynomials; subtract polynomials',
+    'A.10B':'foil; multiply binomials; box method; distribute',
+    'A.10C':'synthetic division; long division; divide polynomials',
+    'A.10D':'distributive property; gcf; greatest common factor; factor out',
+    'A.10E':'factoring; factor trinomials; ac method; perfect square trinomial',
+    'A.10F':'difference of squares; factoring',
+    'A.11A':'square roots; radicals; simplify radicals',
+    'A.11B':'exponent rules; laws of exponents; negative exponents; rational exponents; product rule; quotient rule; power rule',
+    'A.12A':'function; relation; mapping diagram; vertical line test; input output',
+    'A.12B':'function notation; evaluate; plug in; substitute',
+    'A.12C':'sequences; recursive formula; terms; arithmetic sequence; geometric sequence',
+    'A.12D':'nth term; arithmetic sequence; geometric sequence; explicit formula; common difference; common ratio',
+    'A.12E':'standard form; standard form to slope intercept; slope intercept form; literal equations; solve for a variable; rearrange a formula; formulas'
+  };
+  /* typo tolerance: edits between two words, counting a swap of two
+     neighbouring letters as one edit ("from" vs "form") */
+  function edits(a, b){
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) { d[i] = [i]; }
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
+      var c = a[i-1] === b[j-1] ? 0 : 1;
+      d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + c);
+      if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1);
+    }
+    return d[m][n];
+  }
+  /* where the search words appear, in order, inside a tag (typos allowed); -1 if not */
+  function sameWord(w, t){
+    if (w.indexOf(t) === 0) return true;
+    if (t.length < 4) return false;
+    var tol = t.length >= 7 ? 2 : 1;
+    return edits(t, w) <= tol || (w.length > t.length && edits(t, w.slice(0, t.length)) <= tol);
+  }
+  function phraseAt(pw, terms){
+    for (var i = 0; i + terms.length <= pw.length; i++) {
+      var ok = true;
+      for (var j = 0; j < terms.length && ok; j++) ok = sameWord(pw[i + j], terms[j]);
+      if (ok) return i;
+    }
+    return -1;
+  }
+  function fuzzyHit(list, t){
+    if (t.length < 4) return false;
+    var tol = t.length >= 7 ? 2 : 1;
+    for (var i = 0; i < list.length; i++) {
+      var w = list[i];
+      if (w.length >= 4 && (edits(t, w) <= tol || (w.length > t.length && edits(t, w.slice(0, t.length)) <= tol))) return true;
+    }
+    return false;
+  }
   var showAll = false, lastQ = '';
   function words(s){ return String(s).toLowerCase().replace(/[^a-z0-9.\s]/g, ' ').split(/\s+/).filter(Boolean); }
   function prefixHit(list, t){ for (var i = 0; i < list.length; i++) if (list[i].indexOf(t) === 0) return true; return false; }
   function codeOf(t){ var m = /^a?\.?(\d{1,2})\.?([a-i])?$/i.exec(t); return m ? { std: 'A.' + m[1], se: m[2] ? 'A.' + m[1] + m[2].toUpperCase() : null } : null; }
   function searchSEs(q){
-    var raw = q.toLowerCase().split(/\s+/).filter(Boolean), terms = [], codes = [];
+    var raw = q.toLowerCase().split(/[\s\-\u2013\u2014\/]+/).filter(Boolean), terms = [], codes = [];
     raw.forEach(function(t){ var c = codeOf(t.replace(/,/g, '')); if (c && /\d/.test(t)) codes.push(c); else if (!STOP[t]) terms.push(t.replace(/[^a-z0-9]/g, '')); });
     terms = terms.filter(Boolean);
     var out = [];
@@ -558,14 +649,26 @@
         else if (codes[i].std === se.std) score += 200; else return;
       }
       var tw = words(se.title), sw = words(se.short), bw = words(se.blurb), dw = words(se.stdShort + ' ' + se.stdName), strong = true;
+      var tagList = (TAGS[se.id] || '').split(';').map(function(x){ return words(x).join(' '); }).filter(Boolean);
+      var gw = words(tagList.join(' '));
       for (var k = 0; k < terms.length; k++) {
         var t = terms[k], inT = prefixHit(tw, t), inS = prefixHit(sw, t), hit = 0;
         if (inT) hit += 10 + (tw.indexOf(t) !== -1 ? 3 : 0);
         if (inS) hit += 8;
         if (sw.length === 1 && sw[0] === t) hit += 6;          /* the skill's short name IS the word */
-        if (!hit) { if (prefixHit(bw, t)) hit = 3; else if (prefixHit(dw, t)) hit = 1; strong = false; }
+        if (!hit && prefixHit(gw, t)) hit = 9;                  /* what the skill practices */
+        if (!hit && (fuzzyHit(tw, t) || fuzzyHit(sw, t) || fuzzyHit(gw, t))) hit = 6;   /* a typo */
+        if (!hit) { if (prefixHit(bw, t)) hit = 3; else if (prefixHit(dw, t)) hit = 1; else if (fuzzyHit(bw, t)) hit = 2; strong = false; }
         if (!hit) return;
         score += hit;
+      }
+      /* the whole search phrase is one of the skill's tags */
+      if (terms.length > 1) {
+        for (var g = 0; g < tagList.length; g++) {
+          var pw = tagList[g].split(' ').filter(function(x){ return !STOP[x]; }), at = phraseAt(pw, terms);
+          if (at === 0 && pw.length === terms.length) { score += 25 - g; break; }
+          if (at >= 0) { score += 12 - Math.min(g, 6); break; }
+        }
       }
       if (score) out.push({ se: se, score: score, strong: strong || !terms.length });
     });

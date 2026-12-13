@@ -173,7 +173,7 @@
   .stepsBox .final{color:#133a9a}
   .kbdnote{color:var(--muted); font-size:12px; font-weight:800; margin-top:10px}
 </style>
-<link rel="stylesheet" href="app.css?v=20261212e">
+<link rel="stylesheet" href="app.css?v=20261212f">
 </head>
 <body>
 <div class="wrap">
@@ -466,7 +466,7 @@ function scatter(o){
    actually type into Desmos (or anywhere else) to compute r themselves. Compact + wrapped
    in .tblCol so it can sit beside the graph in a .graphRow flex container. */
 function dataTable(xs, ys, xlabel, ylabel){
-  var h='<div class="tblCol"><div class="lbl">Exact values \u2014 recreate in Desmos to find r:</div>'+
+  var h='<div class="tblCol"><div class="lbl">Exact values \u2014 type these into a Desmos table:</div>'+
     '<table class="ttab sm"><tr><th>'+xlabel+'</th><th>'+ylabel+'</th></tr>';
   for(var i=0;i<xs.length;i++){
     h+='<tr><td>'+xs[i]+'</td><td>'+ys[i]+'</td></tr>';
@@ -1087,6 +1087,6 @@ if(want){ var f=SES.filter(function(s){return s.id.toLowerCase()===want.toLowerC
 newProblem();
 })();
 </script>
-<script src="app.js?v=20261212e"></script>
+<script src="app.js?v=20261212f"></script>
 </body>
 </html>
