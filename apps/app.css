@@ -1,0 +1,112 @@
+/* =====================================================================
+   Practice apps — shared look (matches the portal home and the STAAR
+   practice tests). Loaded AFTER each app's own <style>, so these rules
+   win; nothing about how an app works changes. Each app's own widgets
+   (graphs, keypads, toggles) pick up the new colors through the CSS
+   variables remapped below.
+   ===================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root{
+  --bg:#e9eef1; --panel:#ffffff; --ui:#d5e0e6; --ink:#14232e; --muted:#50646f;
+  --blue:#1a6a85; --vio:#1a6a85; --accent:#1a6a85; --danger:#a3291a;
+  --shadow:none;
+  --teal-d:#0f4a5e; --teal-l:#e3f0f4; --rule:#c4d2da; --ok:#0f6b3d; --ok-l:#e3f5ea; --bad:#a3291a; --bad-l:#fff4f2;
+  --f:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body{background:var(--bg); font-family:var(--f); color:var(--ink); line-height:1.45}
+button, input, select, textarea{font-family:inherit}
+:focus-visible, .in:focus-visible, .sel:focus-visible, button:focus-visible{outline:3px solid #f2b705; outline-offset:2px}
+
+/* ---------- layout ---------- */
+.wrap{width:min(1320px,100%); margin:0 auto; padding:0 20px 40px}
+
+/* full-width teal header, like the portal home */
+.hdr{background:#1a6a85; color:#fff; border:0; border-radius:0; box-shadow:none;
+  margin:0 calc(50% - 50vw) 18px; padding:12px max(20px, calc(50vw - 640px));
+  display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap}
+.back{color:#fff; background:transparent; border:2px solid #7fb3c5; border-radius:8px; font-weight:700; font-size:15px; padding:7px 12px; text-decoration:none}
+.back:hover{background:#0f4a5e}
+.hdr h1{color:#fff; font-size:21px; font-weight:700; flex:1; min-width:220px; margin:0}
+.hdr .eyebrow{color:#cde3ea; font-size:12px; font-weight:700; letter-spacing:.06em}
+.pill{background:#0f4a5e; color:#fff; border:0; font-weight:700; font-size:14px; padding:7px 14px}
+.pill b{color:#fff}
+.staarLink{display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:8px; background:#fff; color:#1a6a85; font-weight:700; font-size:15px; text-decoration:none; border:2px solid #fff}
+.staarLink:hover{background:#e3f0f4}
+
+.cols{grid-template-columns:270px 1fr; gap:16px}
+@media (max-width:900px){ .cols{grid-template-columns:1fr} }
+
+/* ---------- skill rail ---------- */
+.rail{background:#fff; border:1px solid var(--ui); border-radius:12px; box-shadow:none; padding:10px}
+.rail .rh{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.06em}
+.stones::before{border-left:2px solid #e3eaee; left:27px}
+.stone{border-radius:8px; padding:7px 8px; min-height:50px}
+.stone:hover{background:#f4f8fa}
+.stone.active{background:#e3f0f4; outline:2px solid #1a6a85}
+.stone .dot{width:38px; height:38px; border:3px solid #dbe4e9; color:var(--muted); font-weight:700; font-size:14px}
+.stone.started .dot{border-color:#1a6a85; color:#0f4a5e}
+.stone.mastered .dot{background:#0f6b3d; border-color:#0f6b3d; color:#fff}
+.stone .nm{font-weight:700; font-size:14px; line-height:1.25}
+.stone .mini{height:6px; background:#e6edf1; width:120px}
+.stone .mini i{background:#1a6a85}
+
+/* ---------- question card ---------- */
+.main{background:#fff; border:1px solid var(--ui); border-radius:12px; box-shadow:none; padding:20px 22px}
+.seHead{border-bottom:1px solid var(--ui); padding-bottom:12px; margin-bottom:14px}
+.seHead h2{font-size:22px; font-weight:700}
+.seHead .blurb{font-weight:400; font-size:15px; color:var(--muted)}
+.seTag{background:#1a6a85; color:#fff; border:0; border-radius:6px; font-weight:700; font-size:14px; padding:5px 10px}
+.prompt{font-weight:400; font-size:clamp(18px,2.3vw,21px); line-height:1.55}
+.prompt b, .prompt strong{font-weight:700}
+.prompt .given{background:#f4f8fa; border:1px solid var(--ui); border-radius:8px; font-weight:700}
+.vfrac{font-weight:700}
+table.ttab{margin-top:10px}
+.ttab th, .ttab td{border:1px solid var(--rule); font-weight:400}
+.ttab th{background:#f4f7f9; color:var(--ink); font-weight:700}
+
+/* ---------- answering ---------- */
+.answer{font-weight:700}
+.answer .lbl{font-weight:700; color:var(--muted)}
+.in, .sel{border:2px solid var(--rule); border-radius:8px; font-weight:700; color:var(--ink)}
+.in:focus, .sel:focus{border-color:#1a6a85}
+.mc button{border:2px solid var(--rule); border-radius:10px; font-weight:400; font-size:17px; padding:12px 16px}
+.mc button:hover:not(:disabled){border-color:#1a6a85; background:#f4f8fa}
+.mc button.sel{border-color:#1a6a85; background:#e3f0f4; font-weight:700}
+.mc button.right{border-color:#0f6b3d; background:#e3f5ea}
+.mc button.wrong{border-color:#a3291a; background:#fff4f2}
+.radio label{font-weight:400}
+.radio input{accent-color:#1a6a85}
+
+/* ---------- buttons: same roles as the STAAR practice ---------- */
+.btnRow{gap:10px; margin-top:18px}
+.btn{height:46px; border-radius:8px; border:2px solid #1a6a85; background:#fff; color:#1a6a85; font-weight:700; font-size:16px; padding:0 18px}
+.btn:hover:not(:disabled){background:#e3f0f4}
+.btn.check{background:#1a6a85; color:#fff; border:2px solid #1a6a85; min-width:120px}
+.btn.check:hover:not(:disabled){background:#0f4a5e}
+.btn.hint{background:#fff; color:#7a5300; border:2px solid #c99a2e}
+.btn.hint:hover:not(:disabled){background:#fff6dc}
+.btn.steps{background:#fff; color:#1a6a85; border:2px solid #1a6a85}
+.btn.next{background:#fff; color:var(--ink); border:2px solid var(--rule)}
+.btn.next:hover{background:#f4f8fa}
+.btn:disabled{opacity:.5}
+
+/* ---------- feedback, hint, steps ---------- */
+.fb{font-weight:700; font-size:18px}
+.fb.ok{color:#0f6b3d} .fb.bad{color:#a3291a}
+.note{background:#fff6dc; border:1px solid #f0d58a; color:#5b4300; border-radius:8px; font-weight:400; font-size:16px}
+.stepsBox{background:#f4f8fa; border:1px solid var(--ui); border-radius:8px; font-weight:400; font-size:16px}
+.stepsBox .final{color:#0f4a5e; font-weight:700}
+.kbdnote{font-weight:400; font-size:14px}
+
+/* ---------- question-type toggles and keypads ---------- */
+.drSeg, .drTog{border:2px solid var(--rule); border-radius:8px}
+.drSeg button, .drTog button{font-weight:700; font-size:14px; padding:8px 12px; min-height:38px}
+.drSeg button.active{background:#1a6a85; color:#fff}
+.drTog button.active{background:#0f6b3d; color:#fff}
+.drKbdPop{border:1px solid var(--rule); border-radius:10px}
+.drKey{border:1px solid var(--rule); border-radius:8px; font-weight:700}
+.drKey:hover{background:#e3f0f4}
+.miniKbdBtn{border:2px solid var(--rule); border-radius:8px; font-weight:700}
+.miniKbdBtn.active{background:#e3f0f4; border-color:#1a6a85}
+.grid{border:1px solid var(--ui); border-radius:8px}
