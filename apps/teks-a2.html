@@ -182,7 +182,7 @@
   .miniKbdBtn svg{width:17px; height:17px}
   .miniKbdBtn.active{background:#eaf1ff; border-color:#a7bbff}
 </style>
-<link rel="stylesheet" href="app.css?v=20261212f">
+<link rel="stylesheet" href="app.css?v=20261212g">
 </head>
 <body>
 <div class="wrap">
@@ -1020,8 +1020,8 @@ function ensureCanvasSize(){
   var dpr=Math.max(1,Math.floor(window.devicePixelRatio||1));
   /* fit the screen: no wider than the column, no taller than the room left above the action bar */
   var boxTop=canvas.parentElement.getBoundingClientRect().top+window.scrollY;
-  var roomH=window.innerHeight-boxTop-130;
-  var cssSize=Math.floor(Math.min(canvas.parentElement.clientWidth,520,Math.max(240,roomH)));
+  var roomH=window.innerHeight-boxTop-(document.querySelector(".btnRow")?document.querySelector(".btnRow").offsetHeight+24:110);
+  var cssSize=Math.floor(Math.min(canvas.parentElement.clientWidth,520,Math.max(200,roomH)));
   if(cssSize<=0) return false;
   var target=Math.floor(cssSize*dpr);
   if(canvas.width!==target||canvas.style.width!==cssSize+'px'){
@@ -2146,6 +2146,6 @@ if(want){ var f=SES.filter(function(s){return s.id.toLowerCase()===want.toLowerC
 newProblem();
 })();
 </script>
-<script src="app.js?v=20261212f"></script>
+<script src="app.js?v=20261212g"></script>
 </body>
 </html>

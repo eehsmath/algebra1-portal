@@ -105,9 +105,9 @@
     var main = document.querySelector('.main'), col = main && main.querySelector('.figCol'), bar = main && main.querySelector('.btnRow');
     if (!col || !main.classList.contains('hasFig')) return;
     var top = col.getBoundingClientRect().top + window.scrollY;
-    var room = window.innerHeight - top - (bar ? bar.offsetHeight : 70) - 48;
+    var room = window.innerHeight - top - (bar ? bar.offsetHeight : 60) - 30;
     var n = col.querySelectorAll('svg').length || 1;
-    main.style.setProperty('--figMax', Math.max(300, Math.floor(room / n)) + 'px');
+    main.style.setProperty('--figMax', Math.max(200, Math.floor(room / n)) + 'px');
   }
   window.addEventListener('resize', fitFig);
   var busy = false;

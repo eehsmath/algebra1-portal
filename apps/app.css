@@ -223,3 +223,33 @@ table.ttab{margin-top:10px}
   .main.hasFig .mc{grid-template-columns:1fr !important}
   .main.hasFig .mc button{padding:10px 14px}
 }
+
+/* =====================================================================
+   Chromebooks / short screens (most student devices: 1366×768 with the
+   browser bars, or anything zoomed in). Trim the fixed parts — header,
+   skill tabs, description, footer note — so the problem and its graph
+   fit on one screen.
+   ===================================================================== */
+@media (max-height:780px){
+  .hdr{padding-top:6px; padding-bottom:6px; margin-bottom:8px}
+  .hdr .eyebrow{display:none}
+  .hdr h1{font-size:17px}
+  .back{padding:4px 10px; font-size:14px}
+  .staarLink{min-height:32px; font-size:14px; padding:0 10px}
+  .pill{padding:4px 10px; font-size:13px}
+  .rail{margin-bottom:6px}
+  .stones{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding-bottom:2px}
+  .stone{padding:3px 10px 3px 3px; gap:6px}
+  .stone .dot{width:22px; height:22px; font-size:11px}
+  .stone .nm{font-size:13px}
+  .main{padding-top:8px; min-height:calc(100vh - 96px)}
+  .seHead{padding-bottom:6px}
+  .seHead h2{font-size:17px}
+  .seHead .blurb{display:none}
+  .prompt{margin:10px 0 6px}
+  .btnRow{padding:6px 0 6px}
+  .btnRow .btn{height:34px; font-size:14px}
+  .btnRow .btn.check{height:44px; font-size:18px}
+  .kbdnote{display:none}
+  .drVerbal{font-size:12px}
+}
