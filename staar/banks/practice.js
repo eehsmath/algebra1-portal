@@ -9,7 +9,7 @@
 (function () {
   var G = window.STAARGen, F = window.SM.frac;
   var num = G.num, frac = G.frac, m = G.m, X = G.X, Y = G.Y, v = G.v;
-  var term = G.term, linear = G.linear, mc = G.mc, MINUS = G.MINUS;
+  var term = G.term, linear = G.linear, mc = G.mc, MINUS = G.MINUS, DS = G.DS;
   function pt(x, y) { return '(' + num(x) + ', ' + num(y) + ')'; }
   function center(s) { return '<p style="text-align:center">' + s + '</p>'; }
   function sys(a, b) { return '<span class="m" style="display:inline-block;border-left:2px solid currentColor;padding-left:8px;line-height:1.7">' + a + '<br>' + b + '</span>'; }
@@ -120,7 +120,7 @@
         stem: '<p>Which ordered pair is in the solution set of this system?</p>' + stemSys, key: key(ch),
         hint: 'Test each point in BOTH inequalities. It has to make both true.',
         steps: steps.concat(['Check ' + pt(g[0], g[1]) + ': it makes both inequalities true. Each other choice fails at least one.']),
-        desmos: ['Type both inequalities. Desmos shades each one; the solution set is where the shading overlaps.', 'Plot each answer choice and see which lands in the overlap (not on a dashed line).']
+        desmos: ['The test calculator can’t graph inequalities, but it can check a point. For each choice, type the right side of each inequality with the choice’s ' + X + '-value, like ' + m(linear(Ls[0].p[0], Ls[0].p[1], Ls[0].b).split(X).join('(' + num(g[0]) + ')')) + ' for ' + pt(g[0], g[1]) + '.', 'Compare each result to the point’s ' + Y + '-value with the inequality’s symbol. The answer makes BOTH inequalities true; every other choice fails at least one.'],
       };
     }
     return {
@@ -131,7 +131,7 @@
       key: Ls.map(function (l) { var q = lattice(l.m, l.b); return (l.op === '<' || l.op === '>' ? 'dashed' : 'solid') + ' line through ' + pt(q[0][0], q[0][1]) + ' and ' + pt(q[1][0], q[1][1]); }).join('; ') + '. The solution set is the region on the correct side of both.',
       hint: 'Use Graph 1 and Graph 2 for the two boundary lines, then pick the one region on the correct side of both.',
       steps: steps.concat(['The solution set is the overlap of the two shaded half-planes.']),
-      desmos: ['Type both inequalities; the darker overlap is the solution set.', 'On the module: Graph 1 and Graph 2 for the lines, set each Line Type, then Solution Set and click the overlap.']
+      desmos: ['The test calculator can’t graph inequalities, so graph the boundaries: type ' + m(Y + ' = ' + linear(Ls[0].p[0], Ls[0].p[1], Ls[0].b)) + ' and ' + m(Y + ' = ' + linear(Ls[1].p[0], Ls[1].p[1], Ls[1].b)) + ', and tap two grid points on each to click in Graph 1 and Graph 2.', 'To choose the region, plot a test point like (0, 0) (if it isn’t on a line) and check it in both inequalities. If it makes both true, click its region in Solution Set; if not, test a point in another region.']
     };
   }
 
@@ -160,7 +160,7 @@
       steps: ['The ' + Y + '-values are multiplied by about the same number each step (' + num(Math.round(ys[1] / ys[0] * 100) / 100) + ', ' + num(Math.round(ys[2] / ys[1] * 100) / 100) + ', …), so an exponential model fits.',
         'Exponential regression: about ' + m(Y + ' = ' + num(Math.round(A)) + '(' + num(Math.round(B * 1000) / 1000) + ')<sup>' + X + '</sup>') + '.',
         'At ' + m(X + ' = ' + xp) + ': about ' + num(pred) + '. A linear model gives ' + num(linPred) + ', which ignores the curve.'],
-      desmos: ['Enter the table in ' + m(X + '<sub>1</sub>') + ' and ' + m(Y + '<sub>1</sub>') + '. Type ' + m(Y + '<sub>1</sub> ~ <i>ab</i><sup>' + X + '<sub>1</sub></sup>') + '.', 'On a new line type ' + m('<i>ab</i><sup>' + xp + '</sup>') + ': about ' + num(pred) + '.']
+      desmos: [DS.table(xs.map(function (x, i) { return [x, ys[i]]; })), DS.reg('Exponential', 'about ' + m(Y + ' = ' + num(Math.round(A)) + '(' + num(Math.round(B * 1000) / 1000) + ')<sup>' + X + '</sup>')), 'To predict at ' + m(X + ' = ' + xp) + ' (beyond the data), tap ⋮ → <b>Export as custom regression</b>, then type ' + m('<i>a</i><i>b</i><sup>' + xp + '</sup>') + ' on a new line: about ' + num(pred) + '. (Or tap the curve at ' + m(X + ' = ' + xp) + '.)']
     };
   }
 
@@ -186,7 +186,7 @@
       hint: 'A function gives each input (' + X + '-value) exactly one output (' + Y + '-value).',
       steps: L === 3 ? ['For an equation, ask: can one ' + X + '-value give two different ' + Y + '-values?', 'Equations like ' + m(X + ' = ' + Y + '<sup>2</sup>') + ', circles, and vertical lines (' + m(X + ' = 5') + ') give two or more ' + Y + '-values for one ' + X + ', so they are not functions.', 'The answer is ' + right + '.']
         : ['Look for an ' + X + '-value that appears twice with different ' + Y + '-values.', 'Each wrong choice repeats an ' + X + '-value with a different ' + Y + '-value, so it is not a function.', 'In the answer, every ' + X + '-value appears only once.'],
-      desmos: [L === 3 ? 'Type each equation. Drag a vertical line ' + m(X + ' = <i>a</i>') + ' with a slider: if it ever crosses the graph twice, it is not a function.' : 'Plot each set of points. If two points are stacked on the same vertical line, it is not a function.']
+      desmos: [L === 3 ? 'The test calculator only graphs equations solved for ' + Y + '. An equation that can’t be written as ' + m(Y + ' = ') + ' one expression, like ' + m(X + ' = ' + Y + '<sup>2</sup>') + ' (that needs ' + m(Y + ' = ±√' + X) + '), gives two ' + Y + '-values for one ' + X + ': not a function. Type the ' + m(Y + ' = …') + ' choices to see each passes the vertical line test.' : 'Plot each choice’s points: type them as a list, like ' + m('(1, 2), (3, 4)') + '. If two points line up on the same vertical line, that relation is not a function.']
     };
   }
 

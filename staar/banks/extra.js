@@ -15,7 +15,7 @@
 (function () {
   var G = window.STAARGen, F = window.SM.frac, RAD = window.SM.rad;
   var num = G.num, money = G.money, frac = G.frac, m = G.m, X = G.X, Y = G.Y, v = G.v;
-  var term = G.term, poly = G.poly, linear = G.linear, binom = G.binom, mc = G.mc, MINUS = G.MINUS;
+  var term = G.term, poly = G.poly, linear = G.linear, binom = G.binom, mc = G.mc, MINUS = G.MINUS, DS = G.DS;
   function pt(x, y) { return '(' + num(x) + ', ' + num(y) + ')'; }
   function center(s) { return '<p style="text-align:center">' + s + '</p>'; }
   function sys(a, b) { return '<span class="m" style="display:inline-block;border-left:2px solid currentColor;padding-left:8px;line-height:1.7">' + a + '<br>' + b + '</span>'; }
@@ -112,7 +112,7 @@
       steps: [L === 3 ? 'From the 4th to the 9th term is 5 steps: ' + m(F(num(a1 + 8 * d) + ' − (' + num(terms[3]) + ')', '5') + ' = ' + num(d)) + '.' : 'Common difference: ' + m(num(terms[1]) + ' − (' + num(terms[0]) + ') = ' + num(d)) + '.',
         'The formula is ' + m('<i>a</i><sub><i>n</i></sub> = ' + num(d) + '<i>n</i> + <i>c</i>') + '. Use the first term: ' + m(num(a1) + ' = ' + num(d) + '(1) + <i>c</i>') + ', so ' + m('<i>c</i> = ' + num(c)) + '.',
         'Check ' + m('<i>n</i> = 3') + ': ' + m(num(d) + '(3)' + term(c, '', false) + ' = ' + num(terms[2])) + '.'],
-      desmos: ['Make a table: ' + m(X + '<sub>1</sub>') + ' = 1, 2, 3, … and ' + m(Y + '<sub>1</sub>') + ' = the terms' + (L === 3 ? ' (use ' + pt(4, terms[3]) + ' and ' + pt(9, a1 + 8 * d) + ')' : '') + '.', 'Type ' + m(Y + '<sub>1</sub> ~ <i>m</i>' + X + '<sub>1</sub> + <i>b</i>') + ': ' + m('<i>m</i> = ' + num(d)) + ' and ' + m('<i>b</i> = ' + num(c)) + '.']
+      desmos: [DS.table(L === 3 ? [[4, terms[3]], [9, a1 + 8 * d]] : terms.map(function (t, i) { return [i + 1, t]; })) + ' (Use the term number for ' + X + ' and the term for ' + Y + '.)', DS.reg('Linear', m(Y + ' = ' + num(d) + X + term(c, '', false))) + ' So ' + m('<i>a</i><sub><i>n</i></sub> = ' + num(d) + '<i>n</i>' + term(c, '', false)) + '.']
     };
   }
 
@@ -190,7 +190,7 @@
       right = m(frac(S[0], S[1])); wrongs = [m(frac(S[1], S[0])), m(frac(-S[0], S[1])), m(frac(-S[1], S[0]))];
       wrongs.push(m(frac(y2 + y1, x2 + x1 || 1)));
       steps = ['Slope formula (reference sheet): ' + m('<i>m</i> = ' + F(Y + '<sub>2</sub> − ' + Y + '<sub>1</sub>', X + '<sub>2</sub> − ' + X + '<sub>1</sub>')) + '.', m('<i>m</i> = ' + F(num(y2) + ' − (' + num(y1) + ')', num(x2) + ' − (' + num(x1) + ')') + ' = ' + F(num(y2 - y1), num(x2 - x1)) + ' = ' + frac(S[0], S[1])) + '.'];
-      desm = 'Make a table with the two points and type ' + m(Y + '<sub>1</sub> ~ <i>m</i>' + X + '<sub>1</sub> + <i>b</i>') + '. Desmos shows ' + m('<i>m</i> = ' + num(S[0] / S[1])) + '.';
+      desm = DS.plot([[x1, y1], [x2, y2]]) + ' ' + DS.table([[x1, y1], [x2, y2]]) + ' ' + DS.reg('Linear', m(Y + ' = ' + linear(S[0], S[1], y1 - S[0] / S[1] * x1))) + ' The number multiplied by ' + X + ' is the slope. ' + DS.exportMB;
     } else {
       var A, B, Cc;
       do { A = R.nz(-9, 9); B = R.nz(-9, 9); } while (G.gcd(A, B) !== 1 || Math.abs(A) === Math.abs(B));
@@ -198,7 +198,7 @@
       stem = '<p>The graph of a line is represented by the equation ' + m(term(A, X, true) + term(B, Y, false) + ' = ' + num(Cc)) + '.</p><p>Which value represents the rate of change of ' + Y + ' with respect to ' + X + '?</p>';
       right = m(frac(-A, B)); wrongs = [m(frac(A, B)), m(frac(-B, A)), m(frac(B, A))];
       steps = ['Solve for ' + Y + ': ' + m(term(B, Y, true) + ' = ' + term(-A, X, true) + term(Cc, '', false)) + '.', 'Divide by ' + num(B) + ': ' + m(Y + ' = ' + linear(-A, B, Cc / B)) + '.', 'The rate of change (slope) is ' + right + '.'];
-      desm = 'Type ' + m(term(A, X, true) + term(B, Y, false) + ' = ' + num(Cc)) + '. Tap the intercepts and compute rise ÷ run, or check that the slope of your answer matches.';
+      desm = 'The test calculator can’t graph a line written with ' + X + ' and ' + Y + ' on the same side. Solve for ' + Y + ', then type ' + m(Y + ' = ' + linear(-A, B, Cc / B)) + '. The number multiplied by ' + X + ' is the rate of change, ' + m(frac(-A, B)) + '.';
     }
     var ch = mc(R, right, wrongs, L < 3 ? [m(num(S[0] + 1)), m(num(-S[0] - 1)), m(num(2 * S[0]))] : [m(frac(A, 1)), m(frac(Cc, B)), m(frac(-A, B + 1))]);
     return { se: 'A.3A', cat: 2, type: 'mc', pts: 1, choices: ch.choices, answer: ch.answer, stem: stem, key: key(ch),
@@ -224,7 +224,7 @@
       stem: C ? '<p>The graph shows how ' + C.what + ' changes over time. The relationship is linear.</p><p>Which statement describes the rate of change of ' + C.what + '?</p>' : '<p>The graph of a linear function is shown.</p><p>What is the rate of change of ' + Y + ' with respect to ' + X + '?</p>', key: key(ch),
       hint: 'Use the two marked points: change in ' + Y + ' ÷ change in ' + X + '.',
       steps: ['Marked points: ' + pt(p1[0], p1[1]) + ' and ' + pt(p2[0], p2[1]) + '.', 'Rate: ' + m(F(num(p2[1]) + ' − ' + num(p1[1]), num(p2[0]) + ' − ' + num(p1[0])) + ' = ' + F(num(p2[1] - p1[1]), num(p2[0] - p1[0])) + ' = ' + frac(S[0], S[1])) + '.', r < 0 ? 'Negative: it goes down.' : 'Positive: it goes up.'],
-      desmos: ['Make a table with ' + pt(p1[0], p1[1]) + ' and ' + pt(p2[0], p2[1]) + ', then type ' + m(Y + '<sub>1</sub> ~ <i>m</i>' + X + '<sub>1</sub> + <i>b</i>') + '. Desmos shows ' + m('<i>m</i> = ' + num(r)) + '.'] };
+      desmos: [DS.table([p1, p2]), DS.reg('Linear', m(Y + ' = ' + linear(S[0], S[1], b)), 'The number multiplied by ' + X + ', ' + num(Math.round(r * 10000) / 10000) + ', is the rate of change.')] };
   }
 
   /* E8 · A.4A · correlation from r or from data (MC) */
@@ -258,7 +258,7 @@
       stem: '<p>Which best describes the strength of the linear association in the data?</p>', key: key(ch),
       hint: 'Use the calculator to find ' + m('<i>r</i>') + ', then match its sign and size.',
       steps: ['Compute ' + m('<i>r</i>') + ' with a linear regression: ' + m('<i>r</i> ≈ ' + num(rr)) + '.', (rr < 0 ? 'Negative' : 'Positive') + ' sign: ' + (rr < 0 ? 'as one goes up, the other goes down.' : 'they go up together.'), (Math.abs(rr) >= 0.7 ? 'Close to ' + (rr < 0 ? MINUS : '') + '1: strong.' : 'Close to 0: weak.') + ' The statement must have the right words AND the right ' + m('<i>r</i>') + '.'],
-      desmos: ['Tap + and choose table. Enter the first column as ' + m(X + '<sub>1</sub>') + ' and the second as ' + m(Y + '<sub>1</sub>') + '.', 'Type ' + m(Y + '<sub>1</sub> ~ <i>m</i>' + X + '<sub>1</sub> + <i>b</i>') + '. Desmos shows ' + m('<i>r</i> = ' + num(Math.round(r * 10000) / 10000)) + '.']
+      desmos: [DS.table(xs.map(function (x, k) { return [x, ys[k]]; })), DS.reg('Linear', 'the trend line', DS.r(num(Math.round(r * 10000) / 10000)) + ' Its sign gives the direction and its size (close to 1 or to 0) gives the strength.')]
     };
   }
 
@@ -298,6 +298,10 @@
       if (A < 0 || (A === 0 && B < 0)) { A = -A; B = -B; Cc = -Cc; op = { '<': '>', '<=': '>=', '>': '<', '>=': '<=' }[op]; }
       return term(A, X, true) + term(B, Y, A === 0) + ' ' + opTxt(op) + ' ' + num(Cc);
     }
+    var TPx = [0, 0], TPok = true;
+    (function () { var cands = [[0, 0], [0, 4], [0, -4], [4, 0], [-4, 0], [3, 3], [-3, -3], [3, -3], [-3, 3]];
+      for (var i = 0; i < cands.length; i++) { var c = cands[i]; if (lines.every(function (l) { return Math.abs(c[1] - (l.m * c[0] + l.b)) > 0.4; })) { TPx = c; break; } }
+      TPok = lines.every(function (l) { var t = l.m * TPx[0] + l.b; return l.op[0] === '>' ? TPx[1] > t : TPx[1] < t; }); })();
     function desc(l) { var g = lattice(l.m, l.b); return 'a ' + (l.op === '<' || l.op === '>' ? 'dashed' : 'solid') + ' line through ' + pt(g[0][0], g[0][1]) + ' and ' + pt(g[1][0], g[1][1]) + ', shading ' + (l.op[0] === '>' ? 'above' : 'below'); }
     return {
       se: 'A.3D', cat: 2, type: 'graph', pts: 1,
@@ -307,7 +311,7 @@
       key: lines.map(desc).join('; ') + (n === 2 ? '. The solution set is the overlap.' : '.'),
       hint: (L === 2 ? 'Solve for ' + Y + ' first (flip the sign if you divide by a negative). ' : '') + '&lt; or &gt;: dashed. ≤ or ≥: solid. ' + Y + ' &gt; or ≥: shade above.',
       steps: lines.map(function (l, k) { return (n === 2 ? 'Inequality ' + (k + 1) + ': ' : '') + 'in slope-intercept form, ' + m(Y + ' ' + opTxt(l.op) + ' ' + linear(l.p[0], l.p[1], l.b)) + ': ' + desc(l) + '.'; }).concat([n === 2 ? 'Use Graph 1 and Graph 2 for the two lines; the solution set is the region on the correct side of both.' : 'Check a point in your shaded region in the original inequality.']),
-      desmos: ['Type ' + (n === 2 ? 'each inequality on its own line' : 'the inequality exactly as written') + '. Desmos draws the boundary and shades.', 'On the test: click two grid points on each line, set Line Type, then choose Solution Set and click the shaded region' + (n === 2 ? ' where both overlap' : '') + '.']
+      desmos: lines.map(function (l, k) { return (k ? 'Then ' : 'The test calculator can’t graph inequalities, so graph the boundary: ') + 'type ' + m(Y + ' = ' + linear(l.p[0], l.p[1], l.b)) + ' and tap two grid points' + (n === 2 ? ' to click in Graph ' + (k + 1) : ' to click in Graph 1') + '.'; }).concat(['Pick the side with a test point: plot a point off the line' + (n === 2 ? 's' : '') + ', like ' + DS.pts([[TPx[0], TPx[1]]]) + ', and check it in the inequalit' + (n === 2 ? 'ies' : 'y') + '. ' + (TPok ? 'It works, so the solution set is the region that holds it.' : (n === 2 ? 'It doesn’t make both true, so try a point in another region until one does.' : 'It doesn’t work, so the solution set is the other side.'))])
     };
   }
 
@@ -416,7 +420,7 @@
       stem: '<p>What value of ' + X + ' makes this equation true?</p>' + center(m(lhs + ' = ' + rhs)),
       direct: 'Type your answer in the box.', answer: { kind: 'num', value: x }, key: m(X + ' = ' + num(x)),
       hint: L === 1 ? 'Get all the ' + X + '-terms on one side first.' : 'Distribute first, then collect ' + X + '-terms on one side.', steps: steps,
-      desmos: ['Type ' + m(Y + ' = ' + lhs) + ' and ' + m(Y + ' = ' + rhs) + '.', 'Tap the intersection. Its ' + X + '-value, ' + num(x) + ', is the solution (zoom out if needed).']
+      desmos: [DS.solve(lhs, rhs, x), 'Or type ' + m(Y + ' = ' + lhs) + ' and ' + m(Y + ' = ' + rhs) + ' and tap the intersection; its ' + X + '-value is ' + num(x) + '.']
     };
   }
 
@@ -447,7 +451,7 @@
     return {
       se: 'A.5C', cat: 3, type: 'mc', pts: 1, choices: ch.choices, answer: ch.answer, stem: stem, key: key(ch),
       hint: 'Use elimination, or graph both equations and find where they cross.', steps: steps,
-      desmos: ['Type both equations' + (L === 3 ? ' (with ' + X + ' and ' + Y + ' as the two prices)' : '') + '. Zoom so you can see where they cross.', 'Tap the intersection: ' + pt(x, y) + '.']
+      desmos: ['Solve each equation for ' + Y + ' so the test calculator can graph it: ' + m(Y + ' = (' + num(T1) + term(-a1, X, false) + ')/' + (b1 < 0 ? '(' + num(b1) + ')' : b1)) + ' and ' + m(Y + ' = (' + num(T2) + term(-a2, X, false) + ')/' + b2) + '.', 'Tap the intersection: ' + pt(x, y) + '.' + (L === 1 ? '' : ' Then answer the question that was asked.')]
     };
   }
 
@@ -467,7 +471,7 @@
       stem: '<p>' + C.s(r, Q) + ' The function ' + m(f + '(' + t + ') = ' + Q + ' − ' + r + t) + ' gives ' + C.what + ' ' + t + ' ' + C.unit + '.</p><p>What is the ' + (askR ? 'range' : 'domain') + ' of the function in this situation?</p>', key: key(ch),
       hint: askR ? 'Range = the possible outputs, ' + f + '. What are the largest and smallest values it can be?' : 'Domain = the possible inputs, ' + t + '. When does it start, and when does it stop?',
       steps: ['It starts at ' + m(t + ' = 0') + ' with ' + m(f + ' = ' + Q) + '.', 'It stops when ' + m(Q + ' − ' + r + t + ' = 0') + ', so ' + m(t + ' = ' + Tm) + ' and ' + m(f + ' = 0') + '.', (askR ? 'The outputs go from 0 to ' + Q + ': ' : 'The inputs go from 0 to ' + Tm + ': ') + right + '.'],
-      desmos: ['Type ' + m(Y + ' = ' + Q + ' − ' + r + X + ' {0 ≤ ' + X + ' ≤ ' + Tm + '}') + ' to show only the real situation.', 'Tap the two endpoints: ' + pt(0, Q) + ' and ' + pt(Tm, 0) + '.']
+      desmos: ['Type ' + m(Y + ' = ' + Q + ' − ' + r + X) + ' and tap where it crosses the axes: ' + pt(0, Q) + ' and ' + pt(Tm, 0) + '.', 'Only the part between those points fits the story: ' + t + ' from 0 to ' + Tm + ' and ' + f + ' from 0 to ' + Q + '.']
     };
   }
 
@@ -554,7 +558,7 @@
       hint: 'Use a quadratic regression, ' + m(Y + '<sub>1</sub> ~ <i>a</i>' + X + '<sub>1</sub><sup>2</sup> + <i>b</i>' + X + '<sub>1</sub> + <i>c</i>') + ', then evaluate at ' + m(X + ' = ' + num(xp)) + '.',
       steps: ['Quadratic regression: about ' + m(Y + ' = ' + num(Math.round(co[0] * 10000) / 10000) + X + '<sup>2</sup>' + term(Math.round(co[1] * 1000) / 1000, X, false) + term(Math.round(co[2] * 100) / 100, '', false)) + '.',
         'Substitute ' + m(X + ' = ' + num(xp)) + ': about ' + num(pred) + '.', 'A linear model gives about ' + num(lin) + ', which ignores the curve, so it is not the best estimate.'],
-      desmos: ['Tap + and choose table. Enter the data in ' + m(X + '<sub>1</sub>') + ' and ' + m(Y + '<sub>1</sub>') + '.', 'Type ' + m(Y + '<sub>1</sub> ~ <i>a</i>' + X + '<sub>1</sub><sup>2</sup> + <i>b</i>' + X + '<sub>1</sub> + <i>c</i>') + '. Then type ' + m('<i>a</i>(' + num(xp) + ')<sup>2</sup> + <i>b</i>(' + num(xp) + ') + <i>c</i>') + ' on a new line: about ' + num(pred) + '.']
+      desmos: ['Tap + and choose table. Enter the data from the table in ' + m(X + '<sub>1</sub>') + ' and ' + m(Y + '<sub>1</sub>') + '.', DS.reg('Quadratic', 'about ' + m(Y + ' = ' + num(Math.round(co[0] * 10000) / 10000) + X + '<sup>2</sup>' + term(Math.round(co[1] * 1000) / 1000, X, false) + term(Math.round(co[2] * 100) / 100, '', false))), 'To predict at ' + m(X + ' = ' + num(xp)) + (xp > C.xs[C.xs.length - 1] ? ' (beyond the data)' : '') + ', tap ⋮ → <b>Export as custom regression</b>, then type ' + m('<i>a</i>(' + num(xp) + ')<sup>2</sup> + <i>b</i>(' + num(xp) + ') + <i>c</i>') + ' on a new line: about ' + num(pred) + '. (You can also tap the curve at ' + m(X + ' = ' + num(xp)) + '.)']
     };
   }
 
@@ -583,7 +587,7 @@
       hint: 'Domain: from the leftmost ' + X + ' to the rightmost ' + X + '. Range: from the lowest point to the highest point, which may be the vertex, not an endpoint.',
       steps: ['Endpoints: ' + pt(x1, f(x1)) + ' and ' + pt(x2, f(x2)) + '. Domain: ' + m(num(x1) + ' ≤ ' + X + ' ≤ ' + num(x2)) + '.',
         L === 1 ? 'The graph goes from one endpoint to the other: range ' + m(num(lo) + ' ≤ ' + Y + ' ≤ ' + num(hi)) + '.' : 'The vertex ' + pt(h, k) + ' is between the endpoints, so it is the ' + (a > 0 ? 'lowest' : 'highest') + ' point. Range: ' + m(num(lo) + ' ≤ ' + Y + ' ≤ ' + num(hi)) + '.'],
-      desmos: ['Type ' + m(Y + ' = ' + (a < 0 ? MINUS : '') + '(' + X + term(-h, '', false) + ')<sup>2</sup>' + term(k, '', false) + ' {' + num(x1) + ' ≤ ' + X + ' ≤ ' + num(x2) + '}') + '.', 'Tap the endpoints and the vertex to read the lowest and highest ' + Y + '-values.']
+      desmos: [DS.plot([[x1, f(x1)], [x2, f(x2)], [h, k]]) + ' (the two endpoints and the vertex)', 'The domain is the ' + X + '-values from ' + num(x1) + ' to ' + num(x2) + '. For the range, use the lowest and highest ' + Y + '-values of those points: ' + num(lo) + ' to ' + num(hi) + '.']
     };
   }
 

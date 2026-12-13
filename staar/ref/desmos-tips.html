@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desmos on the STAAR · Algebra I quick reminder</title>
+<style>
+  @page { size: letter; margin: 0.45in; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Atkinson Hyperlegible', Inter, 'Segoe UI', system-ui, sans-serif; color: #14232e; font-size: 10.6pt; line-height: 1.38; }
+  h1 { margin: 0; font-size: 19pt; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #1a6a85; padding-bottom: 6px; margin-bottom: 10px; }
+  .top p { margin: 2px 0 0; color: #50646f; font-size: 10pt; }
+  .badge { background: #1a6a85; color: #fff; font-weight: 700; border-radius: 6px; padding: 4px 10px; font-size: 10pt; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 14px; }
+  .box { border: 1.5px solid #c4d2da; border-radius: 8px; padding: 8px 11px; break-inside: avoid; }
+  .box h2 { margin: 0 0 4px; font-size: 12pt; color: #0f4a5e; display: flex; gap: 7px; align-items: center; }
+  .n { flex: none; width: 21px; height: 21px; border-radius: 50%; background: #1a6a85; color: #fff; font-size: 10pt; display: inline-flex; align-items: center; justify-content: center; }
+  .box p { margin: 3px 0; }
+  ol, ul { margin: 3px 0; padding-left: 18px; }
+  li { margin: 1px 0; }
+  code { font-family: 'Cambria Math', 'Times New Roman', serif; font-style: italic; font-size: 11.5pt; background: #f1f5f7; border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+  .ex { background: #e3f0f4; border-radius: 6px; padding: 5px 8px; margin-top: 5px; }
+  .wide { grid-column: 1 / -1; }
+  .shots { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; }
+  .shots figure { margin: 0; flex: 1; }
+  .shots img { max-width: 100%; max-height: 150px; width: auto; border: 1px solid #c4d2da; border-radius: 6px; display: block; }
+  figcaption { font-size: 8.5pt; color: #50646f; margin-top: 2px; }
+  .no { border-color: #e7b3aa; background: #fff7f5; }
+  .no h2 { color: #a3291a; }
+  .no .n { background: #a3291a; }
+  .foot { margin-top: 8px; font-size: 8.5pt; color: #50646f; text-align: center; }
+  .page2 { break-before: page; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>Desmos on the STAAR: Algebra I tricks</h1>
+    <p>The Desmos Texas STAAR calculator (the one on your test). Open it with the Desmos button on any test question.</p>
+  </div>
+  <span class="badge">EEHS Algebra 1</span>
+</div>
+
+<div class="grid">
+  <div class="box">
+    <h2><span class="n">1</span>Plot the points you’re given</h2>
+    <p>Type a point to see it: <code>(3, 2)</code>. Put each point on its own line. Seeing the points first makes the problem easier to picture.</p>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">2</span>Graph “y =” and tap</h2>
+    <p>Type <code>y = 2x − 5</code>, then tap the graph to read intercepts, a vertex, or where two graphs cross.</p>
+    <p>Line written like <code>2x + 3y = 6</code>? Solve for <i>y</i> first: <code>y = −(2/3)x + 2</code>. The test calculator won’t graph it with <i>x</i> and <i>y</i> on the same side.</p>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">3</span>Solve an equation with ~</h2>
+    <ol><li>Change <i>x</i> to another letter, like <i>a</i>.</li><li>Change the <b>=</b> to <b>~</b> (tilde, in the ABC keys).</li><li>Desmos shows the value of <i>a</i>.</li></ol>
+    <div class="ex"><code>3(x − 2) + 5 = 2x + 7</code> → type <code>3(a − 2) + 5 ~ 2a + 7</code> → <b>a = 8</b>, so <i>x</i> = 8.</div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">4</span>Solve an inequality with ~</h2>
+    <ol><li>Same trick: change <i>x</i> to <i>a</i> and the inequality sign to <b>~</b>. That gives the <b>boundary</b>.</li><li>Test a number on one side. If it makes the inequality true, the answer goes that way.</li></ol>
+    <div class="ex"><code>−2x + 9 ≥ 3</code> → <code>−2a + 9 ~ 3</code> → <b>a = 3</b>. Test <i>x</i> = 4: type <code>−2(4) + 9</code> → 1, and 1 ≥ 3 is false. So the answer is <b><i>x</i> ≤ 3</b>.</div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">5</span>Define a function, evaluate it</h2>
+    <p>Type <code>f(x) = 2x + 3</code>. On a new line type <code>f(13)</code> and Desmos shows the value. Change the number any time.</p>
+    <div class="shots"><figure style="max-width:62%"><img src="desmos/fn.png" alt="f(x) = 2x + 3 on line 1, f(13) = 29 on line 2"><figcaption>f(13) = 29</figcaption></figure></div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">6</span>Systems of equations</h2>
+    <p>Solve each equation for <i>y</i>, type both, and tap where the lines cross. That point is the solution.</p>
+    <p>Checking answer choices? Plot the choice as a point. It’s the solution only if it sits on <b>both</b> lines.</p>
+  </div>
+
+  <div class="box no wide">
+    <h2><span class="n">!</span>What the STAAR calculator won’t do</h2>
+    <ul>
+      <li><b>Graph inequalities.</b> Use the ~ trick (box 4) for the boundary, then test a point. For graphing questions, graph the boundary as <code>y = …</code> and test a point to pick the side.</li>
+      <li><b>Graph a line with <i>x</i> and <i>y</i> on the same side</b> (<code>Ax + By = C</code>). Solve for <i>y</i>, or put two points in a table and use the regression.</li>
+    </ul>
+  </div>
+</div>
+<div class="grid page2">
+  <div class="box wide">
+    <h2><span class="n">7</span>Table → regression: find the equation from points, a graph, or a table</h2>
+    <ol>
+      <li>Tap <b>+</b> and choose <b>table</b>. Enter <i>x</i>-values in <i>x</i>₁ and <i>y</i>-values in <i>y</i>₁. Read points off a graph or a line if that’s what you’re given. Two points are enough for a line.</li>
+      <li>Tap the <b>regression button</b> on the left of the table, then pick the type: <b>Linear</b>, <b>Quadratic</b> or <b>Exponential</b>.</li>
+      <li>Read the <b>Equation</b>. For a line, the number in front of <i>x</i> is the slope or rate of change, and the other number is the <i>y</i>-intercept.</li>
+    </ol>
+    <div class="shots">
+      <figure><img src="desmos/regbtn.png" alt="The Add Regression button on the left edge of a table"><figcaption>Regression button on the table</figcaption></figure>
+      <figure><img src="desmos/types.png" alt="Regression type pull-down: Linear, Quadratic, Cubic, Quartic, Exponential, Logarithmic, Power"><figcaption>Pick the type</figcaption></figure>
+      <figure><img src="desmos/stats.png" alt="Linear Regression showing y = 0.75x + 1, R squared = 1, r = 1"><figcaption>Equation, r and R²</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">8</span>Correlation coefficient <i>r</i></h2>
+    <p>After a <b>Linear</b> regression, read <i>r</i> under <b>Statistics</b>.</p>
+    <ul><li><b>Sign</b> = direction: + goes up together, − goes opposite ways.</li><li><b>Size</b> = strength: close to 1 or −1 is <b>strong</b>, close to 0 is <b>weak</b>.</li></ul>
+  </div>
+
+  <div class="box">
+    <h2><span class="n">9</span>Slope as a fraction</h2>
+    <p>Tap <b>⋮</b> next to the regression and choose <b>Export as custom regression</b>. Then type <code>m</code> or <code>b</code> on a new line. Desmos shows them as fractions, like ¾.</p>
+    <div class="shots"><figure><img src="desmos/export.png" alt="Menu with Export as custom regression"><figcaption>⋮ → Export</figcaption></figure><figure><img src="desmos/mb.png" alt="m = 3/4 and b = 1 after exporting"><figcaption>m = ¾, b = 1</figcaption></figure></div>
+  </div>
+
+  <div class="box wide">
+    <h2><span class="n">10</span>Make a prediction from a table of data</h2>
+    <p>After the regression, you can predict a value <b>inside</b> the data or <b>beyond</b> it (more common on the test). Pick one way:</p>
+    <ul>
+      <li><b>Export, then plug in:</b> ⋮ → Export as custom regression, then type the model with your number. Linear: <code>m(20) + b</code>. Quadratic: <code>a(20)² + b(20) + c</code>. Exponential: <code>ab^20</code>.</li>
+      <li><b>Make it a function:</b> type the equation as <code>f(x) = 0.75x + 1</code>, then <code>f(20)</code>.</li>
+      <li><b>Tap the graph</b> at that <i>x</i>. Use the wrench to set the window so far-off values show.</li>
+    </ul>
+    <p>Pick the answer choice closest to what Desmos gives. Choices that come from a different model (like linear when the data curves) are traps.</p>
+  </div>
+</div>
+<div class="foot">Algebra 1 Practice Portal · eehsmath.github.io/algebra1-portal · Every STAAR-style question’s Desmos tab uses these same steps.</div>
+</body>
+</html>

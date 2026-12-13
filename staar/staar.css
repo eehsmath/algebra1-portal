@@ -291,3 +291,7 @@ td.keyOk{background:var(--ok-l)} td.keyBad{background:var(--bad-l)}
 
 .pracSwitch { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 8px; border: 2px solid var(--teal, #1a6a85); color: var(--teal, #1a6a85); font-weight: 700; text-decoration: none; }
 .pracSwitch:hover { background: var(--teal-l, #e3f0f4); }
+
+.calcTips{margin-left:auto; font-size:13px; font-weight:700; color:#0f4a5e; text-decoration:underline; cursor:pointer}
+.dsTips{margin:8px 0 0; font-size:14px}
+.dsTips a{font-weight:700; color:#0f4a5e}

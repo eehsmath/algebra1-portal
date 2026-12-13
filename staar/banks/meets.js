@@ -18,7 +18,7 @@
 (function () {
   var G = window.STAARGen, F = window.SM.frac, RAD = window.SM.rad;
   var num = G.num, money = G.money, frac = G.frac, m = G.m, X = G.X, Y = G.Y, v = G.v;
-  var term = G.term, poly = G.poly, linear = G.linear, binom = G.binom, mc = G.mc, MINUS = G.MINUS;
+  var term = G.term, poly = G.poly, linear = G.linear, binom = G.binom, mc = G.mc, MINUS = G.MINUS, DS = G.DS;
   function sq(s) { return s + '<sup>2</sup>'; }
   function pt(x, y) { return '(' + num(x) + ', ' + num(y) + ')'; }
   function sys(a, b) { return '<span class="m" style="display:inline-block;border-left:2px solid currentColor;padding-left:8px;line-height:1.7">' + a + '<br>' + b + '</span>'; }
@@ -53,10 +53,7 @@
         'Multiply first: ' + m(num(b) + '(' + n + ') = ' + num(b * n)) + '. Then add: ' + m(num(a) + ' + ' + num(b * n) + ' = ' + num(val)) + '.',
         v(C.vr) + ' is the number of ' + C.units + ' and ' + v(C.fn) + ' is the total cost, so ' + money(val) + ' is the cost for ' + n + ' ' + C.units + '.'
       ],
-      desmos: [
-        'The STAAR calculator can’t use function names like ' + fv + ', so type ' + m(Y + ' = ' + num(a) + ' + ' + num(b) + X) + '.',
-        'Tap the line at ' + m(X + ' = ' + n) + ', or type ' + m(num(a) + ' + ' + num(b) + '·' + n) + ' on a new line. Both give ' + num(val) + '.'
-      ]
+      desmos: [DS.fn(C.fn, num(a) + ' + ' + num(b) + v(C.vr), n, val, C.vr), 'That is the same as ' + m(num(a) + ' + ' + num(b) + '(' + n + ')') + ' = ' + num(val) + '.']
     };
   }
 
@@ -97,10 +94,7 @@
         'Rate of change: ' + m(F(num(dy), d) + ' = ' + num(r)) + ' per ' + C.per + '.',
         r < 0 ? 'It is negative, so the amount goes down by ' + -r + ' every ' + C.per + '.' : 'It is positive, so the amount goes up by ' + r + ' every ' + C.per + '.'
       ],
-      desmos: [
-        'Tap + and choose table. Put the times in the ' + m(X + '<sub>1</sub>') + ' column and the other values in the ' + m(Y + '<sub>1</sub>') + ' column.',
-        'On a new line type ' + m(Y + '<sub>1</sub> ~ <i>m</i>' + X + '<sub>1</sub> + <i>b</i>') + '. Desmos shows ' + m('<i>m</i> = ' + num(r)) + ', the rate of change.'
-      ]
+      desmos: [DS.table(rows), DS.reg('Linear', m(Y + ' = ' + linear(r, 1, y0 - r * x0)), 'The number multiplied by ' + X + ', ' + num(r) + ', is the rate of change per ' + C.per + '.')]
     };
   }
 
@@ -129,10 +123,7 @@
         (k2 ? (k2 > 0 ? 'Subtract ' + num(k2) : 'Add ' + num(-k2)) + ': ' : '') + m(term(k1 - e, X, true) + ' = ' + num(f - k2)) + ', so ' + m(X + ' = ' + num(x)) + '.',
         'Check: both sides equal ' + num(e * x + f) + ' when ' + m(X + ' = ' + num(x)) + '.'
       ],
-      desmos: [
-        'Type each side as its own line: ' + m(Y + ' = ' + L) + ' and ' + m(Y + ' = ' + Rh) + '.',
-        'Tap where the two lines cross: ' + pt(x, e * x + f) + '. The ' + X + '-value, ' + num(x) + ', is the solution. (Use the wrench to widen the window if you can’t see it.)'
-      ]
+      desmos: [DS.solve(L, Rh, x), 'Or type ' + m(Y + ' = ' + L) + ' and ' + m(Y + ' = ' + Rh) + ' and tap where they cross: ' + pt(x, e * x + f) + '. (Zoom out with the wrench if you can’t see it.)']
     };
   }
 
@@ -278,10 +269,7 @@
         'The symbol is ' + opTxt(op) + ', so the line is ' + (dashed ? 'dashed' : 'solid') + '.',
         m(Y + ' ' + opTxt(op)) + ' means shade ' + (above ? 'above' : 'below') + ' the line. Check a point you shaded in the original inequality.'
       ],
-      desmos: [
-        'Type ' + m(std) + ' exactly as written. Desmos draws the line and shades the solutions.',
-        'Tap the line to find grid points such as ' + pt(0, b) + ' and ' + pt(p2[0], p2[1]) + '. On the test: Graph 1, click those points, set Line Type to ' + (dashed ? 'dashed' : 'solid') + ', then Solution Set and click the side Desmos shaded.'
-      ]
+      desmos: ['The test calculator can’t graph an inequality, or a line written with ' + X + ' and ' + Y + ' on the same side. Solve for ' + Y + ' first: ' + m(Y + ' ' + opTxt(op) + ' ' + linear(p, q, b)) + '.', 'Type ' + m(Y + ' = ' + linear(p, q, b)) + ' and tap two grid points, like ' + pt(0, b) + ' and ' + pt(p2[0], p2[1]) + '. Click those in Graph 1, set Line Type to ' + (dashed ? 'dashed' : 'solid') + ', then use Solution Set to click the side ' + (above ? 'above' : 'below') + ' the line.']
     };
   }
 
@@ -314,10 +302,7 @@
         'Each of the first kind is worth ' + C.p[0] + ', so together they are worth ' + m(C.p[0] + A) + '. The second kind: ' + m(C.p[1] + Bv) + '.',
         'Total value: ' + m(C.p[0] + A + ' + ' + C.p[1] + Bv + ' = ' + T) + '.'
       ],
-      desmos: [
-        'Use ' + X + ' for ' + A + ' and ' + Y + ' for ' + Bv + '. Type ' + m(X + ' + ' + Y + ' = ' + N) + ' and ' + m(C.p[0] + X + ' + ' + C.p[1] + Y + ' = ' + T) + '.',
-        'Tap the intersection: ' + pt(u, w) + '. Check: ' + u + ' + ' + w + ' = ' + N + ' and ' + (C.p[0] * u) + ' + ' + (C.p[1] * w) + ' = ' + T + ', so the system fits the story.'
-      ]
+      desmos: ['Solve each equation for ' + Y + ' so the test calculator can graph it: ' + m(Y + ' = ' + N + ' − ' + X) + ' and ' + m(Y + ' = (' + T + ' − ' + C.p[0] + X + ')/' + C.p[1]) + ' (' + X + ' for ' + A + ', ' + Y + ' for ' + Bv + ').', 'Tap where they cross: ' + pt(u, w) + '. Check: ' + u + ' + ' + w + ' = ' + N + ' and ' + (C.p[0] * u) + ' + ' + (C.p[1] * w) + ' = ' + T + ', so the system fits the story.']
     };
   }
 
@@ -347,11 +332,7 @@
         'Range: the parabola opens ' + (up ? 'up' : 'down') + ', so the vertex ' + pt(h, k) + ' is the ' + (up ? 'lowest' : 'highest') + ' point.',
         'Every ' + Y + '-value from ' + num(k) + (up ? ' up' : ' down') + ' is on the graph, so the range is ' + m(rangeR.replace('y', Y)) + '.'
       ],
-      desmos: [
-        'Domain & Range tutor tool (in the review): drag the ' + Y + '-axis band so one end sits at ' + num(k) + ' (closed) and tap the other end until it shows an arrow.',
-        'In Desmos, type ' + m(Y + ' = ' + (a === 1 ? '' : a === -1 ? MINUS : num(a)) + '(' + X + term(-h, '', false) + ')<sup>2</sup>' + term(k, '', false)) + ' and tap the vertex: ' + pt(h, k) + ' is the ' + (up ? 'minimum' : 'maximum') + '.',
-        'Type ' + m(rangeR.replace('y', Y)) + '. The shading covers the whole parabola, which confirms the range.'
-      ]
+      desmos: ['Domain & Range tutor tool (in the review): drag the ' + Y + '-axis band so one end sits at ' + num(k) + ' (closed) and tap the other end until it shows an arrow.', 'In Desmos, type ' + m(Y + ' = ' + (a === 1 ? '' : a === -1 ? MINUS : num(a)) + '(' + X + term(-h, '', false) + ')<sup>2</sup>' + term(k, '', false)) + ' and tap the vertex: ' + pt(h, k) + ' is the ' + (up ? 'minimum' : 'maximum') + ', so every ' + Y + '-value is ' + (up ? 'at least ' : 'at most ') + num(k) + '.']
     };
   }
 
@@ -454,10 +435,7 @@
         m((pa - pb) + v('a') + ' + ' + (pb * N) + ' = ' + T) + ', so ' + m((pa - pb) + v('a') + ' = ' + (T - pb * N)) + ' and ' + m(v('a') + ' = ' + a) + '. Then ' + m(v('s') + ' = ' + b) + '.',
         'Check: ' + (pa * a) + ' + ' + (pb * b) + ' = ' + T + '. The question asks for ' + (askA ? C.a : C.b) + ', so the answer is ' + ans + '. (' + other + ' is the other kind, a trap answer.)'
       ],
-      desmos: [
-        'Type ' + m(X + ' + ' + Y + ' = ' + N) + ' and ' + m(pa + X + ' + ' + pb + Y + ' = ' + T) + ' (' + X + ' = ' + C.a + ', ' + Y + ' = ' + C.b + '). Use the wrench to set both axes to about 0–' + (Math.ceil(N / 50) * 50) + '.',
-        'Tap the intersection: ' + pt(a, b) + '. The ' + (askA ? X : Y) + '-value, ' + ans + ', answers the question.'
-      ]
+      desmos: ['Solve each equation for ' + Y + ' (' + X + ' = ' + C.a + ', ' + Y + ' = ' + C.b + '): type ' + m(Y + ' = ' + N + ' − ' + X) + ' and ' + m(Y + ' = (' + T + ' − ' + pa + X + ')/' + pb) + '. Use the wrench to set both axes to about 0–' + (Math.ceil(N / 50) * 50) + '.', 'Tap the intersection: ' + pt(a, b) + '. The ' + (askA ? X : Y) + '-value, ' + ans + ', answers the question.']
     };
   }
 
@@ -548,10 +526,7 @@
         'Time starts at ' + m(t + ' = 0') + '. It runs out when ' + m(Q + ' − ' + r + t + ' = 0') + ', so ' + m(t + ' = ' + Tm) + '.',
         'The domain is ' + right + '. (' + m('0 ≤ ' + fn + ' ≤ ' + Q) + ' is the range.)'
       ],
-      desmos: [
-        'Type ' + m(Y + ' = ' + Q + ' − ' + r + X) + ' and tap the ' + X + '-intercept: ' + pt(Tm, 0) + '. It runs out at ' + Tm + ' ' + C.tunit + '.',
-        'To see only the real situation, type ' + m(Y + ' = ' + Q + ' − ' + r + X + ' {0 ≤ ' + X + ' ≤ ' + Tm + '}') + '.'
-      ]
+      desmos: ['Type ' + m(Y + ' = ' + Q + ' − ' + r + X) + ' and tap where it crosses the axes: ' + pt(0, Q) + ' (the start) and ' + pt(Tm, 0) + ' (it runs out).', 'Time goes from 0 to ' + Tm + ' ' + C.tunit + ', so the domain is ' + m('0 ≤ ' + t + ' ≤ ' + Tm) + '. The part of the line outside that doesn’t fit the story.']
     };
   }
 
@@ -584,9 +559,7 @@
         'Substitute ' + m(X + ' = ' + xp) + ': ' + m(Y + ' = ' + num(mm) + '(' + xp + ')' + term(bb, '', false)) + '.',
         m(num(mm) + '(' + xp + ') = ' + num(Math.round(mm * xp * 100) / 100)) + ', and ' + m(num(Math.round(mm * xp * 100) / 100) + term(bb, '', false) + ' = ' + num(pred)) + '.'
       ],
-      desmos: [
-        'Type ' + m(Y + ' = ' + num(mm) + X + term(bb, '', false)) + ' and tap the line at ' + m(X + ' = ' + xp) + ', or type ' + m(num(mm) + '·' + xp + term(bb, '', false)) + ' on a new line. Both give ' + num(pred) + '.'
-      ]
+      desmos: [DS.fn('f', num(mm) + X + term(bb, '', false), xp, pred), 'Or tap the trend line at ' + m(X + ' = ' + xp) + '.']
     };
   }
 
@@ -680,10 +653,7 @@
         'Use ' + pt(x1, y1) + ' in ' + m(Y + ' = <i>mx</i> + <i>b</i>') + ': ' + m(num(y1) + ' = ' + mS + '(' + num(x1) + ') + <i>b</i> = ' + num(S[0] / S[1] * x1) + ' + <i>b</i>') + ', so ' + m('<i>b</i> = ' + num(b)) + '.',
         'Check with ' + pt(x2, y2) + ': ' + m(mS + '(' + num(x2) + ')' + term(b, '', false) + ' = ' + num(y2)) + '.'
       ],
-      desmos: [
-        'Make a table with ' + m(X + '<sub>1</sub>') + ' = ' + num(x1) + ', ' + num(x2) + ' and ' + m(Y + '<sub>1</sub>') + ' = ' + num(y1) + ', ' + num(y2) + '.',
-        'Type ' + m(Y + '<sub>1</sub> ~ <i>m</i>' + X + '<sub>1</sub> + <i>b</i>') + '. Desmos shows ' + m('<i>m</i> = ' + num(S[0] / S[1])) + (S[1] > 1 ? ' (that is ' + mS + ')' : '') + ' and ' + m('<i>b</i> = ' + num(b)) + '.'
-      ]
+      desmos: [DS.plot([[x1, y1], [x2, y2]]), DS.table([[x1, y1], [x2, y2]]) + ' ' + DS.reg('Linear', m(Y + ' = ' + linear(S[0], S[1], b))), DS.exportMB]
     };
   }
 
@@ -739,10 +709,7 @@
         'Divide by ' + num(k) + (k < 0 ? ' (negative, so flip the sign)' : ' (positive, so no flip)') + ': ' + right + '.',
         'Check ' + m(X + ' = ' + num(res[0] === '<' ? s - 1 : s + 1)) + ' in the original: it should make the inequality true.'
       ],
-      desmos: [
-        'Type ' + m(Y + ' = ' + lhs) + ' and ' + m(Y + ' = ' + rhs) + '. They cross at ' + pt(s, mm * s + n) + '.',
-        'Find where the first line is ' + (op[0] === '>' ? 'above' : 'below') + ' the second: that side of ' + m(X + ' = ' + num(s)) + ' is the solution, ' + right + '.'
-      ]
+      desmos: DS.ineq(lhs, opTxt(op), rhs, s, s + 1, a * (s + 1 - p), mm * (s + 1) + n, ({ '<': a * (s + 1 - p) < mm * (s + 1) + n, '<=': a * (s + 1 - p) <= mm * (s + 1) + n, '>': a * (s + 1 - p) > mm * (s + 1) + n, '>=': a * (s + 1 - p) >= mm * (s + 1) + n })[op], right)
     };
   }
 

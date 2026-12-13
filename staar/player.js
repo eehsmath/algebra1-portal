@@ -35,6 +35,7 @@
 
   var FORMS = window.STAAR_FORMS = window.STAAR_FORMS || {};
   var DESMOS_URL = 'https://www.desmos.com/testing/texas/graphing';
+  var TIPS_URL = 'ref/desmos-staar-tips.pdf';
   var DETAIL_KEY = 'eehsAlg1.staarDetail.v1';
   var TIERS = {
     approaches: { name: 'Approaches', color: '#9a4a06' },
@@ -755,7 +756,8 @@
     function show(k) {
       $all('button', bar).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-k') === k ? 'true' : 'false'); });
       var v = it[k];
-      pane.innerHTML = Array.isArray(v) ? '<ol>' + v.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : v;
+      pane.innerHTML = (Array.isArray(v) ? '<ol>' + v.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : v) +
+        (k === 'desmos' ? '<p class="dsTips"><a href="' + TIPS_URL + '" target="_blank" rel="noopener">Desmos tricks reminder (PDF)</a></p>' : '');
     }
     tabs.forEach(function (t) {
       var b = el('button', { type: 'button', role: 'tab', 'data-k': t[0] }, t[1]);
