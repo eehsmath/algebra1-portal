@@ -125,7 +125,45 @@
   }
   function letter(i) { return 'ABCDEFGH'[i]; }
 
+  /* ---------- Desmos steps for the Texas STAAR calculator (2025-26) ----------
+     What students can do on the test: plot points, graph y = … equations,
+     tables with the regression button (Linear / Quadratic / Exponential …,
+     r and R² under Statistics, Export as custom regression for m and b),
+     define f(x) and evaluate f(3), and the ~ trick to solve. What they
+     can't: graph inequalities, graph implicit equations (Ax + By = C),
+     restrict a domain with braces. Every Desmos tab is built from these. */
+  function sub1(t) { return '<sub>1</sub>'; }
+  var DS = {
+    /* "(3, 2) and (5, 6)" */
+    pts: function (list) { return list.map(function (p) { return '(' + num(p[0]) + ', ' + num(p[1]) + ')'; }).join(list.length === 2 ? ' and ' : ', '); },
+    plot: function (list) { return 'Plot the given point' + (list.length > 1 ? 's' : '') + ' to see ' + (list.length > 1 ? 'them' : 'it') + ': type ' + DS.pts(list) + (list.length > 1 ? ' on separate lines' : '') + '.'; },
+    table: function (rows) { return 'Tap + and choose table. Enter the ' + X + '-values in ' + m(X + sub1()) + ' (' + rows.map(function (r) { return num(r[0]); }).join(', ') + ') and the ' + Y + '-values in ' + m(Y + sub1()) + ' (' + rows.map(function (r) { return num(r[1]); }).join(', ') + ').'; },
+    reg: function (kind, eqHtml, more) { return 'Tap the regression button on the table and choose <b>' + kind + ' Regression</b>. Under Equation, Desmos shows ' + eqHtml + '.' + (more ? ' ' + more : ''); },
+    exportMB: 'To see the slope as a fraction, tap ⋮ next to the regression, choose <b>Export as custom regression</b>, then type ' + m('<i>m</i>') + ' on a new line.',
+    r: function (val) { return 'Under Statistics, read ' + m('<i>r</i> = ' + val) + '.'; },
+    /* solve an equation:  L = R  (HTML with x)  ->  L(a) ~ R(a) */
+    solve: function (L, R, val, letter) {
+      var a = '<i>' + (letter || 'a') + '</i>';
+      function sw(h) { return String(h).split(X).join(a); }
+      return 'Use the ~ trick: change ' + X + ' to ' + a + ' and the = sign to ~, then type ' + m(sw(L) + ' ~ ' + sw(R)) + '. Desmos shows ' + m(a + ' = ' + num(val)) + '.';
+    },
+    /* inequality L op R with boundary s: ~ for the boundary, then test a value */
+    ineq: function (L, opHtml, R, s, test, testL, testR, holds, ansHtml) {
+      var a = '<i>a</i>';
+      function sw(h) { return String(h).split(X).join(a); }
+      function at(h, v) { return String(h).split(X).join('(' + num(v) + ')'); }
+      return ['Find the boundary with the ~ trick: change ' + X + ' to ' + a + ' and the inequality sign to ~, then type ' + m(sw(L) + ' ~ ' + sw(R)) + '. Desmos shows ' + m(a + ' = ' + num(s)) + '.',
+        'Test a number on one side, like ' + m(X + ' = ' + num(test)) + ': type ' + m(at(L, test)) + ' and ' + m(at(R, test)) + ' on separate lines. Desmos gives ' + num(testL) + ' and ' + num(testR) + ', and ' + num(testL) + ' ' + opHtml + ' ' + num(testR) + ' is ' + (holds ? 'true' : 'false') + ', so the answer is ' + ansHtml + '.'];
+    },
+    /* f(x) = … then f(v) */
+    fn: function (name, bodyHtml, at, val, vr) {
+      var f = '<i>' + name + '</i>';
+      return 'Define the function: type ' + m(f + '(' + X + ') = ' + String(bodyHtml).split('<i>' + (vr || 'x') + '</i>').join(X)) + '. On a new line type ' + m(f + '(' + num(at) + ')') + ': Desmos shows ' + num(val) + '.';
+    }
+  };
+
   window.STAARGen = {
+    DS: DS,
     newCode: newCode, cleanCode: cleanCode, rng: rng,
     gcd: gcd, num: num, money: money, frac: frac, m: m, X: X, Y: Y, v: v, sup: sup,
     term: term, poly: poly, linear: linear, binom: binom, mc: mc, plain: plain, letter: letter, MINUS: MINUS

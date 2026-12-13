@@ -12,7 +12,7 @@
 (function () {
   var G = window.STAARGen, F = window.SM.frac, RAD = window.SM.rad;
   var num = G.num, money = G.money, frac = G.frac, m = G.m, X = G.X, Y = G.Y, v = G.v;
-  var term = G.term, poly = G.poly, linear = G.linear, binom = G.binom, mc = G.mc, MINUS = G.MINUS;
+  var term = G.term, poly = G.poly, linear = G.linear, binom = G.binom, mc = G.mc, MINUS = G.MINUS, DS = G.DS;
   function pt(x, y) { return '(' + num(x) + ', ' + num(y) + ')'; }
   function center(s) { return '<p style="text-align:center">' + s + '</p>'; }
   function sys(a, b) { return '<span class="m" style="display:inline-block;border-left:2px solid currentColor;padding-left:8px;line-height:1.7">' + a + '<br>' + b + '</span>'; }
@@ -193,6 +193,8 @@
       break;
     }
     function ineq(L) { return Y + ' ' + opTxt(L.op) + ' ' + linear(L.p[0], L.p[1], L.b); }
+    var TP = [0, 0];
+    (function () { for (var yy = 5; yy >= -5; yy--) for (var xx = -5; xx <= 5; xx++) { var ok = [L1, L2].every(function (l) { var t = l.m * xx + l.b; return l.op[0] === '>' ? yy > t + 0.5 : yy < t - 0.5; }); if (ok) { TP = [xx, yy]; return; } } })();
     function desc(L) { var g = lattice(L.m, L.b); return 'a ' + (L.op === '<' || L.op === '>' ? 'dashed' : 'solid') + ' line through ' + pt(g[0][0], g[0][1]) + ' and ' + pt(g[1][0], g[1][1]); }
     var sideTxt = function (L) { return (L.op[0] === '>' ? 'above' : 'below') + ' ' + m(Y + ' = ' + linear(L.p[0], L.p[1], L.b)); };
     return {
@@ -206,8 +208,7 @@
         'Second inequality: ' + desc(L2) + '. Its solutions are ' + sideTxt(L2) + '.',
         'The lines cross at ' + pt(Math.round(((L2.b - L1.b) / (L1.m - L2.m)) * 100) / 100, Math.round((L1.m * (L2.b - L1.b) / (L1.m - L2.m) + L1.b) * 100) / 100) + '. The solution set is the one region that is on the correct side of both lines.',
         'Check a point in that region in both inequalities.'],
-      desmos: ['Type each inequality on its own line. Desmos shades both; the darker overlap is the solution set.',
-        'On the test: Graph 1 for the first line, Graph 2 for the second, set each Line Type, then Solution Set and click the overlap region.']
+      desmos: ['The test calculator can’t graph inequalities, so graph the two boundary lines: type ' + m(Y + ' = ' + linear(L1.p[0], L1.p[1], L1.b)) + ' and ' + m(Y + ' = ' + linear(L2.p[0], L2.p[1], L2.b)) + '. Tap grid points on each to click in Graph 1 and Graph 2.', 'To find the right region, plot a test point inside one region, like ' + DS.pts([[TP[0], TP[1]]]) + ', and check it in both inequalities. The solution set is the one region whose points make BOTH true.']
     };
   }
 
@@ -232,7 +233,7 @@
       steps: ['Solve for ' + Y + ': ' + m(term(B, Y, true) + ' = ' + term(-A, X, true) + term(Cc, '', false)) + ', so ' + m(Y + ' = ' + linear(p, q, b)) + '.',
         'The ' + Y + '-intercept is ' + num(b) + ' and the slope is ' + m(frac(p, q)) + '.',
         'Two grid points: ' + pt(g[0][0], g[0][1]) + ' and ' + pt(g[1][0], g[1][1]) + '. Click them to draw the line.'],
-      desmos: ['Type ' + m(std) + ' exactly as written.', 'Tap the line to find grid points such as ' + pt(g[0][0], g[0][1]) + ' and ' + pt(g[1][0], g[1][1]) + '.']
+      desmos: ['The test calculator can’t graph a line written with ' + X + ' and ' + Y + ' on the same side, so solve for ' + Y + ' first: ' + m(Y + ' = ' + linear(p, q, b)) + '. Type that.', 'Tap the line to find grid points such as ' + pt(g[0][0], g[0][1]) + ' and ' + pt(g[1][0], g[1][1]) + '. Click those two points in the graphing module.']
     };
   }
 
@@ -260,7 +261,7 @@
       steps: ['Use the first two rows: change in ' + Y + ' = ' + m(num(rows[1][1]) + ' − ' + num(rows[0][1]) + ' = ' + num(dy)) + ', change in ' + X + ' = ' + m(num(ts[1]) + ' − ' + num(ts[0]) + ' = ' + num(ts[1] - ts[0])) + '.',
         'Rate: ' + m(F(num(dy), num(ts[1] - ts[0])) + ' = ' + num(r)) + ' ' + C.unit + '.',
         (r < 0 ? 'Negative, so it decreases' : 'Positive, so it increases') + ' by ' + num(R0) + ' ' + C.unit + '. (' + num(Math.abs(dy)) + ' is the change over ' + num(ts[1] - ts[0]) + ' units of time, not 1.)'],
-      desmos: ['Enter the table, then type ' + m(Y + '<sub>1</sub> ~ <i>m</i>' + X + '<sub>1</sub> + <i>b</i>') + '.', 'Desmos shows ' + m('<i>m</i> = ' + num(r)) + '.']
+      desmos: [DS.table(rows), DS.reg('Linear', m(Y + ' = ' + num(r) + X + term(rows[0][1] - r * ts[0], '', false)), 'The number multiplied by ' + X + ', ' + num(r) + ', is the rate: ' + (r < 0 ? 'negative, so it decreases' : 'positive, so it increases') + ' by ' + num(R0) + ' ' + C.unit + '.')]
     };
   }
 
@@ -275,7 +276,7 @@
       stem: '<p>The equation ' + m(Y + ' = ' + num(mm) + X + ' + ' + b) + ' models the relationship between the ' + C.x + ', ' + X + ', and the ' + C.y + ', ' + Y + '.</p><p>Based on the model, what value of ' + X + ' is predicted ' + C.need + ' ' + num(y) + '?</p>', key: key(ch),
       hint: 'This time you know ' + Y + '. Put ' + num(y) + ' in for ' + Y + ' and solve for ' + X + '.',
       steps: ['Substitute ' + m(Y + ' = ' + num(y)) + ': ' + m(num(y) + ' = ' + num(mm) + X + ' + ' + b) + '.', 'Subtract ' + b + ': ' + m(num(Math.round((y - b) * 100) / 100) + ' = ' + num(mm) + X) + '.', 'Divide by ' + num(mm) + ': ' + m(X + ' = ' + num(x)) + '.'],
-      desmos: ['Type ' + m(Y + ' = ' + num(mm) + X + ' + ' + b) + ' and ' + m(Y + ' = ' + num(y)) + '. Use the wrench to set the window so both show.', 'Tap where they cross: ' + pt(x, y) + '. The ' + X + '-value is ' + x + '.']
+      desmos: [DS.solve(num(mm) + X + ' + ' + b, num(y), x), 'Or type ' + m(Y + ' = ' + num(mm) + X + ' + ' + b) + ' and ' + m(Y + ' = ' + num(y)) + ', set the window with the wrench, and tap where they cross: ' + pt(x, y) + '.']
     };
   }
 
@@ -319,7 +320,7 @@
         'The equation is ' + m(term(a * c, X, true) + term(a * d - e, '', false) + ' = ' + Rr) + '.',
         'Collect ' + X + '-terms: ' + m(term(k, X, true) + ' = ' + num(g - a * d + e)) + '.',
         'Divide by ' + num(k) + ': ' + m(X + ' = ' + num(x)) + '.'],
-      desmos: ['Type ' + m(Y + ' = (' + a + '/' + bb + ')' + binom(bb * c, bb * d) + term(-e, '', false)) + ' and ' + m(Y + ' = ' + Rr) + '.', 'Tap the intersection: ' + pt(x, f * x + g) + '. Its ' + X + '-value is the answer.']
+      desmos: [DS.solve(L, Rr, x), 'Or type ' + m(Y + ' = ' + L) + ' and ' + m(Y + ' = ' + Rr) + ' and tap the intersection: ' + pt(x, f * x + g) + '.']
     };
   }
 
@@ -340,7 +341,7 @@
       stem: '<p>One ' + C.who + ' paid ' + money(T1) + ' for ' + n1 + ' ' + (n1 === 1 ? C.a1 : C.a) + ' and ' + k1 + ' ' + (k1 === 1 ? C.b1 : C.b) + '. Another ' + C.who + ' paid ' + money(T2) + ' for ' + n2 + ' ' + (n2 === 1 ? C.a1 : C.a) + ' and ' + k2 + ' ' + (k2 === 1 ? C.b1 : C.b) + '.</p><p>Which system of equations can be used to determine ' + C.x + ', ' + X + ', and ' + C.y + ', ' + Y + '?</p>', key: key(ch),
       hint: 'Write one equation for each ' + C.who + ': (number of the first item)' + X + ' + (number of the second)' + Y + ' = what they paid.',
       steps: ['First ' + C.who + ': ' + n1 + ' at ' + X + ' dollars and ' + k1 + ' at ' + Y + ' dollars: ' + m(e(n1, k1, T1)) + '.', 'Second ' + C.who + ': ' + m(e(n2, k2, T2)) + '.', 'Each equation keeps one ' + C.who + '’s numbers together with that ' + C.who + '’s total.'],
-      desmos: ['Type both equations from the answer. They cross at ' + pt(px, py) + ', so ' + X + ' = ' + money(px) + ' and ' + Y + ' = ' + money(py) + '.', 'Check: ' + n1 + '(' + num(px) + ') + ' + k1 + '(' + num(py) + ') = ' + num(T1) + '. A wrong system crosses somewhere that doesn’t match both totals.']
+      desmos: ['Plot the prices as a point: type ' + DS.pts([[px, py]]) + ' (' + X + ' = ' + money(px) + ', ' + Y + ' = ' + money(py) + '). The right system must work for this point.', 'Check each equation with those numbers: type ' + m(n1 + '(' + num(px) + ') + ' + k1 + '(' + num(py) + ')') + ' = ' + num(T1) + ' and ' + m(n2 + '(' + num(px) + ') + ' + k2 + '(' + num(py) + ')') + ' = ' + num(T2) + '. A wrong system misses at least one total.']
     };
   }
 
@@ -361,7 +362,7 @@
       steps: ['Let ' + X + ' = cost of a ' + C.a + ' and ' + Y + ' = cost of a ' + C.b + ': ' + m(term(a1, X, true) + term(b1, Y, false) + ' = ' + num(T1)) + ' and ' + m(term(a2, X, true) + term(b2, Y, false) + ' = ' + num(T2)) + '.',
         'Eliminate: multiply the first by ' + a2 + ' and the second by ' + a1 + ', then subtract to get ' + m(term(a2 * b1 - a1 * b2, Y, true) + ' = ' + num(Math.round((a2 * T1 - a1 * T2) * 100) / 100)) + ', so ' + m(Y + ' = ' + num(pb)) + '.',
         'Substitute back: ' + m(X + ' = ' + num(pa)) + '.', 'The question asks for the ' + (askA ? C.a : C.b) + ': ' + money(ans) + '.'],
-      desmos: ['Type ' + m(term(a1, X, true) + term(b1, Y, false) + ' = ' + num(T1)) + ' and ' + m(term(a2, X, true) + term(b2, Y, false) + ' = ' + num(T2)) + '. Zoom in near the origin.', 'Tap the intersection: ' + pt(pa, pb) + '.']
+      desmos: ['Solve each equation for ' + Y + ' so the test calculator can graph it: ' + m(Y + ' = (' + num(T1) + ' − ' + a1 + X + ')/' + b1) + ' and ' + m(Y + ' = (' + num(T2) + ' − ' + a2 + X + ')/' + b2) + '. Zoom in near the origin.', 'Tap the intersection: ' + pt(pa, pb) + '. ' + X + ' is the price of a ' + C.a + ' and ' + Y + ' is the price of a ' + C.b + '.']
     };
   }
 
@@ -381,7 +382,7 @@
       stem: '<p>' + C.s + r + C.per + '. ' + allowed + ' The total cost in dollars is a function of the number of ' + C.thing + '.</p><p>What are the domain and range of the function for this situation?</p>', key: key(ch).replace('<br>', '; '),
       hint: 'Domain = the inputs that are allowed (number of ' + C.u + 's). Range = the costs those inputs produce.',
       steps: ['The inputs are only ' + set(dom) + ', so the domain is ' + set(dom) + '.', 'Cost = ' + r + ' × input: ' + dom.map(function (d) { return r + '(' + d + ') = ' + r * d; }).join(', ') + '.', 'The range is ' + set(rng) + '. Only these values happen, so it is not all real numbers.'],
-      desmos: ['Type ' + m(Y + ' = ' + r + X + ' {' + lo + ' ≤ ' + X + ' ≤ ' + (lo + n - 1) + '}') + ' and tap ' + m(X + ' = ' + dom.join(', ')) + '.', 'Only those points count, so list them as sets.']
+      desmos: [DS.plot(dom.map(function (d, i) { return [d, rng[i]]; })), 'Only these points happen in the story, so the domain is the set of ' + X + '-values ' + set(dom) + ' and the range is the set of ' + Y + '-values ' + set(rng) + '.']
     };
   }
 
@@ -404,7 +405,7 @@
       steps: ['Solve for ' + Y + ': ' + m(Y + ' = ' + linear(p, q, b0)) + ', so line ' + v('p') + ' has slope ' + m(frac(p, q)) + '.',
         par ? 'A parallel line has the same slope, ' + m(frac(p, q)) + '.' : 'A perpendicular line has slope ' + m(frac(mp[0], mp[1])) + ' (flip the fraction and change the sign).',
         'Point-slope form ' + m(Y + ' − ' + Y + '<sub>1</sub> = <i>m</i>(' + X + ' − ' + X + '<sub>1</sub>)') + ' with ' + pt(x1, y1) + ': ' + right + '.'],
-      desmos: ['Type line ' + v('p') + ' and your answer: ' + right + '.', par ? 'The lines never meet, and yours passes through ' + pt(x1, y1) + '.' : 'Yours passes through ' + pt(x1, y1) + ' and crosses line ' + v('p') + ' at a right angle (use the wrench to make the axes square: turn on Lock viewport).']
+      desmos: ['Type line ' + v('p') + ' solved for ' + Y + ': ' + m(Y + ' = ' + linear(p, q, b0)) + '. Type your answer solved for ' + Y + ' too: ' + m(Y + ' = ' + linear(mp[0], mp[1], y1 - mp[0] / mp[1] * x1)) + ', and plot ' + DS.pts([[x1, y1]]) + '.', par ? 'Your line passes through the point and never meets line ' + v('p') + '.' : 'Your line passes through the point and crosses line ' + v('p') + ' at a right angle.']
     };
   }
 
@@ -430,7 +431,7 @@
       hint: 'Match the words to a symbol: more than &gt;, less than &lt;, at least ≥, at most ≤.',
       steps: ['The first item: ' + a + ' each, so ' + m(a + X) + '. The second: ' + m(b + Y) + '.', 'Total: ' + m(a + X + ' + ' + b + Y) + '.',
         'The words say <b>' + { '>': 'more than', '<': 'less than', '>=': 'at least', '<=': 'at most' }[C.op] + '</b>, so use ' + symTile + ': ' + m(a + X + ' + ' + b + Y + ' ' + symTile + ' ' + T) + '.'],
-      desmos: ['Type ' + m(a + X + ' + ' + b + Y + ' ' + symTile + ' ' + T) + ' and zoom out to see the shading.', 'Tap a point in the shaded region with whole-number coordinates and check that it fits the story.']
+      desmos: (function () { var V = 4 * a + 5 * b, ok = ({ '<': V < T, '<=': V <= T, '>': V > T, '>=': V >= T })[C.op]; return ['The test calculator can’t graph an inequality, but it can check one. Pick a combination, like ' + m(X + ' = 4') + ' and ' + m(Y + ' = 5') + ', and type ' + m(a + '(4) + ' + b + '(5)') + ': Desmos shows ' + V + '.', num(V) + ' ' + symTile + ' ' + T + ' is ' + (ok ? 'true' : 'false') + ', so 4 and 5 ' + (ok ? 'is' : 'is not') + ' a combination that works. Check that this matches the story: the total is ' + V + ', and the story needs ' + { '>': 'more than', '<': 'less than', '>=': 'at least', '<=': 'at most' }[C.op] + ' ' + T + '.']; })()
     };
   }
 
@@ -451,7 +452,7 @@
       steps: [(c > 0 ? 'Subtract ' + c : 'Add ' + (-c)) + ': ' + m(coef + ' ' + opTxt(op) + ' ' + num(d - c)) + '.',
         'Multiply both sides by ' + (sgn < 0 ? MINUS : '') + F(q, p) + (sgn < 0 ? ' (negative, so flip the sign)' : '') + ': ' + ans(res, s) + '.',
         'Check ' + m(X + ' = ' + num(res[0] === '<' ? s - q : s + q)) + ' in the original: it should be true.'],
-      desmos: ['Type ' + m(Y + ' = ' + (sgn < 0 ? MINUS : '') + '(' + p + '/' + q + ')' + X + term(c, '', false)) + ' and ' + m(Y + ' = ' + num(d)) + '. They cross at ' + m(X + ' = ' + num(s)) + '.', 'The solution is the side where the first line is ' + (op[0] === '>' ? 'above' : 'below') + ' the second.']
+      desmos: DS.ineq(coef + term(c, '', false), opTxt(op), num(d), s, s + q, Math.round((sgn * p / q * (s + q) + c) * 1000) / 1000, d, ({ '<': sgn * p / q * (s + q) + c < d, '<=': sgn * p / q * (s + q) + c <= d, '>': sgn * p / q * (s + q) + c > d, '>=': sgn * p / q * (s + q) + c >= d })[op], ans(res, s))
     };
   }
 
@@ -590,7 +591,7 @@
       steps: ['Common ratio: ' + m(num(rows[1][1]) + ' ÷ ' + num(rows[0][1]) + ' = ' + frac(u, w)) + ', so ' + m('<i>b</i> = ' + frac(u, w)) + '.',
         'Work backward to ' + m(X + ' = 0') + ': ' + m(num(g1) + ' ÷ ' + frac(u, w) + ' = ' + num(a)) + ', so ' + m('<i>a</i> = ' + num(a)) + '.',
         'The function is ' + g(a, u, w) + '. Check: ' + m(num(a) + '(' + frac(u, w) + ')<sup>1</sup> = ' + num(g1)) + '.'],
-      desmos: ['Type ' + m(Y + ' = ' + num(a) + '(' + u + '/' + w + ')<sup>' + X + '</sup>') + ' and make a table with ' + m(X + ' = 1, 2, 3, 4') + '.', 'The values match: ' + rows.map(function (r) { return num(r[1]); }).join(', ') + '.']
+      desmos: [DS.table(rows), DS.reg('Exponential', 'about ' + m(Y + ' = ' + num(a) + '(' + num(u / w) + ')<sup>' + X + '</sup>'), 'The starting value is ' + num(a) + ' (not ' + num(g1) + ') and the multiplier is ' + num(u / w) + ' = ' + frac(u, w) + '.')]
     };
   }
 

@@ -35,6 +35,7 @@
 
   var FORMS = window.STAAR_FORMS = window.STAAR_FORMS || {};
   var DESMOS_URL = 'https://www.desmos.com/testing/texas/graphing';
+  var TIPS_URL = 'ref/desmos-staar-tips.pdf';
   var DETAIL_KEY = 'eehsAlg1.staarDetail.v1';
   var TIERS = {
     approaches: { name: 'Approaches', color: '#9a4a06' },
@@ -755,7 +756,8 @@
     function show(k) {
       $all('button', bar).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-k') === k ? 'true' : 'false'); });
       var v = it[k];
-      pane.innerHTML = Array.isArray(v) ? '<ol>' + v.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : v;
+      pane.innerHTML = (Array.isArray(v) ? '<ol>' + v.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : v) +
+        (k === 'desmos' ? '<p class="dsTips"><a href="' + TIPS_URL + '" target="_blank" rel="noopener">Desmos tricks reminder (PDF)</a></p>' : '');
     }
     tabs.forEach(function (t) {
       var b = el('button', { type: 'button', role: 'tab', 'data-k': t[0] }, t[1]);
@@ -1218,6 +1220,7 @@
         return '<button type="button" class="pracLv" data-lv="' + lv + '" aria-pressed="' + (lv === PRAC.level) + '" style="--c:' + t.color + '"' + (counts[lv] ? '' : ' disabled title="No ' + t.name + ' questions for this SE yet"') + '>' + t.name + '</button>';
       }).join('') + '</div>' +
       '<div class="pracScore" aria-live="polite">This visit <b>' + PRAC.right + ' / ' + PRAC.tries + '</b></div>' +
+      '<a class="pracSwitch" href="' + esc(appUrlFor(PRAC.se)) + '">Switch to regular practice</a>' +
       '<span class="msg" id="pracMsg" role="status"></span>';
     $all('.pracLv', bar).forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1226,6 +1229,8 @@
       });
     });
   }
+  /* the practice app for an SE:  A.12C -> ../apps/teks-a12.html?se=A.12C */
+  function appUrlFor(se) { var m = /^A\.(\d+)/.exec(se); return m ? '../apps/teks-a' + m[1] + '.html?se=' + encodeURIComponent(se) : '../index.html'; }
   function bootPractice() {
     var params = new URLSearchParams(location.search);
     var se = String(params.get('practice') || '').toUpperCase().replace(/^A\.?/, 'A.');
