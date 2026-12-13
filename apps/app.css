@@ -210,8 +210,8 @@ table.ttab{margin-top:10px}
 /* graph + its data table side by side in the figure column */
 @media (min-width:1000px){
   .main.wide.hasFig.figTable{grid-template-columns:min(56%, calc(var(--figMax, 520px) + 260px)) minmax(0,1fr)}
-  .figCol .graphRow{display:flex; flex-wrap:wrap; gap:16px 22px; align-items:flex-start; margin:0}
-  .figCol .graphRow svg.grid{flex:1 1 260px; min-width:240px}
+  .figCol .graphRow{display:flex; flex-wrap:nowrap; gap:16px 22px; align-items:flex-start; margin:0}
+  .figCol .graphRow svg.grid{flex:1 1 auto; min-width:200px}
   .figCol .tblCol{flex:0 0 auto; max-height:var(--figMax, 520px); overflow:auto}
   .figCol .tblCol .lbl{max-width:none; font-size:13px; font-weight:700; color:var(--muted); margin:0 0 6px}
   .figCol table.ttab{font-size:18px; border-collapse:collapse}
