@@ -60,9 +60,43 @@
       gr.forEach(function (g) { g.classList.toggle('givenBig', big); });
     });
   }
+  /* Graphs go in a figure column beside the question on wide screens.
+     The grids are display-only pictures, so moving them changes nothing
+     about how the question works. */
+  function figFor(svg, prompt) {
+    var best = svg, row = svg.parentElement;
+    while (row && row !== prompt) {
+      if (row.querySelector('input,select,button,.given,.drSeg,.drTog') || row.querySelectorAll('svg.grid').length > 1) break;
+      var other = (row.textContent || '').length - (svg.textContent || '').length;
+      if (other > 80) break;
+      best = row; row = row.parentElement;
+    }
+    return best;
+  }
+  function figures(prompt, main, wide) {
+    var col = main.querySelector('.figCol');
+    if (!col) { col = document.createElement('div'); col.className = 'figCol'; main.appendChild(col); }
+    var svgs = wide ? prompt.querySelectorAll('svg.grid') : [];
+    if (!svgs.length) {
+      col.innerHTML = ''; main.classList.remove('hasFig'); return;
+    }
+    col.innerHTML = '';
+    Array.prototype.forEach.call(svgs, function (g) { col.appendChild(figFor(g, prompt)); });
+    main.classList.add('hasFig');
+    /* the graph now sits to the left, so "the graph below" would mislead */
+    var w = document.createTreeWalker(prompt, NodeFilter.SHOW_TEXT), t;
+    while ((t = w.nextNode())) {
+      if (/\b(graph|grid|graphs)\b[^.?!]{0,40}?\bbelow\b/i.test(t.nodeValue))
+        t.nodeValue = t.nodeValue.replace(/(\b(?:graph|grid|graphs)\b[^.?!]{0,40}?)\bbelow\b/gi, '$1at left');
+    }
+  }
+  var busy = false;
   function place() {
+    if (busy) return;
     var prompt = document.getElementById('prompt'), main = document.querySelector('.main'), head = document.querySelector('.seHead');
     if (!prompt || !main || !head) return;
+    busy = true;
+    try { figures(prompt, main, window.matchMedia('(min-width: 1000px)').matches); } finally { setTimeout(function () { busy = false; }, 0); }
     sizeGivens(prompt);
     var rows = [];
     Array.prototype.forEach.call(prompt.querySelectorAll('.drSeg,.drTog'), function (seg) {
@@ -79,9 +113,18 @@
     main.style.setProperty('--liftW', wide && rows.length ? (w + 20) + 'px' : '0px');
     main.style.setProperty('--liftH', wide && rows.length ? (top - head.offsetTop) + 'px' : '0px');
   }
+  /* feedback, hint and steps live together in one help stack */
+  function helpStack() {
+    var main = document.querySelector('.main'), btn = main && main.querySelector('.btnRow');
+    if (!main || !btn || main.querySelector('.helpCol')) return;
+    var col = document.createElement('div'); col.className = 'helpCol';
+    Array.prototype.forEach.call(main.querySelectorAll(':scope > .fb, :scope > .note, :scope > .stepsBox'), function (n) { col.appendChild(n); });
+    main.insertBefore(col, btn);
+  }
   function start() {
     var prompt = document.getElementById('prompt');
     if (!prompt || !window.MutationObserver) return;
+    helpStack();
     place();
     new MutationObserver(place).observe(prompt, { childList: true });
     window.addEventListener('resize', place);
