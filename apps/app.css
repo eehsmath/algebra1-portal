@@ -173,22 +173,22 @@ table.ttab{margin-top:10px}
 /* ---------- figure column: graphs beside the question (wide screens) ---------- */
 .figCol{display:none}
 @media (min-width:1000px){
-  .main.hasFig{display:grid; grid-template-columns:min(46%, var(--figMax, 560px)) minmax(0,1fr); column-gap:32px;
+  .main.wide.hasFig{display:grid; grid-template-columns:min(46%, var(--figMax, 560px)) minmax(0,1fr); column-gap:32px;
     grid-template-rows:auto auto auto auto auto auto 1fr auto auto; align-items:start}
-  .main.hasFig > .seHead{grid-column:1 / -1; grid-row:1}
-  .main.hasFig > .figCol{display:flex; flex-direction:column; gap:10px; grid-column:1; grid-row:2 / 8; margin:18px 0 14px;
+  .main.wide.hasFig > .seHead{grid-column:1 / -1; grid-row:1}
+  .main.wide.hasFig > .figCol{display:flex; flex-direction:column; gap:10px; grid-column:1; grid-row:2 / 8; margin:18px 0 14px;
     position:sticky; top:12px}
-  .main.hasFig > .prompt{grid-column:2; grid-row:2}
-  .main.hasFig > #answerArea{grid-column:2; grid-row:3}
-  .main.hasFig > .helpCol{grid-column:2; grid-row:4}
-  .main.hasFig > .btnRow{grid-column:1 / -1; grid-row:8; align-self:end}
-  .main.hasFig > .kbdnote{grid-column:1 / -1; grid-row:9}
+  .main.wide.hasFig > .prompt{grid-column:2; grid-row:2}
+  .main.wide.hasFig > #answerArea{grid-column:2; grid-row:3}
+  .main.wide.hasFig > .helpCol{grid-column:2; grid-row:4}
+  .main.wide.hasFig > .btnRow{grid-column:1 / -1; grid-row:8; align-self:end}
+  .main.wide.hasFig > .kbdnote{grid-column:1 / -1; grid-row:9}
   .figCol svg.grid{width:min(100%, var(--figMax, 560px)) !important; height:auto !important; max-width:100% !important; display:block; margin:0 !important}
   .figCol > *{max-width:100%}
-  .main.hasFig .answer{font-size:clamp(22px,min(1.9vw,3.8vh),38px)}
-  .main.hasFig .answer .in{width:3em}
-  .main.hasFig .answer .in.wide{width:4em}
-  .main.hasFig .prompt{margin-top:18px}
+  .main.wide.hasFig .answer{font-size:clamp(22px,min(1.9vw,3.8vh),38px)}
+  .main.wide.hasFig .answer .in{width:3em}
+  .main.wide.hasFig .answer .in.wide{width:4em}
+  .main.wide.hasFig .prompt{margin-top:18px}
 }
 /* data tables read from the back of the room */
 .prompt table.ttab, .prompt table{font-size:1.05em}
@@ -196,22 +196,22 @@ table.ttab{margin-top:10px}
 
 /* ---------- no graph, wide screen: help opens beside the problem ---------- */
 @media (min-width:1200px){
-  .main.hasHelp:not(.hasFig){display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,34%); column-gap:36px;
+  .main.wider.hasHelp:not(.hasFig){display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,34%); column-gap:36px;
     grid-template-rows:auto auto auto auto auto 1fr auto auto; align-items:start}
-  .main.hasHelp:not(.hasFig) > .seHead{grid-column:1 / -1; grid-row:1}
-  .main.hasHelp:not(.hasFig) > .prompt{grid-column:1; grid-row:2}
-  .main.hasHelp:not(.hasFig) > #answerArea{grid-column:1; grid-row:3}
-  .main.hasHelp:not(.hasFig) > .helpCol{grid-column:2; grid-row:2 / 7; margin-top:14px}
-  .main.hasHelp:not(.hasFig) > .figCol{display:none}
-  .main.hasHelp:not(.hasFig) > .btnRow{grid-column:1 / -1; grid-row:7; align-self:end}
-  .main.hasHelp:not(.hasFig) > .kbdnote{grid-column:1 / -1; grid-row:8}
+  .main.wider.hasHelp:not(.hasFig) > .seHead{grid-column:1 / -1; grid-row:1}
+  .main.wider.hasHelp:not(.hasFig) > .prompt{grid-column:1; grid-row:2}
+  .main.wider.hasHelp:not(.hasFig) > #answerArea{grid-column:1; grid-row:3}
+  .main.wider.hasHelp:not(.hasFig) > .helpCol{grid-column:2; grid-row:2 / 7; margin-top:14px}
+  .main.wider.hasHelp:not(.hasFig) > .figCol{display:none}
+  .main.wider.hasHelp:not(.hasFig) > .btnRow{grid-column:1 / -1; grid-row:7; align-self:end}
+  .main.wider.hasHelp:not(.hasFig) > .kbdnote{grid-column:1 / -1; grid-row:8}
 }
 
 /* graph + its data table side by side in the figure column */
 @media (min-width:1000px){
-  .main.hasFig.figTable{grid-template-columns:min(56%, calc(var(--figMax, 520px) + 260px)) minmax(0,1fr)}
-  .figCol .graphRow{display:flex; flex-wrap:nowrap; gap:22px; align-items:flex-start; margin:0}
-  .figCol .graphRow svg.grid{flex:1 1 auto; min-width:0}
+  .main.wide.hasFig.figTable{grid-template-columns:min(56%, calc(var(--figMax, 520px) + 260px)) minmax(0,1fr)}
+  .figCol .graphRow{display:flex; flex-wrap:nowrap; gap:16px 22px; align-items:flex-start; margin:0}
+  .figCol .graphRow svg.grid{flex:1 1 auto; min-width:200px}
   .figCol .tblCol{flex:0 0 auto; max-height:var(--figMax, 520px); overflow:auto}
   .figCol .tblCol .lbl{max-width:none; font-size:13px; font-weight:700; color:var(--muted); margin:0 0 6px}
   .figCol table.ttab{font-size:18px; border-collapse:collapse}
@@ -220,8 +220,8 @@ table.ttab{margin-top:10px}
 /* word labels in answers ("First number =") stay with their box */
 .answer{row-gap:10px}
 @media (min-width:1000px){
-  .main.hasFig .mc{grid-template-columns:1fr !important}
-  .main.hasFig .mc button{padding:10px 14px}
+  .main.wide.hasFig .mc{grid-template-columns:1fr !important}
+  .main.wide.hasFig .mc button{padding:10px 14px}
 }
 
 /* =====================================================================
@@ -253,3 +253,42 @@ table.ttab{margin-top:10px}
   .kbdnote{display:none}
   .drVerbal{font-size:12px}
 }
+
+/* ---------- Desmos pop-up (every practice app) ---------- */
+.btnRow .btn.dsBtn{display:inline-flex; align-items:center; gap:6px; color:#0f4a5e; border-color:#1a6a85}
+.btnRow .btn.dsBtn svg{width:17px; height:17px}
+.btnRow .btn.dsBtn[aria-pressed="true"]{background:#1a6a85; color:#fff}
+.dsPanel{position:fixed; z-index:80; right:16px; top:84px; width:min(500px, calc(100vw - 32px)); height:min(620px, calc(100vh - 110px));
+  background:#fff; border:1px solid var(--rule); border-radius:10px; box-shadow:0 20px 50px -12px rgba(20,38,58,.45);
+  display:none; flex-direction:column; overflow:hidden}
+.dsPanel.show{display:flex}
+.dsHead{display:flex; align-items:center; gap:10px; padding:6px 8px 6px 12px; background:#f3f6f8; border-bottom:1px solid var(--rule);
+  cursor:move; flex:none; touch-action:none; user-select:none}
+.dsHead b{font-size:15px; color:var(--ink); white-space:nowrap}
+.dsTips{margin-left:auto; font-size:13px; font-weight:700; color:#0f4a5e}
+.dsBtns{display:flex; gap:4px}
+.dsBtns button{width:34px; height:34px; border:1px solid var(--rule); border-radius:8px; background:#fff; color:var(--ink); font-size:22px; line-height:1; cursor:pointer; display:grid; place-items:center}
+.dsBtns button:hover{background:#e3f0f4}
+.dsBtns svg{width:16px; height:16px}
+.dsPanel iframe{flex:1; width:100%; border:0}
+.dsGrip{position:absolute; right:0; bottom:0; width:22px; height:22px; cursor:nwse-resize; touch-action:none;
+  background:linear-gradient(135deg, transparent 50%, #1a6a85 50%); border-bottom-right-radius:10px}
+.dsPanel.busy iframe{pointer-events:none}
+.dsPanel.max{left:0 !important; top:0 !important; width:100vw !important; height:100vh !important; border-radius:0; right:auto}
+.dsPanel.max .dsGrip{display:none}
+.dsPanel.max .dsMax svg{transform:rotate(180deg)}
+@media (max-width:760px){
+  .dsPanel:not(.max){left:8px !important; right:8px !important; width:auto !important; top:auto !important; bottom:8px; height:min(60vh, 480px) !important}
+}
+@media print{ .dsPanel{display:none !important} }
+
+/* docked: a full-height column on the right; the app reflows beside it */
+:root{--dsW:min(440px, 36vw)}
+.dsPanel.docked:not(.max){left:auto !important; right:0 !important; top:0 !important; bottom:0; width:var(--dsW) !important; height:100vh !important;
+  border-radius:0; border-width:0 0 0 1px; box-shadow:-8px 0 24px -12px rgba(20,38,58,.35)}
+.dsPanel.docked .dsGrip{display:none}
+.dsPanel.docked .dsHead{cursor:grab}
+.dsPanel.docked .dsDock{background:#e3f0f4; border-color:#1a6a85}
+body.dsDocked{padding-right:var(--dsW)}
+body.dsDocked .hdr{margin-left:calc(50% - 50vw + var(--dsW) / 2); margin-right:calc(50% - 50vw + var(--dsW) / 2); padding-left:20px; padding-right:20px}
+@media (max-width:899px){ .dsPanel.docked:not(.max){left:8px !important; width:auto !important; top:auto !important; bottom:8px; height:min(60vh,480px) !important; border-radius:10px; border-width:1px} }
