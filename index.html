@@ -5,400 +5,280 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Algebra 1 Practice Portal — EEHS Math</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Fredoka:wght@500;600;700&display=swap');
+  /* Look matches the STAAR practice tests: Atkinson Hyperlegible, teal
+     header, white cards on a light gray ground, big readable targets for
+     projection and smartboards. */
+  @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap');
   :root{
-    --bg:#eef3ff; --panel:#fff; --ui:#dfe6ff; --ink:#0f2340; --muted:#5b6f96;
-    --blue:#2f6cff; --vio:#8e78ff; --teal:#36c2a0; --gold:#f4a531;
-    --ok:#0b6b2f; --shadow:0 8px 20px rgba(25,40,80,.06);
-    --font-body:'Nunito', ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-    --font-display:'Fredoka', ui-rounded, system-ui, sans-serif;
+    --teal:#1a6a85; --teal-d:#0f4a5e; --teal-l:#e3f0f4;
+    --ink:#14232e; --muted:#50646f; --rule:#c4d2da; --rule-l:#d5e0e6;
+    --ground:#e9eef1; --paper:#fff;
+    --ok:#0f6b3d; --ok-l:#e3f5ea; --bad:#a3291a; --warn:#7a5300; --warn-l:#fff6dc;
+    --apr:#9a4a06; --mts:#1d4ed8; --mst:#6d28d9;
+    --f:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
   *{box-sizing:border-box}
-  html,body{min-height:100dvh}
-  body{
-    margin:0; background:var(--bg); color:var(--ink); overflow:auto;
-    font-family:var(--font-body);
-  }
-  .wrap{width:min(1240px,100%); margin:18px auto; padding:0 12px;}
+  html,body{margin:0}
+  body{font-family:var(--f); color:var(--ink); background:var(--ground); font-size:17px; line-height:1.45}
+  button,input,select,textarea{font:inherit; color:inherit}
+  button{cursor:pointer}
+  a{color:var(--teal)}
+  :focus-visible{outline:3px solid #f2b705; outline-offset:2px}
+  [hidden]{display:none !important}
 
   /* ---------- header ---------- */
-  .hdr{
-    background:var(--panel); border:1px solid var(--ui); border-radius:18px;
-    box-shadow:var(--shadow); padding:18px 20px; margin-bottom:14px;
-  }
-  .hdr .toprow{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap}
-  .hdr h1{margin:0; font-family:var(--font-display); font-size:clamp(22px,3.4vw,30px); font-weight:600; letter-spacing:.2px}
-  .hdr .sub{color:var(--muted); font-weight:700; font-size:14px; margin-top:4px}
-  .switchNav{font-size:12.5px; font-weight:800; color:var(--muted); margin-top:8px}
-  .switchNav a{color:var(--blue); text-decoration:none; font-weight:900}
+  .hdr{background:var(--teal); color:#fff}
+  .hdrIn{max-width:1320px; margin:0 auto; padding:12px 20px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; justify-content:space-between}
+  .hdr h1{margin:0; font-size:22px}
+  .switchNav{font-size:14px; color:#cde3ea}
+  .switchNav a{color:#fff; font-weight:700; text-decoration:none}
   .switchNav a:hover{text-decoration:underline}
-
-  /* ---------- identity display (replaces the old name box) ---------- */
+  .switchNav b{color:#fff}
   .idBox{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
-  .idPill{
-    display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:999px;
-    border:1px solid var(--ui); background:#f5f8ff; font-weight:900; font-size:15px; color:var(--ink);
-  }
-  .idPill.guest{background:#fff8e8; border-color:#ffe38a; color:#7a5a00}
-  .switchLink{
-    border:1px solid var(--ui); background:#fff; color:var(--muted);
-    font-weight:900; font-size:12.5px; border-radius:999px; padding:7px 12px; cursor:pointer;
-    font-family:inherit;
-  }
-  .switchLink:hover{color:var(--ink); border-color:#c3d0ff}
+  .idPill{display:inline-flex; align-items:center; padding:7px 14px; border-radius:999px; background:var(--teal-d); font-weight:700; font-size:15px; color:#fff}
+  .idPill.guest{background:#fff6dc; color:#5b4300}
+  .switchLink{border:1px solid #7fb3c5; background:transparent; color:#fff; font-weight:700; font-size:14px; border-radius:999px; padding:6px 12px}
+  .switchLink:hover{background:var(--teal-d)}
 
-  /* ---------- search ---------- */
-  .searchRow{margin-top:12px; position:relative}
-  .searchInput{
-    width:100%; height:48px; border:2px solid var(--ui); border-radius:14px;
-    padding:0 44px 0 16px; font:800 15px/1 inherit; color:var(--ink);
-    font-family:inherit; background:#fff;
-  }
-  .searchInput::placeholder{color:var(--muted); font-weight:700}
-  .searchClear{
-    position:absolute; right:8px; top:50%; transform:translateY(-50%);
-    width:32px; height:32px; border-radius:50%; border:0; background:transparent;
-    color:var(--muted); font-size:18px; font-weight:900; cursor:pointer; line-height:1;
-  }
-  .searchClear:hover{background:#eef3ff; color:var(--ink)}
-  .searchResultsWrap{
-    background:var(--panel); border:1px solid var(--ui); border-radius:18px;
-    box-shadow:var(--shadow); padding:16px 16px 6px; margin-bottom:14px;
-  }
-  .searchMeta{color:var(--muted); font-weight:800; font-size:13px; margin:2px 4px 12px}
-  .searchResultsWrap .glyph.code{font-size:12px; letter-spacing:.3px}
+  .wrap{max-width:1320px; margin:0 auto; padding:18px 20px 40px; display:flex; flex-direction:column; gap:16px}
+  .card{background:var(--paper); border:1px solid var(--rule-l); border-radius:12px; padding:18px 20px}
 
-  .pills{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center}
-  .pill{
-    display:inline-block; padding:7px 14px; border-radius:999px; border:1px solid var(--ui);
-    background:#fff; font-weight:900; font-size:14px;
-  }
-  .pill b{color:var(--blue)}
-  .btn{
-    height:44px; border-radius:12px; border:1px solid var(--ui); background:#fff;
-    font-weight:900; padding:0 16px; cursor:pointer; font-family:inherit; font-size:15px; color:var(--ink);
-  }
-  .btn.primary{border:0; background:linear-gradient(90deg,var(--blue),var(--teal)); color:#081635}
-  .btn.info{border:0; background:linear-gradient(90deg,#cfe0ff,#9bb9ff); color:#081635}
-  .btn.gold{border:0; background:linear-gradient(90deg,#ffe6a8,#ffcf70); color:#081635}
-  .btn:active{transform:translateY(1px)}
-  .btn[disabled]{opacity:.55; cursor:default}
-  .btn:focus-visible, input:focus-visible{outline:3px solid #59c6ff; outline-offset:2px}
+  /* ---------- top: search + stats + buttons ---------- */
+  .top{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px 20px; align-items:end}
+  .top h2{margin:0 0 8px; font-size:24px}
+  .searchRow{position:relative}
+  .searchInput{width:100%; height:54px; border:2px solid var(--rule); border-radius:10px; padding:0 48px 0 16px; font-size:18px; background:#fff}
+  .searchInput:focus{border-color:var(--teal)}
+  .searchInput::-webkit-search-cancel-button{-webkit-appearance:none; display:none}
+  .searchClear{position:absolute; right:8px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; border:0; background:transparent; color:var(--muted); font-size:22px}
+  .searchClear:hover{background:var(--teal-l)}
+  .stats{display:flex; gap:10px; flex-wrap:wrap}
+  .stat{min-width:120px; border:1px solid var(--rule-l); border-radius:10px; padding:8px 14px; background:#f7fafb}
+  .stat .l{font-size:13px; font-weight:700; color:var(--muted)}
+  .stat .n{font-size:24px; font-weight:700}
+  .actions{grid-column:1/-1; display:flex; gap:10px; flex-wrap:wrap}
+  .btn{min-height:44px; padding:0 18px; border-radius:8px; border:2px solid var(--teal); background:#fff; color:var(--teal); font-weight:700; font-size:16px; display:inline-flex; align-items:center; gap:8px; text-decoration:none}
+  .btn:hover{background:var(--teal-l)}
+  .btn.primary{background:var(--teal); color:#fff}
+  .btn.primary:hover{background:var(--teal-d)}
+  .btn[disabled]{opacity:.5; cursor:default}
 
-  /* ---------- section grid ---------- */
-  /* align-items:start (not the grid default "stretch") so an expanded
-     section can't force its still-collapsed neighbor in the same row to
-     grow to match height. */
-  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start}
-  @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+  /* ---------- STAAR tests banner ---------- */
+  .staarBanner{display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; border-left:6px solid var(--teal)}
+  .staarBanner .txt{flex:1 1 320px}
+  .staarBanner h2{margin:0; font-size:21px}
+  .staarBanner p{margin:2px 0 0; color:var(--muted); font-size:15px}
+  .tierLinks{display:flex; gap:8px; flex-wrap:wrap}
+  .tierLink{min-height:44px; padding:0 16px; border-radius:8px; border:2px solid var(--c); color:var(--c); font-weight:700; text-decoration:none; display:inline-flex; align-items:center}
+  .tierLink:hover{background:var(--c); color:#fff}
 
-  .sec{
-    background:var(--panel); border:1px solid var(--ui); border-radius:18px;
-    box-shadow:var(--shadow); padding:16px; display:flex; flex-direction:column;
-    border-top:5px solid var(--accent);
-  }
-  .sec .head{
-    display:flex; justify-content:space-between; align-items:center; gap:12px;
-    margin:-8px -8px 6px; padding:8px; border-radius:14px; cursor:pointer;
-  }
-  .sec .head:hover{background:#f5f8ff}
-  .sec .head .chev{font-size:20px; color:var(--muted); transition:transform .2s ease; flex:none}
-  .sec .head.is-open .chev{transform:rotate(180deg)}
-  .expandHint{
-    display:inline-block; font-size:11px; font-weight:900; letter-spacing:.4px; text-transform:uppercase;
-    color:var(--accent); background:#f5f8ff; border:1px solid var(--ui); border-radius:999px;
-    padding:5px 11px; white-space:nowrap;
-  }
-  .sec .eyebrow{font-family:var(--font-display); font-size:12px; font-weight:600; letter-spacing:.8px; color:var(--muted); text-transform:uppercase}
-  .sec h2{margin:2px 0 0; font-family:var(--font-display); font-size:20px; font-weight:600}
-  /* Card heading shows a short name; the full official TEKS strand title
-     (e.g. "Linear functions, equations, and inequalities") shows on hover,
-     same pattern as a standard row's bubble. */
-  .secTitle{position:relative; display:inline-block}
-  .secTitle .bubble{left:0; bottom:calc(100% + 8px); transform:translateY(4px)}
-  .secTitle:hover .bubble, .secTitle:focus-within .bubble{opacity:1; transform:translateY(0)}
-  .sec .mcount{font-size:12px; font-weight:800; color:var(--muted); margin-top:3px}
+  /* ---------- view bar ---------- */
+  .viewBar{display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px}
+  .viewBar label{font-weight:700; display:flex; align-items:center; gap:10px}
+  .viewBar select{min-height:44px; border:2px solid var(--rule); border-radius:8px; padding:0 12px; background:#fff; font-weight:700}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:14px; color:var(--muted); margin-left:auto}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .legend i{width:14px; height:14px; border-radius:50%; display:inline-block; border:2px solid var(--rule)}
+  .legend i.started{border-color:var(--teal); background:conic-gradient(var(--teal) 0 40%, #fff 0)}
+  .legend i.mastered{border-color:var(--ok); background:var(--ok)}
+  .viewNote{font-size:15px; color:var(--muted); margin:-6px 0 0}
 
-  /* progress ring */
-  .ring{width:64px; height:64px; flex:none}
-  .ring svg{width:64px; height:64px; transform:rotate(-90deg)}
-  .ring .track{fill:none; stroke:#edf2ff; stroke-width:8}
-  .ring .fill{fill:none; stroke:var(--accent); stroke-width:8; stroke-linecap:round; transition:stroke-dashoffset .6s ease}
-  .ring .pct{
-    position:relative; top:-64px; height:64px; display:flex; align-items:center; justify-content:center;
-    font-weight:900; font-size:14px;
-  }
+  /* ---------- sections and standards ---------- */
+  .secGrid{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start}
+  @media (max-width:980px){ .secGrid{grid-template-columns:1fr} .top{grid-template-columns:1fr} }
+  .sec{padding:0; overflow:hidden}
+  .secHead{display:flex; align-items:center; gap:14px; padding:14px 18px; border-bottom:1px solid var(--rule-l); border-top:6px solid var(--accent)}
+  .secHead .t{flex:1; min-width:0}
+  .secHead .eyebrow{font-size:13px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+  .secHead h2{margin:0; font-size:21px}
+  .secHead .mc{font-size:14px; color:var(--muted)}
+  .ring{width:58px; height:58px; position:relative; flex:none}
+  .ring svg{width:58px; height:58px; transform:rotate(-90deg)}
+  .ring .track{fill:none; stroke:#e6edf1; stroke-width:7}
+  .ring .fill{fill:none; stroke:var(--accent); stroke-width:7; stroke-linecap:round}
+  .ring .pct{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px}
 
-  /* ---------- big path nodes (section cards only — search keeps its own
-     .moreItem/.glyph styling untouched) ----------
-     The node carries the mastery state (outline / filling ring / solid
-     checkmark, or dimmed for a "coming soon" standard); the row shrinks to
-     a short title, with the full official standard wording moved to a
-     hover tooltip. */
-  /* 96px, not TSI's 68px — the busiest section here has 4 standards (TSI
-     ran up to 7 per row), so there's room for a noticeably bigger circle
-     without crowding a row. */
-  .node{
-    width:96px; height:96px; flex:none; border-radius:50%; position:relative;
-    display:flex; align-items:center; justify-content:center;
-    font-family:var(--font-display); font-weight:600; font-size:25px;
-    transition:background .3s, border-color .3s, color .3s;
-  }
-  .node.notstarted{background:#fff; border:5px solid #edf2ff; color:var(--muted)}
-  .node.started{background:#fff; border:5px solid #edf2ff}
-  .node.started svg{position:absolute; inset:-5px; transform:rotate(-90deg)}
-  .node.started .track{fill:none; stroke:#edf2ff; stroke-width:6}
-  .node.started .fill{fill:none; stroke:var(--accent); stroke-width:6; stroke-linecap:round; transition:stroke-dashoffset .6s ease}
-  .node.started .pct{position:relative; font-size:17px; color:var(--accent)}
-  .node.mastered{background:var(--accent); border:5px solid var(--accent); color:#fff}
-  .node.soon{background:#fff; border:5px dashed #edf2ff; color:var(--muted)}
+  .std{border-bottom:1px solid var(--rule-l)}
+  .std:last-child{border-bottom:0}
+  .stdRow{display:flex; align-items:center; gap:12px; padding:10px 18px; width:100%; background:none; border:0; text-align:left}
+  .stdRow:hover{background:#f4f8fa}
+  .stdCode{flex:none; min-width:56px; text-align:center; font-weight:700; font-size:15px; color:#fff; background:var(--accent); border-radius:6px; padding:3px 8px}
+  .stdName{flex:1; min-width:0}
+  .stdName b{display:block; font-size:17px}
+  .stdName span{font-size:14px; color:var(--muted)}
+  .mbar{width:110px; height:8px; border-radius:999px; background:#e6edf1; overflow:hidden; flex:none}
+  .mbar i{display:block; height:100%; background:var(--accent)}
+  .chev{flex:none; width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:var(--muted); transition:transform .15s}
+  .stdRow[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .seList{list-style:none; margin:0; padding:0 0 8px; background:#f7fafb; border-top:1px solid var(--rule-l)}
+  .stdFoot{display:flex; justify-content:flex-end; padding:8px 18px 4px}
+  .stdFoot a{font-size:15px; font-weight:700}
 
-  .bubble{
-    position:absolute; width:240px; max-width:70vw; background:var(--ink); color:#f5f8ff;
-    font-size:12.5px; font-weight:700; line-height:1.45; padding:10px 12px; border-radius:10px;
-    opacity:0; pointer-events:none; transition:opacity .15s ease, transform .15s ease; z-index:5;
-  }
-  .stripItem .bubble{left:50%; bottom:calc(100% + 10px); transform:translateX(-50%) translateY(4px)}
-  .stripItem:hover .bubble, .stripItem:focus-visible .bubble{opacity:1; transform:translateX(-50%) translateY(0)}
-  .rowBig .bubble{left:0; bottom:calc(100% + 8px); transform:translateY(4px)}
-  .rowBig:hover .bubble, .rowBig:focus-visible .bubble{opacity:1; transform:translateY(0)}
+  /* one SE row (used in sections, lists and search) */
+  .seRow{display:flex; align-items:center; gap:12px; padding:9px 18px; border-bottom:1px solid #e9eff2}
+  .seRow:last-child{border-bottom:0}
+  .dot{flex:none; width:38px; height:38px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--muted); background:#fff; border:3px solid #dbe4e9}
+  .dot.started{border-color:transparent; background:conic-gradient(var(--teal) 0 var(--p), #dbe4e9 0); color:var(--teal-d)}
+  .dot.started::before{content:''; position:absolute; inset:3px; border-radius:50%; background:#fff}
+  .dot.started span{position:relative}
+  .dot.mastered{background:var(--ok); border-color:var(--ok); color:#fff; font-size:18px}
+  .seMain{flex:1; min-width:0}
+  .seTop{display:block}
+  .seTop .seId, .seTop .tag{margin-right:6px; vertical-align:1px}
+  .seId{font-weight:700; font-size:14px; color:var(--teal-d); background:var(--teal-l); border-radius:5px; padding:1px 7px}
+  .seTitle{font-weight:700; font-size:16px}
+  .seState{display:block; font-size:14px; color:var(--muted)}
+  .seState.ok{color:var(--ok); font-weight:700}
+  .seBlurb{font-size:14px; color:var(--muted); margin-top:2px}
+  .tag{font-size:12px; font-weight:700; border-radius:999px; padding:2px 9px; background:#f1ecff; color:var(--mst)}
+  .tag.tested{background:#e8f0ff; color:var(--mts)}
+  .seBtns{flex:none; display:flex; gap:8px}
+  .go{min-height:40px; min-width:92px; padding:0 14px; border-radius:8px; font-weight:700; font-size:15px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; border:2px solid var(--teal)}
+  .go.app{background:var(--teal); color:#fff}
+  .go.app:hover{background:var(--teal-d)}
+  .go.staar{background:#fff; color:var(--teal)}
+  .go.staar:hover{background:var(--teal-l)}
+  @media (max-width:620px){ .seRow{flex-wrap:wrap} .seBtns{width:100%; padding-left:50px} .go{flex:1} .mbar{display:none} }
 
-  /* collapsed: every node in one horizontal row, state visible at a glance.
-     No flex-wrap — items share the row's width equally (flex:1 1 0), so a
-     section with more standards divides that same row into narrower slots
-     instead of wrapping to a second row; the node is capped at 96px so a
-     short row doesn't grow past the size that reads well. */
-  .stripRow{list-style:none; margin:14px 0 0; padding:10px 4px 4px; position:relative; display:flex; gap:14px}
-  .stripRow[hidden]{display:none}
-  .stripRow::before{content:""; position:absolute; left:48px; right:48px; top:58px; height:3px; background:#edf2ff; border-radius:3px; z-index:0}
-  .stripItem{position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:6px; text-decoration:none; color:inherit; flex:1 1 0; min-width:0}
-  .stripItem .node{width:100%; max-width:96px; height:auto; aspect-ratio:1}
-  .stripItem .code{font-size:11px; font-weight:900; color:var(--muted)}
-  .stripItem.soon{opacity:.55; pointer-events:none}
+  .listCard{padding:0; overflow:hidden}
+  .listHead{padding:14px 18px; border-bottom:1px solid var(--rule-l)}
+  .listHead h2{margin:0; font-size:21px}
+  .listHead p{margin:2px 0 0; color:var(--muted); font-size:15px}
+  .rank{flex:none; width:30px; text-align:right; font-weight:700; color:var(--muted)}
+  mark{background:#fff1a8; color:inherit; border-radius:3px; padding:0 1px}
+  .more{padding:12px 18px}
+  .foot{color:var(--muted); font-size:14px; text-align:center}
 
-  /* expanded: vertical list of the same big nodes, short title + state + hover detail */
-  .listBig{list-style:none; margin:14px 0 4px; padding:0; position:relative}
-  .listBig::before{content:""; position:absolute; left:48px; top:8px; bottom:8px; width:3px; background:#edf2ff; border-radius:3px}
-  .listBig li{position:relative; margin-bottom:4px}
-  .rowBig{display:flex; align-items:center; gap:16px; padding:8px 10px 8px 0; border-radius:14px; text-decoration:none; color:inherit; position:relative}
-  .rowBig:hover{background:#f5f8ff}
-  .rowBig .info{flex:1; min-width:0}
-  .rowBig .nm{font-weight:800; font-size:15px}
-  .rowBig .state{font-size:12px; font-weight:800; color:var(--muted); margin-top:2px}
-  .rowBig .state.st-mastered{color:var(--ok)}
-  .rowBig .go{flex:none; font-weight:900; color:var(--accent); font-size:13.5px; padding:8px 14px; border-radius:999px; border:1px solid var(--ui); background:#fff}
-  .rowBig.soon{opacity:.55; pointer-events:none}
-  .rowBig.soon .go{color:var(--muted)}
-
-  /* one shared key for what a node's outline/ring/fill means, above all
-     four section cards rather than repeated inside each one */
-  .stateLegend{display:flex; gap:18px; flex-wrap:wrap; margin:0 0 14px 2px; font-size:12px; font-weight:800; color:var(--muted)}
-  .stateLegend span{display:inline-flex; align-items:center; gap:6px}
-  .stateLegend i{width:12px; height:12px; border-radius:50%; display:inline-block}
-  .stateLegend i.notstarted{background:#fff; border:2px solid #edf2ff}
-  .stateLegend i.started{background:#fff; border:2px solid var(--blue)}
-  .stateLegend i.mastered{background:var(--blue)}
-
-  /* ---------- stepping-stone path ---------- */
-  .path{list-style:none; margin:10px 0 0; padding:0; position:relative}
-  .path::before{
-    content:""; position:absolute; left:19px; top:14px; bottom:14px; width:0;
-    border-left:3px dotted #d5deff;
-  }
-  .stone{
-    position:relative; display:flex; align-items:center; gap:12px;
-    padding:7px 8px 7px 0; border-radius:12px; text-decoration:none; color:inherit;
-  }
-  a.stone:hover{background:#f5f8ff}
-  .stone .dot{
-    width:40px; height:40px; flex:none; border-radius:50%;
-    border:3px solid #d5deff; background:#fff; z-index:1;
-    display:flex; align-items:center; justify-content:center;
-    font-weight:900; font-size:15px; color:var(--muted);
-    transition:background .3s, border-color .3s, color .3s;
-  }
-  .stone.started .dot{border-color:var(--accent); color:var(--ink)}
-  .stone.mastered .dot{background:var(--accent); border-color:var(--accent); color:#fff}
-  .stone .info{flex:1; min-width:0}
-  .stone .nm{font-weight:800; font-size:13.5px; line-height:1.4}
-  .stone .code{display:inline-block; font-weight:900; font-size:12px; color:var(--accent);
-    background:#eef4ff; border:1px solid var(--ui); border-radius:6px; padding:1px 7px; margin-right:6px; vertical-align:1px}
-  .stone .bar{
-    height:6px; border-radius:999px; background:#edf2ff; margin-top:5px; overflow:hidden; max-width:260px;
-  }
-  .stone .bar i{display:block; height:100%; border-radius:999px; background:var(--accent); transition:width .5s ease}
-  .stone .meta{font-size:11.5px; font-weight:800; color:var(--muted); margin-top:3px}
-  .stone .go{
-    flex:none; font-weight:900; color:var(--accent); font-size:14px;
-    padding:6px 12px; border-radius:999px; border:1px solid var(--ui); background:#fff;
-  }
-  .stone.soon{opacity:.45; pointer-events:none}
-  .stone.soon .go{color:var(--muted)}
-  .tagSoon{font-size:10px; font-weight:900; letter-spacing:.6px; color:var(--muted);
-    border:1px solid var(--ui); border-radius:999px; padding:2px 8px; margin-left:6px; vertical-align:2px}
-
-  /* ---------- modals ---------- */
-  .modal{position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; z-index:30;
-    align-items:flex-start; justify-content:center; overflow:auto; padding:20px}
+  /* ---------- modals (report, welcome, more, resources) ---------- */
+  .modal{position:fixed; inset:0; background:rgba(15,30,40,.5); display:none; z-index:30; align-items:flex-start; justify-content:center; overflow:auto; padding:20px}
   .modal.show{display:flex}
-  .modalCard{margin:24px 0; width:min(860px,96vw); background:#fff; border:1px solid var(--ui);
-    border-radius:24px; box-shadow:0 40px 80px rgba(2,6,23,.25)}
-  .modalHead{display:flex; justify-content:space-between; align-items:center; gap:10px;
-    padding:16px 20px; border-bottom:1px dashed #e5e7eb}
-  .modalHead h3{margin:0; font-family:var(--font-display); font-size:20px; font-weight:600}
+  .modalCard{margin:24px 0; width:min(900px,96vw); background:#fff; border-radius:12px; box-shadow:0 30px 70px rgba(0,0,0,.25)}
+  .modalHead{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 20px; background:var(--teal); color:#fff; border-radius:12px 12px 0 0}
+  .modalHead h3{margin:0; font-size:20px}
+  .modalHead .btn{border-color:#fff; background:transparent; color:#fff; min-height:38px}
+  .modalHead .btn:hover{background:var(--teal-d)}
+  .modalHead #repName{color:#cde3ea !important}
   .modalBody{padding:18px 20px}
-  table{width:100%; border-collapse:collapse; font-size:14px}
-  th{ text-align:left; font-size:11px; letter-spacing:.7px; text-transform:uppercase; color:var(--muted);
-    padding:8px 10px; border-bottom:2px solid #edf2ff}
-  td{padding:9px 10px; border-bottom:1px solid #f1f5ff; font-weight:800}
+  table{width:100%; border-collapse:collapse; font-size:15px}
+  th{text-align:left; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding:8px 10px; border-bottom:2px solid var(--rule-l); background:#f4f7f9}
+  td{padding:9px 10px; border-bottom:1px solid #e9eff2}
   td.num{font-variant-numeric:tabular-nums}
-  .chip-ok{color:var(--ok); background:#eafff2; border:1px solid #bfeacc; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:900}
-  .chip-prog{color:#7a5a00; background:#fff9d6; border:1px solid #ffe38a; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:900}
-  .chip-none{color:var(--muted); background:#f2f5fc; border:1px solid var(--ui); border-radius:999px; padding:3px 10px; font-size:12px; font-weight:900}
-  /* Two-view report:
-     - Summary : standard rows only (SE rows hidden by CSS)
-     - Detail  : standard + SE rows, plus extra columns (hints, level, attempts-to-mastery)
-     View is driven by data-view on #reportModal; row visibility follows. */
-  tr.std-row td{background:#f5f8ff}
-  tr.std-row td:first-child{border-left:3px solid var(--blue)}
-  tr.se-row td{padding-top:5px; padding-bottom:5px; font-size:12.5px; color:var(--muted); border-bottom:1px dashed #f1f5ff}
-  tr.se-row td.se-label{padding-left:32px; font-weight:800; color:var(--ink)}
-  tr.se-row td.num{color:var(--ink)}
+  td.num.muted, td.muted{color:var(--muted)}
+  .chip-ok, .chip-prog, .chip-none{border-radius:999px; padding:3px 10px; font-size:13px; font-weight:700; white-space:nowrap}
+  .chip-ok{color:var(--ok); background:var(--ok-l)}
+  .chip-prog{color:var(--warn); background:var(--warn-l)}
+  .chip-none{color:var(--muted); background:#eef2f4}
+  tr.std-row td{background:#f4f8fa; font-weight:700}
+  tr.std-row td:first-child{border-left:4px solid var(--teal)}
+  tr.se-row td{font-size:14px; color:var(--muted)}
+  tr.se-row td.se-label{padding-left:30px; color:var(--ink)}
   #reportModal[data-view="summary"] tr.se-row{display:none}
-  /* View switcher tabs */
-  .viewSwitch{display:inline-flex; gap:4px; padding:4px; background:#eef3ff; border:1px solid var(--ui);
-    border-radius:12px; margin-bottom:6px}
-  .viewBtn{border:0; background:transparent; font-family:inherit; font-weight:900; font-size:13px;
-    color:var(--muted); padding:7px 14px; border-radius:8px; cursor:pointer}
-  .viewBtn:hover{color:var(--ink)}
-  .viewBtn.is-active{background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(25,40,80,.1)}
-  .viewCaption{color:var(--muted); font-size:12.5px; font-weight:700; margin:0 0 10px}
-  td.num.muted, td.muted{color:var(--muted); font-weight:700}
-  .codeBox{margin-top:14px; display:flex; gap:8px; align-items:stretch}
-  .codeBox textarea{
-    flex:1; min-height:64px; border:2px solid var(--ui); border-radius:12px; padding:10px;
-    font:800 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color:var(--ink); resize:vertical;
-  }
-  .foot{color:var(--muted); font-size:12.5px; font-weight:700; margin-top:14px; text-align:center}
-
-  /* ---------- more practice (legacy apps) modal ---------- */
-  .moreCard{width:min(640px,96vw)}
+  .viewSwitch{display:inline-flex; gap:4px; padding:4px; background:#eef2f4; border-radius:10px; margin-bottom:8px}
+  .viewBtn{border:0; background:transparent; font-weight:700; font-size:15px; color:var(--muted); padding:8px 16px; border-radius:7px}
+  .viewBtn.is-active{background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .viewCaption{color:var(--muted); font-size:14px; margin:0 0 10px}
+  .moreCard{width:min(660px,96vw)}
   .moreList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
-  .moreItem{
-    display:flex; align-items:center; gap:14px; padding:14px 16px; border:1px solid var(--ui);
-    border-radius:14px; text-decoration:none; color:inherit; background:#fbfdff;
-  }
-  .moreItem:hover{background:#f2f6ff; border-color:#c3d0ff}
-  .moreItem .glyph{
-    width:42px; height:42px; flex:none; border-radius:12px; background:#eef4ff;
-    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:17px; color:var(--blue);
-  }
+  .moreItem{display:flex; align-items:center; gap:14px; padding:12px 14px; border:1px solid var(--rule-l); border-radius:10px; text-decoration:none; color:inherit}
+  .moreItem:hover{background:#f4f8fa; border-color:var(--rule)}
+  .moreItem .glyph{width:40px; height:40px; flex:none; border-radius:8px; background:var(--teal-l); color:var(--teal-d); display:flex; align-items:center; justify-content:center; font-weight:700}
   .moreItem .info{flex:1; min-width:0}
-  .moreItem .nm{font-weight:900; font-size:15px}
-  .moreItem .ds{color:var(--muted); font-weight:700; font-size:12.5px; margin-top:2px}
-  .moreItem .go{flex:none; font-weight:900; color:var(--blue); font-size:13px}
-  .moreSectionHead{
-    font-size:12px; font-weight:900; letter-spacing:.8px; text-transform:uppercase;
-    color:var(--muted); padding:10px 2px 2px; border-top:1px dashed var(--ui); margin-top:4px;
-  }
-  .moreSectionHead:first-child{border-top:0; margin-top:0; padding-top:0}
-
-  /* ---------- welcome / choose-mode modal ---------- */
+  .moreItem .nm{font-weight:700; display:block}
+  .moreItem .ds{color:var(--muted); font-size:14px; display:block}
+  .moreItem .go{border:0; min-width:0; color:var(--teal)}
+  .moreSectionHead{font-size:13px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); padding-top:6px}
   .chooseCard{width:min(520px,96vw)}
   .chooseBody{padding:20px}
-  .chooseBody p.lead{margin:0 0 16px; color:var(--muted); font-weight:700; font-size:14.5px}
-  .modeBlock{border:2px solid var(--ui); border-radius:16px; padding:16px; margin-bottom:0; background:#fbfdff}
-  .modeBlock h4{margin:0 0 4px; font-size:16px; font-weight:900}
-  .modeBlock .hint{color:var(--muted); font-weight:700; font-size:13px; margin:0 0 12px}
-  /* ID block: keep it aligned with the portal's primary blue action color. */
-  .modeBlock-id{border-color:#bcd0ff; background:#f5f8ff}
-  /* Guest block: warm amber accent so it reads as a genuinely different choice,
-     not a second copy of the ID block. */
-  .modeBlock-guest{border-color:#ffdb8a; background:#fffaf0}
-  .modeBlock-guest h4{color:#8a5b00}
-  .guest-btn{border-color:#ffdb8a; background:#fff3d6; color:#7a5100}
-  .guest-btn:hover{background:#ffe9b3}
-  /* Bold OR divider between the two choices */
-  .orDivider{display:flex; align-items:center; gap:12px; margin:16px 0; color:var(--muted)}
-  .orDivider::before, .orDivider::after{content:""; flex:1; height:2px; background:var(--ui)}
-  .orDivider span{font-weight:900; font-size:13px; letter-spacing:1.5px; color:var(--muted)}
-  .warnline{color:#7a5a00; background:#fff8e8; border:1px solid #ffe38a; border-radius:10px;
-    padding:8px 12px; font-weight:800; font-size:12.5px; margin-top:10px}
-  .idRow{display:flex; gap:8px; align-items:stretch; margin-top:4px}
-  .idRow input{
-    flex:1; height:46px; border:2px solid var(--ui); border-radius:12px; padding:0 14px;
-    font-weight:900; font-size:18px; letter-spacing:2px; font-family:inherit; color:var(--ink);
-  }
-  .msg{min-height:18px; margin-top:8px; font-weight:800; font-size:13px}
-  .msg.err{color:#b21f2d}
+  .chooseBody p.lead{margin:0 0 14px; color:var(--muted)}
+  .modeBlock{border:2px solid var(--rule-l); border-radius:12px; padding:16px}
+  .modeBlock h4{margin:0 0 4px; font-size:18px}
+  .modeBlock .hint{color:var(--muted); font-size:15px; margin:0 0 12px}
+  .modeBlock-id{border-color:var(--teal); background:var(--teal-l)}
+  .modeBlock-guest{border-color:#f0d58a; background:#fffaf0}
+  .guest-btn{border-color:#c99a2e; color:#5b4300}
+  .orDivider{display:flex; align-items:center; gap:12px; margin:14px 0; color:var(--muted)}
+  .orDivider::before, .orDivider::after{content:""; flex:1; height:2px; background:var(--rule-l)}
+  .orDivider span{font-weight:700; letter-spacing:.1em}
+  .warnline{color:#5b4300; background:var(--warn-l); border-radius:8px; padding:8px 12px; font-size:14px; margin-top:10px}
+  .idRow{display:flex; gap:8px}
+  .idRow input{flex:1; height:48px; border:2px solid var(--rule); border-radius:8px; padding:0 14px; font-size:20px; letter-spacing:.15em}
+  .msg{min-height:20px; margin-top:8px; font-weight:700; font-size:15px}
+  .msg.err{color:var(--bad)}
   .msg.busy{color:var(--muted)}
-  .foot-note{color:var(--muted); font-size:12px; font-weight:700; margin-top:6px; line-height:1.5}
 
   @media print{
-    /* Remove hub UI from the page flow so the report starts at the top —
-       visibility:hidden left the space behind and pushed the report onto page 2. */
-    body > .wrap{display:none}
+    body > .wrap, .hdr{display:none}
     #introModal{display:none !important}
-    #reportModal{position:static !important; padding:0 !important; background:none !important;
-      display:block !important; overflow:visible !important; inset:auto !important}
-    #reportModal .modalCard{box-shadow:none !important; border:0 !important; margin:0 !important; width:100% !important}
+    #reportModal{position:static !important; padding:0 !important; background:none !important; display:block !important; overflow:visible !important}
+    #reportModal .modalCard{box-shadow:none !important; margin:0 !important; width:100% !important}
+    .modalHead{background:none !important; color:#000 !important}
     .noprint{display:none !important}
-    /* Print reflects the on-screen view: Summary hides SE rows via the
-       [data-view="summary"] rule above; Detail shows them. */
-    /* Try to keep a standard and its SEs together on the page when possible. */
     tr.std-row, tr.se-row{page-break-inside:avoid; break-inside:avoid}
-  }
-  @media (max-width:520px){
-    .stone .bar{max-width:150px}
-    .idBox{justify-content:flex-start}
   }
 </style>
 </head>
 <body>
+<header class="hdr">
+  <div class="hdrIn">
+    <div>
+      <h1>Algebra 1 Practice Portal</h1>
+      <div class="switchNav">Switch portal: <a href="https://eehsmath.github.io/tsi-portal">TSI 2.0</a> · <b>Algebra 1</b> · <a href="https://eehsmath.github.io/tsi-portal/apps/act-sat.html">ACT/SAT</a></div>
+    </div>
+    <div class="idBox" id="idBox"></div>
+  </div>
+</header>
+
 <div class="wrap">
-
-  <!-- ============ header ============ -->
-  <div class="hdr">
-    <div class="toprow">
-      <div>
-        <h1>Algebra 1 Practice Portal</h1>
-        <div class="sub">Pick any skill, any time — or follow the path. Unlimited practice, hints, and steps.</div>
-        <div class="switchNav">Switch portal: <a href="https://eehsmath.github.io/tsi-portal">TSI 2.0</a> · <b>Algebra 1</b> · <a href="https://eehsmath.github.io/tsi-portal/apps/act-sat.html">ACT/SAT</a></div>
-
+  <section class="card top" aria-label="Find a skill">
+    <div>
+      <h2>What do you want to practice?</h2>
+      <div class="searchRow">
+        <input type="search" id="searchInput" class="searchInput" autocomplete="off"
+               placeholder="Search a skill or code: “slope”, “factor”, “A.5C”"
+               aria-label="Search skills by name or TEKS code" />
+        <button class="searchClear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
       </div>
-      <!-- identity display: "Tracking ID XXXXXX" / "Welcome back, NAME!" / guest -->
-      <div class="idBox" id="idBox"></div>
     </div>
-    <div class="searchRow">
-      <input type="search" id="searchInput" class="searchInput" autocomplete="off"
-             placeholder="Search modules… try &quot;linear&quot;, &quot;sequence&quot;, &quot;function&quot;"
-             aria-label="Search practice modules" />
-      <button class="searchClear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+    <div class="stats" aria-label="Your progress">
+      <div class="stat"><div class="l">Answered</div><div class="n" id="tAttempts">0</div></div>
+      <div class="stat"><div class="l">Accuracy</div><div class="n" id="tAcc">—</div></div>
+      <div class="stat"><div class="l">Standards polished</div><div class="n" id="tMastered">0</div></div>
     </div>
-    <div class="pills">
-      <span class="pill">Answered <b id="tAttempts">0</b></span>
-      <span class="pill">Accuracy <b id="tAcc">—</b></span>
-      <span class="pill">Standards polished <b id="tMastered">0</b></span>
-      <span style="flex:1"></span>
-      <button class="btn" id="moreBtn">More practice</button>
-      <button class="btn gold" id="resourcesBtn">Resources</button>
-      <button class="btn info" id="reportBtn">My report</button>
+    <div class="actions">
+      <button class="btn primary" id="reportBtn" type="button">My report</button>
+      <button class="btn" id="resourcesBtn" type="button">Resources</button>
+      <button class="btn" id="moreBtn" type="button">More practice</button>
     </div>
-  </div>
+  </section>
 
-  <!-- ============ search results (shown instead of the grid while searching) ============ -->
-  <div class="searchResultsWrap" id="searchResultsWrap" hidden>
-    <div class="searchMeta" id="searchMeta" aria-live="polite"></div>
-    <ul class="moreList" id="searchResults"></ul>
-  </div>
+  <section class="card staarBanner" aria-label="STAAR practice tests">
+    <div class="txt">
+      <h2>STAAR practice tests</h2>
+      <p>Full tests that look and work like the real online STAAR. A new test every time.</p>
+    </div>
+    <div class="tierLinks">
+      <a class="tierLink" style="--c:var(--apr)" href="staar/index.html">Approaches</a>
+      <a class="tierLink" style="--c:var(--mts)" href="staar/index.html">Meets</a>
+      <a class="tierLink" style="--c:var(--mst)" href="staar/index.html">Masters</a>
+    </div>
+  </section>
 
-  <!-- ============ four sections ============ -->
-  <div class="stateLegend" id="stateLegend">
-    <span><i class="notstarted"></i>Not started</span>
-    <span><i class="started"></i>In progress</span>
-    <span><i class="mastered"></i>Polished</span>
+  <div class="viewBar" id="viewBar">
+    <label>Show skills
+      <select id="viewSel">
+        <option value="cat">By category</option>
+        <option value="tested">Most tested on STAAR</option>
+        <option value="hard">Hardest on STAAR</option>
+        <option value="easy" disabled>Easiest on STAAR (coming soon)</option>
+      </select>
+    </label>
+    <div class="legend" aria-label="Key">
+      <span><i></i>Not started</span><span><i class="started"></i>In progress</span><span><i class="mastered"></i>Polished</span>
+    </div>
   </div>
-  <div class="grid" id="sections"></div>
+  <p class="viewNote"><b>Practice</b> opens the skill with hints, steps and question-type choices. <b>STAAR</b> gives the same skill as STAAR-style questions with the test tools.</p>
+
+  <div id="viewArea"></div>
 
   <div class="foot">Enter your ID to save progress across devices. Guest mode does not save your work.</div>
 </div>
@@ -491,8 +371,8 @@
   </div>
 </div>
 
-<script src="portal.js?v=20260913b"></script>
-<script src="search-data.js?v=20260913"></script>
+<script src="portal.js?v=20261212d"></script>
+<script src="search-data.js?v=20261212"></script>
 <script>
 (function(){
   'use strict';
@@ -536,204 +416,191 @@
     // Add the rest of your ~10 apps here, same shape.
   ];
 
-  /* ---------- build the four section cards ---------- */
-  function ringSVG(pct, accent){
-    var r = 26, C = 2*Math.PI*r, off = C*(1-pct);
-    return '<div class="ring" style="--accent:'+accent+'">' +
-      '<svg viewBox="0 0 64 64" aria-hidden="true">' +
-        '<circle class="track" cx="32" cy="32" r="'+r+'"></circle>' +
-        '<circle class="fill" cx="32" cy="32" r="'+r+'" stroke-dasharray="'+C+'" stroke-dashoffset="'+off+'"></circle>' +
-      '</svg>' +
+  /* ---------- SE metadata (titles, blurbs) from search-data.js ---------- */
+  var SES = [], SE_BY_ID = {};
+  (typeof SEARCH_INDEX !== 'undefined' ? SEARCH_INDEX : []).forEach(function(std){
+    var reg = Portal.REGISTRY.filter(function(r){ return r.id === std.code; })[0];
+    (std.modules || []).forEach(function(mo){
+      var se = { id: mo.id, short: mo.short || '', title: mo.title || mo.short || mo.id, blurb: mo.blurb || '',
+                 std: std.code, stdShort: reg ? reg.short : '', stdName: std.name || '', sec: std.sec, file: std.file };
+      SES.push(se); SE_BY_ID[se.id] = se;
+    });
+  });
+
+  /* STAAR reference lists. Most tested: number of STAAR questions per SE,
+     2017–2021 released tests. Hardest: the 10 lowest-performing readiness
+     SEs statewide, 2021–2025. (Easiest: waiting on data.) */
+  var MOST_TESTED = [['A.3C',12],['A.10E',12],['A.11B',12],['A.3B',10],['A.2C',8],['A.2I',8],['A.3D',8],['A.5A',8],['A.6A',8],['A.7A',8],['A.7C',8],['A.8A',8],['A.9C',8],['A.9D',8]];
+  var HARDEST = ['A.11B','A.3D','A.5C','A.7C','A.6A','A.9C','A.2I','A.5A','A.2A','A.8A'];
+
+  function appUrl(se){ return se.file + '?se=' + encodeURIComponent(se.id); }
+  function staarUrl(se){ return 'staar/test.html?practice=' + encodeURIComponent(se.id) + '&title=' + encodeURIComponent(se.title); }
+
+  function ringSVG(pct){
+    var r = 24, C = 2*Math.PI*r, off = C*(1-pct);
+    return '<div class="ring" aria-hidden="true"><svg viewBox="0 0 58 58"><circle class="track" cx="29" cy="29" r="'+r+'"></circle>' +
+      '<circle class="fill" cx="29" cy="29" r="'+r+'" stroke-dasharray="'+C+'" stroke-dashoffset="'+off+'"></circle></svg>' +
       '<div class="pct">'+Math.round(pct*100)+'%</div></div>';
   }
+  function dotHTML(st, label){
+    if (st.mastered) return '<span class="dot mastered" aria-hidden="true">&#10003;</span>';
+    if (st.attempts) return '<span class="dot started" style="--p:'+Math.max(4, Math.round(st.progress*100))+'%" aria-hidden="true"><span>'+Math.round(st.progress*100)+'</span></span>';
+    return '<span class="dot" aria-hidden="true">'+esc(label)+'</span>';
+  }
+  function stateText(st){
+    if (st.mastered) return '<span class="seState ok">Polished &#10003;</span>';
+    if (st.attempts) return '<span class="seState">'+st.attempts+' answered · '+Math.round(st.recentAcc*100)+'% recent</span>';
+    return '<span class="seState">Not started</span>';
+  }
+  /* One SE row: state, code, title, and the two ways to practice it. */
+  function seRowHTML(se, opts){
+    opts = opts || {};
+    var st = Portal.skill(se.id);
+    var title = opts.hl ? hl(se.title, opts.hl) : esc(se.title);
+    return '<li class="seRow">' + (opts.rank ? '<span class="rank">'+opts.rank+'</span>' : '') +
+      dotHTML(st, se.id.replace(/^A\.\d+/, '')) +
+      '<div class="seMain"><div class="seTop"><span class="seId">'+esc(se.id)+'</span><span class="seTitle">'+title+'</span>' +
+        (opts.tag || '') + '</div>' + stateText(st) +
+        (opts.blurb ? '<div class="seBlurb">'+(opts.hl ? hl(se.blurb, opts.hl) : esc(se.blurb))+'</div>' : '') + '</div>' +
+      '<div class="seBtns"><a class="go app" href="'+esc(appUrl(se))+'" aria-label="Practice '+esc(se.id+' '+se.title)+'">Practice</a>' +
+        '<a class="go staar" href="'+esc(staarUrl(se))+'" aria-label="STAAR-style practice for '+esc(se.id+' '+se.title)+'">STAAR</a></div>' +
+    '</li>';
+  }
 
-  /* Per-standard node ring — same idea as ringSVG, sized for the bigger
-     68px node, colored via the .node .track/.fill classes (inheriting
-     --accent from the .sec card). */
-  function nodeRingSVG(pct){
-    var r = 30, C = 2*Math.PI*r, off = C*(1-pct);
-    return '<svg viewBox="0 0 68 68" aria-hidden="true">' +
-      '<circle class="track" cx="34" cy="34" r="'+r+'"></circle>' +
-      '<circle class="fill" cx="34" cy="34" r="'+r+'" stroke-dasharray="'+C+'" stroke-dashoffset="'+off+'"></circle>' +
-    '</svg>';
-  }
-  function nodeState(st, soon){
-    if (soon) return 'soon';
-    return st.mastered ? 'mastered' : st.attempts ? 'started' : 'notstarted';
-  }
-  function nodeInnerHTML(st, r, soon){
-    var state = nodeState(st, soon);
-    if (state === 'mastered') return '&#10003;';
-    if (state === 'started') return nodeRingSVG(st.progress) + '<span class="pct">'+Math.round(st.progress*100)+'%</span>';
-    return r.code ? r.code.replace(/^A\./,'') : '';
-  }
+  /* Open standards persist for this visit (sessionStorage). */
+  var OPEN_KEY = 'eehsAlg1.homeOpen.v1', VIEW_KEY = 'eehsAlg1.homeView.v1';
+  var openStd = {};
+  try { openStd = JSON.parse(sessionStorage.getItem(OPEN_KEY) || '{}'); } catch (e) {}
+  function saveOpen(){ try { sessionStorage.setItem(OPEN_KEY, JSON.stringify(openStd)); } catch (e) {} }
+  var view = 'cat';
+  try { var vSaved = localStorage.getItem(VIEW_KEY); if (vSaved === 'tested' || vSaved === 'hard') view = vSaved; } catch (e) {}
+  $('#viewSel').value = view;
 
-  /* Which sections are expanded, keyed by section id — starts empty
-     (every section collapsed) on a fresh load, persists across re-renders
-     within the same visit (ID switch, guest start, pageshow). */
-  var expandedSections = {};
-  function toggleSection(id){
-    expandedSections[id] = !expandedSections[id];
-    render();
+  /* darker versions of the section colors so white text on them stays readable */
+  var ACCENT = { linear: '#2456c9', quadratic: '#6747d1', exponential: '#0f7a5f', methods: '#9a5a00' };
+  function renderCategories(){
+    var sum = Portal.summary(), html = '<div class="secGrid">';
+    Portal.SECTIONS.forEach(function(sec, si){
+      var s = sum[sec.id], stds = Portal.REGISTRY.filter(function(r){ return r.sec === sec.id; });
+      html += '<section class="card sec" style="--accent:'+(ACCENT[sec.id] || sec.accent)+'" aria-labelledby="sec-'+sec.id+'">' +
+        '<div class="secHead"><div class="t"><div class="eyebrow">Category '+(si+1)+' · '+esc(sec.teks)+'</div>' +
+          '<h2 id="sec-'+sec.id+'">'+esc(sec.short)+'</h2><div class="mc">'+s.mastered+' of '+s.readyCount+' standard'+(s.readyCount === 1 ? '' : 's')+' polished</div></div>' + ringSVG(s.progress) + '</div>';
+      stds.forEach(function(r){
+        var st = Portal.skill(r.id), open = !!openStd[r.id], ses = SES.filter(function(x){ return x.std === r.id; });
+        var done = ses.filter(function(x){ return Portal.skill(x.id).mastered; }).length;
+        html += '<div class="std">' +
+          '<button type="button" class="stdRow" data-std="'+esc(r.id)+'" aria-expanded="'+open+'" aria-controls="ses-'+esc(r.id)+'">' +
+            '<span class="stdCode">'+esc(r.code)+'</span>' +
+            '<span class="stdName"><b>'+esc(r.short)+'</b><span>'+done+' of '+ses.length+' skills polished'+(st.attempts ? ' · '+st.attempts+' answered' : '')+'</span></span>' +
+            '<span class="mbar" aria-hidden="true"><i style="width:'+Math.round(st.progress*100)+'%"></i></span>' +
+            '<span class="chev" aria-hidden="true">&#9662;</span></button>' +
+          '<div id="ses-'+esc(r.id)+'"'+(open ? '' : ' hidden')+'><ul class="seList">' + ses.map(function(x){ return seRowHTML(x); }).join('') + '</ul>' +
+            '<div class="stdFoot"><a href="'+esc(r.file)+'">Open all of '+esc(r.code)+' &rarr;</a></div></div>' +
+        '</div>';
+      });
+      html += '</section>';
+    });
+    return html + '</div>';
+  }
+  function renderList(kind){
+    var rows, head;
+    if (kind === 'tested') {
+      head = '<h2>Most tested on STAAR</h2><p>How many STAAR questions each skill had on the released tests, 2017–2021. More questions means more points on the test.</p>';
+      rows = MOST_TESTED.filter(function(p){ return SE_BY_ID[p[0]]; }).map(function(p, i){ return seRowHTML(SE_BY_ID[p[0]], { rank: i + 1, tag: '<span class="tag tested">'+p[1]+' questions</span>' }); });
+    } else {
+      head = '<h2>Hardest on STAAR</h2><p>The 10 skills Texas students scored lowest on, 2021–2025. Hardest first.</p>';
+      rows = HARDEST.filter(function(id){ return SE_BY_ID[id]; }).map(function(id, i){ return seRowHTML(SE_BY_ID[id], { rank: i + 1 }); });
+    }
+    return '<section class="card listCard"><div class="listHead">'+head+'</div><ul class="seList" style="background:#fff;border-top:0">'+rows.join('')+'</ul></section>';
   }
 
   function render(){
-    var host = $('#sections');
-    host.innerHTML = '';
-    var sum = Portal.summary();
-
-    Portal.SECTIONS.forEach(function(sec, si){
-      var skills = Portal.REGISTRY.filter(function(r){ return r.sec === sec.id; });
-      var s = sum[sec.id];
-      var open = !!expandedSections[sec.id];
-
-      var card = document.createElement('div');
-      card.className = 'sec';
-      card.style.setProperty('--accent', sec.accent);
-
-      var html =
-        '<div class="head'+(open?' is-open':'')+'" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'"><div>' +
-          '<div class="eyebrow">Section '+(si+1)+' · '+sec.teks+'</div>' +
-          '<div class="secTitle"><h2>'+sec.short+'</h2><div class="bubble">'+sec.name+'</div></div>' +
-          '<div class="mcount">'+s.mastered+' of '+s.readyCount+' standards polished</div>' +
-        '</div><div style="display:flex; align-items:center; gap:10px">' + ringSVG(s.progress, sec.accent) +
-          '<span class="expandHint">'+(open?'Hide modules':'See modules')+'</span>' +
-          '<span class="chev" aria-hidden="true">&#9662;</span></div></div>';
-
-      // Collapsed: every node in one horizontal row — state visible at a glance.
-      html += '<div class="stripRow"'+(open?' hidden':'')+'>';
-      skills.forEach(function(r, i){
-        var st = Portal.skill(r.id);
-        var soon = r.status !== 'ready';
-        var tag = soon ? ' href="#" onclick="return false"' : ' href="'+r.file+'"';
-        html += '<a class="stripItem'+(soon?' soon':'')+'"'+tag+'>' +
-          '<div class="node '+nodeState(st, soon)+'">'+nodeInnerHTML(st, r, soon)+'</div>' +
-          '<span class="code">'+(r.code||r.id)+'</span>' +
-          '<div class="bubble">'+r.name+(soon?' (coming soon)':'')+'</div>' +
-        '</a>';
-      });
-      html += '</div>';
-
-      // Expanded: same nodes, stacked, short title + state + hover detail.
-      html += '<ul class="listBig"'+(open?'':' hidden')+'>';
-      skills.forEach(function(r, i){
-        var st = Portal.skill(r.id);
-        var soon = r.status !== 'ready';
-        var stateLabel = soon ? '<span class="state">Coming soon</span>'
-                        : st.mastered ? '<span class="state st-mastered">Polished &#10003;</span>'
-                        : st.attempts ? '<span class="state">'+st.attempts+' answered &middot; '+Math.round(st.recentAcc*100)+'% recent</span>'
-                        : '<span class="state">Not started</span>';
-        var tag = soon ? ' href="#" onclick="return false"' : ' href="'+r.file+'"';
-        html += '<li><a class="rowBig'+(soon?' soon':'')+'"'+tag+'>' +
-          '<div class="node '+nodeState(st, soon)+'">'+nodeInnerHTML(st, r, soon)+'</div>' +
-          '<div class="info"><div class="nm">'+(r.code||r.id)+' &middot; '+(r.short||r.name)+'</div>'+stateLabel+'</div>' +
-          '<span class="go">'+(soon?'· · ·':'Practice')+'</span>' +
-          '<div class="bubble">'+r.name+(soon?' (coming soon)':'')+'</div>' +
-        '</a></li>';
-      });
-      html += '</ul>';
-
-      card.innerHTML = html;
-      var headEl = card.querySelector('.head');
-      headEl.addEventListener('click', function(){ toggleSection(sec.id); });
-      headEl.addEventListener('keydown', function(e){
-        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggleSection(sec.id); }
-      });
-      host.appendChild(card);
-    });
-
+    var q = ($('#searchInput').value || '').trim();
+    $('#searchClear').hidden = !q;
+    $('#viewBar').hidden = !!q;
+    var area = $('#viewArea');
+    if (q) area.innerHTML = renderSearchHTML(q);
+    else area.innerHTML = view === 'cat' ? renderCategories() : renderList(view);
     var t = Portal.totals();
     $('#tAttempts').textContent = t.attempts;
     $('#tAcc').textContent = t.attempts ? Math.round(100*t.correct/t.attempts)+'%' : '—';
     $('#tMastered').textContent = t.mastered;
   }
+  $('#viewArea').addEventListener('click', function(e){
+    var b = e.target.closest('.stdRow'); if (b) { var id = b.getAttribute('data-std'); openStd[id] = !openStd[id]; saveOpen(); render(); return; }
+    var more = e.target.closest('#showAll'); if (more) { showAll = true; render(); }
+  });
+  $('#viewSel').addEventListener('change', function(){ view = this.value; try { localStorage.setItem(VIEW_KEY, view); } catch (e) {} render(); });
 
   /* ---------- search ----------
-     Static index (search-data.js -> SEARCH_INDEX) of every practice
-     MODULE (the SEs inside each standard's app), flattened once into a
-     searchable corpus. Matches against the module's own short/title/
-     blurb plus its parent standard's code/name and section name, so
-     "linear"/"sequence"/"function" all find something relevant. Results
-     replace the path grid while a query is active; clearing the box (or
-     Escape) restores it. This never touches progress tracking. */
-  function buildSearchCorpus(){
-    var list = (typeof SEARCH_INDEX !== 'undefined') ? SEARCH_INDEX : [];
-    var secByIdx = {};
-    Portal.SECTIONS.forEach(function(s){ secByIdx[s.id] = s; });
-    var items = [];
-    list.forEach(function(std){
-      var sec = secByIdx[std.sec];
-      var secName = sec ? sec.name : '';
-      (std.modules || []).forEach(function(m){
-        var hay = [std.code, std.name, secName, m.short, m.title, m.blurb]
-          .join(' ').toLowerCase();
-        items.push({
-          code: std.code, file: std.file, secName: secName,
-          title: m.title || m.short || std.name,
-          blurb: m.blurb || m.short || '',
-          hay: hay
-        });
-      });
+     Searches SKILLS (SEs) and goes straight to the one you pick.
+     - A TEKS code ("A.5C", "5c", "a5c") jumps to that exact skill;
+       a standard code ("A.5") lists that standard's skills.
+     - Words must match the START of a word (so "line" finds "linear"
+       but "ear" doesn't), and every word has to match.
+     - Matches in the skill's title count most, then its short name,
+       then the official TEKS wording, then the standard's name. */
+  var STOP = { the:1, a:1, an:1, of:1, and:1, to:1, in:1, for:1, how:1, with:1, on:1, i:1, do:1, what:1, is:1 };
+  var showAll = false, lastQ = '';
+  function words(s){ return String(s).toLowerCase().replace(/[^a-z0-9.\s]/g, ' ').split(/\s+/).filter(Boolean); }
+  function prefixHit(list, t){ for (var i = 0; i < list.length; i++) if (list[i].indexOf(t) === 0) return true; return false; }
+  function codeOf(t){ var m = /^a?\.?(\d{1,2})\.?([a-i])?$/i.exec(t); return m ? { std: 'A.' + m[1], se: m[2] ? 'A.' + m[1] + m[2].toUpperCase() : null } : null; }
+  function searchSEs(q){
+    var raw = q.toLowerCase().split(/\s+/).filter(Boolean), terms = [], codes = [];
+    raw.forEach(function(t){ var c = codeOf(t.replace(/,/g, '')); if (c && /\d/.test(t)) codes.push(c); else if (!STOP[t]) terms.push(t.replace(/[^a-z0-9]/g, '')); });
+    terms = terms.filter(Boolean);
+    var out = [];
+    SES.forEach(function(se){
+      var score = 0;
+      for (var i = 0; i < codes.length; i++) {
+        if (codes[i].se) { if (codes[i].se === se.id) score += 1000; else return; }
+        else if (codes[i].std === se.std) score += 200; else return;
+      }
+      var tw = words(se.title), sw = words(se.short), bw = words(se.blurb), dw = words(se.stdShort + ' ' + se.stdName), strong = true;
+      for (var k = 0; k < terms.length; k++) {
+        var t = terms[k], inT = prefixHit(tw, t), inS = prefixHit(sw, t), hit = 0;
+        if (inT) hit += 10 + (tw.indexOf(t) !== -1 ? 3 : 0);
+        if (inS) hit += 8;
+        if (sw.length === 1 && sw[0] === t) hit += 6;          /* the skill's short name IS the word */
+        if (!hit) { if (prefixHit(bw, t)) hit = 3; else if (prefixHit(dw, t)) hit = 1; strong = false; }
+        if (!hit) return;
+        score += hit;
+      }
+      if (score) out.push({ se: se, score: score, strong: strong || !terms.length });
     });
-    return items;
+    return out.sort(function(a, b){ return b.score - a.score || SES.indexOf(a.se) - SES.indexOf(b.se); });
   }
-  var SEARCH_CORPUS = buildSearchCorpus();
-
-  function runSearch(query){
-    var terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (!terms.length) return null; // no active query
-    return SEARCH_CORPUS.filter(function(item){
-      return terms.every(function(t){ return item.hay.indexOf(t) !== -1; });
-    });
+  function hl(text, q){
+    var ts = q.toLowerCase().split(/\s+/).filter(function(t){ return t.length > 1 && !STOP[t] && !/\d/.test(t); }).map(function(t){ return t.replace(/[^a-z0-9]/g, ''); }).filter(Boolean);
+    var h = esc(text);
+    ts.forEach(function(t){ h = h.replace(new RegExp('\\b(' + t + '[a-z]*)', 'gi'), '<mark>$1</mark>'); });
+    return h;
   }
-
-  function searchResultHTML(item){
-    return '<li><a class="moreItem" href="'+esc(item.file)+'">' +
-      '<span class="glyph code">'+esc(item.code)+'</span>' +
-      '<span class="info"><span class="nm">'+esc(item.title)+'</span>' +
-        '<span class="ds">'+esc(item.blurb)+'</span></span>' +
-      '<span class="go">Practice →</span>' +
-    '</a></li>';
+  function renderSearchHTML(q){
+    if (q !== lastQ) { showAll = false; lastQ = q; }
+    var res = searchSEs(q), LIMIT = 8;
+    /* strong = every word is in the skill's name. Those come first; skills
+       that only mention the word in the official TEKS wording wait behind
+       "Show all" unless nothing stronger matched. */
+    var strongN = res.filter(function(r){ return r.strong; }).length;
+    res.sort(function(a, b){ return (b.strong - a.strong) || b.score - a.score || SES.indexOf(a.se) - SES.indexOf(b.se); });
+    if (strongN) LIMIT = Math.min(LIMIT, strongN);
+    if (!res.length) return '<section class="card"><b>No skills match “'+esc(q)+'”.</b> Try one word, like “slope”, “factor” or “exponential”, or a TEKS code like A.5C.</section>';
+    var shown = showAll ? res : res.slice(0, LIMIT);
+    var exact = res[0].score >= 1000;
+    return '<section class="card listCard"><div class="listHead"><h2>'+(exact ? 'Skill '+esc(res[0].se.id) : res.length+' skill'+(res.length > 1 ? 's' : '')+' for “'+esc(q)+'”')+'</h2>' +
+      '<p>'+(exact ? 'Pick Practice or STAAR to start.' : 'Best matches first. Pick Practice or STAAR to go straight to that skill.')+'</p></div>' +
+      '<ul class="seList" style="background:#fff;border-top:0">' + shown.map(function(r){ return seRowHTML(r.se, { hl: q, blurb: true }); }).join('') + '</ul>' +
+      (res.length > shown.length ? '<div class="more"><button type="button" class="btn" id="showAll">Show '+(res.length - shown.length)+' more that mention “'+esc(q)+'”</button></div>' : '') + '</section>';
   }
-
-  function renderSearch(query){
-    var results = runSearch(query || '');
-    var sectionsHost = $('#sections');
-    var wrap = $('#searchResultsWrap');
-    $('#searchClear').hidden = !(query && query.length);
-    if (results === null){
-      wrap.hidden = true;
-      sectionsHost.hidden = false;
-      $('#stateLegend').hidden = false;
-      return;
-    }
-    sectionsHost.hidden = true;
-    $('#stateLegend').hidden = true;
-    wrap.hidden = false;
-    var q = query.trim();
-    if (!results.length){
-      $('#searchMeta').textContent = 'No modules found for “'+q+'” — try a different word.';
-      $('#searchResults').innerHTML = '';
-    } else {
-      $('#searchMeta').textContent = results.length + (results.length === 1 ? ' module' : ' modules') +
-        ' found for “'+q+'”';
-      $('#searchResults').innerHTML = results.map(searchResultHTML).join('');
-    }
-  }
-
   var searchInputEl = $('#searchInput');
-  searchInputEl.addEventListener('input', function(){ renderSearch(searchInputEl.value); });
+  searchInputEl.addEventListener('input', render);
   searchInputEl.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && searchInputEl.value){
-      searchInputEl.value = '';
-      renderSearch('');
-    }
+    if (e.key === 'Escape' && searchInputEl.value){ searchInputEl.value = ''; render(); }
+    if (e.key === 'Enter'){ var first = $('#viewArea .go.app'); if (first && searchInputEl.value.trim()) first.focus(); }
   });
-  $('#searchClear').addEventListener('click', function(){
-    searchInputEl.value = '';
-    renderSearch('');
-    searchInputEl.focus();
-  });
+  $('#searchClear').addEventListener('click', function(){ searchInputEl.value = ''; render(); searchInputEl.focus(); });
+  window.STAARHome = { search: function (q) { var r = searchSEs(q); r.sort(function(a, b){ return (b.strong - a.strong) || b.score - a.score; }); return r.map(function (x) { return x.se.id + (x.strong ? '' : '*'); }); } };
 
   /* ---------- identity display (header) ---------- */
   function updateIdentity(){

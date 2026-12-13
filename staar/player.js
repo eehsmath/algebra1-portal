@@ -482,9 +482,9 @@
     }
 
     var q = el('section', { 'class': 'pane q', 'aria-label': 'Question ' + (S.i + 1) });
-    q.appendChild(el('div', { 'class': 'qnum' }, 'Question ' + (S.i + 1) + ' of ' + ITEMS.length +
+    q.appendChild(el('div', { 'class': 'qnum' }, (PRAC ? 'Practice question ' + PRAC.n + ' · ' + esc(it.se) : 'Question ' + (S.i + 1) + ' of ' + ITEMS.length) +
       (it.pts > 1 ? ' <span class="qpts">' + it.pts + ' points</span>' : '') +
-      (review ? ' <span class="qpts">' + esc(it.se) + ' · Category ' + it.cat + '</span>' : '')));
+      (review && !PRAC ? ' <span class="qpts">' + esc(it.se) + ' · Category ' + it.cat + '</span>' : '')));
     if (it.type !== 'inline') q.appendChild(el('div', { 'class': 'stem', 'data-hl': 'stem' }, it.stem));
     if (it.direct) q.appendChild(el('div', { 'class': 'direct' }, it.direct));
     var body = el('div');
@@ -497,6 +497,7 @@
     var saved = S.hl[S.i];
     if (saved && !review) $all('[data-hl]', box).forEach(function (n) { if (saved[n.getAttribute('data-hl')] != null) n.innerHTML = saved[n.getAttribute('data-hl')]; });
 
+    if (PRAC && !review && PRAC.hintShown && it.hint) q.appendChild(el('div', { 'class': 'pracHint' }, '<b>Hint.</b> ' + it.hint));
     if (review) {
       renderReviewHelp(it, r, q);
       if (curGraph && stimPane) renderTutor(stimPane, q);
@@ -507,7 +508,7 @@
     window.scrollTo(0, 0);
   }
 
-  function setAns(v) { if (MODE !== 'test') return; S.ans[S.i] = v; persist(); updateNav(); }
+  function setAns(v) { if (MODE !== 'test' && MODE !== 'practice') return; S.ans[S.i] = v; persist(); updateNav(); }
 
   var RENDER = {
     mc: function (it, body, r, review) { renderChoices(it, body, r, review, false); },
@@ -770,6 +771,7 @@
   /*  Navigation                                                         */
   /* ------------------------------------------------------------------ */
   function updateNav() {
+    if (PRAC) { practiceButtons(); return; }
     var nav = $('#qtabs');
     nav.innerHTML = '';
     ITEMS.forEach(function (it, k) {
@@ -1151,12 +1153,132 @@
   }
   function whenNeedsDone(fn) { if (pendingNeeds === 0) fn(); else afterNeeds.push(fn); }
 
+  /* ------------------------------------------------------------------ */
+  /*  STAAR-style PRACTICE for one SE  (test.html?practice=A.5A)         */
+  /*  One question at a time from every bank template that covers the   */
+  /*  SE, at the chosen level. Check shows the answer with the Steps /  */
+  /*  Desmos / Hint tabs, and the attempt is recorded under the SE the  */
+  /*  same way the practice apps record it, so it counts toward the     */
+  /*  student's progress on the portal.                                 */
+  /* ------------------------------------------------------------------ */
+  var PRACTICE_BANKS = ['banks/approaches.js', 'banks/meets.js', 'banks/masters.js', 'banks/extra.js', 'banks/practice.js'];
+  var LEVELS = ['approaches', 'meets', 'masters'], LEVEL_KEY = 'eehsAlg1.staarPracticeLevel';
+  var PRAC = null;
+  /* Every template, tagged with the SE it writes and the level(s) it serves. */
+  function templateIndex() {
+    var B = window.STAARBank || {}, out = [], probe = window.STAARGen.rng('probe');
+    function add(fn, L, lv) { try { var it = fn(probe, L); out.push({ fn: fn, L: L, level: lv, se: it.se }); } catch (e) {} }
+    (B.approaches || []).forEach(function (fn) { add(fn, undefined, 'approaches'); });
+    (B.meets || []).forEach(function (fn) { add(fn, undefined, 'meets'); });
+    (B.masters || []).forEach(function (fn) { add(fn, undefined, 'masters'); });
+    (B.extra || []).forEach(function (fn) { [1, 2, 3].forEach(function (L) { add(fn, L, LEVELS[L - 1]); }); });
+    (B.practice || []).forEach(function (fn) { [1, 2, 3].forEach(function (L) { add(fn, L, LEVELS[L - 1]); }); });
+    return out;
+  }
+  function practicePool(se, level) { return PRAC.index.filter(function (t) { return t.se === se && t.level === level; }); }
+  function practiceNext() {
+    var pool = practicePool(PRAC.se, PRAC.level);
+    if (!pool.length) pool = PRAC.index.filter(function (t) { return t.se === PRAC.se; });
+    var R = window.STAARGen.rng(PRAC.se + ':' + Date.now() + ':' + Math.random()), it = null, tries = 0;
+    /* rotate templates so the same one doesn't come up twice in a row */
+    var order = R.shuffle(pool).sort(function (a, b) { return (a.fn === PRAC.lastFn) - (b.fn === PRAC.lastFn); });
+    while (!it && tries < order.length * 3) { var t = order[tries % order.length]; tries++; try { it = t.fn(R, t.L); PRAC.lastFn = t.fn; } catch (e) { it = null; } }
+    if (!it) return;
+    PRAC.n++; it.id = 'practice-' + PRAC.se + '-' + PRAC.n;
+    PRAC.hintShown = false; PRAC.hintLogged = false;
+    ITEMS = [it]; S = freshState(null); MODE = 'practice'; REVIEW = null;
+    $('#toolsBar').classList.remove('reviewing');
+    showScreen('item'); render();
+  }
+  function practiceCheck() {
+    var it = ITEMS[0], r = S.ans[0];
+    if (!answered(it, r)) { var m = $('#pracMsg'); m.textContent = 'Answer the question first, then check it.'; return; }
+    var got = scoreItem(it, r), ok = got === it.pts;
+    PRAC.tries++; if (ok) PRAC.right++;
+    try { window.Portal.record(PRAC.se, ok); } catch (e) {}
+    MODE = 'review'; REVIEW = { ans: [r] };
+    $('#toolsBar').classList.add('reviewing');
+    render(); practiceBar();
+  }
+  function practiceButtons() {
+    var checked = MODE === 'review', it = ITEMS[0];
+    var prev = $('#prevBtn'), next = $('#nextBtn');
+    prev.textContent = PRAC.hintShown ? 'Hint shown' : 'Hint';
+    prev.disabled = checked || PRAC.hintShown || !(it && it.hint);
+    prev.classList.toggle('hidden', checked);
+    next.textContent = checked ? 'Next question' : 'Check';
+    var m = $('#pracMsg'); if (m) m.textContent = '';
+  }
+  function practiceBar() {
+    var bar = $('#pracBar'); if (!bar) return;
+    var counts = {}; LEVELS.forEach(function (lv) { counts[lv] = practicePool(PRAC.se, lv).length; });
+    bar.innerHTML = '<div class="pracInfo"><span class="pracSe">' + esc(PRAC.se) + '</span><span class="pracTitle">' + esc(PRAC.title || 'STAAR-style practice') + '</span></div>' +
+      '<div class="pracLevels" role="group" aria-label="Question level">' + LEVELS.map(function (lv) {
+        var t = TIERS[lv];
+        return '<button type="button" class="pracLv" data-lv="' + lv + '" aria-pressed="' + (lv === PRAC.level) + '" style="--c:' + t.color + '"' + (counts[lv] ? '' : ' disabled title="No ' + t.name + ' questions for this SE yet"') + '>' + t.name + '</button>';
+      }).join('') + '</div>' +
+      '<div class="pracScore" aria-live="polite">This visit <b>' + PRAC.right + ' / ' + PRAC.tries + '</b></div>' +
+      '<span class="msg" id="pracMsg" role="status"></span>';
+    $all('.pracLv', bar).forEach(function (b) {
+      b.addEventListener('click', function () {
+        PRAC.level = b.getAttribute('data-lv'); try { localStorage.setItem(LEVEL_KEY, PRAC.level); } catch (e) {}
+        practiceBar(); practiceNext();
+      });
+    });
+  }
+  function bootPractice() {
+    var params = new URLSearchParams(location.search);
+    var se = String(params.get('practice') || '').toUpperCase().replace(/^A\.?/, 'A.');
+    var idx = templateIndex(), have = idx.some(function (t) { return t.se === se; });
+    if (!have) { document.body.innerHTML = '<div class="center card" style="margin-top:40px"><h1>No STAAR practice for ' + esc(se) + ' yet</h1><p><a href="../index.html">Back to the portal</a></p></div>'; return; }
+    var lv = params.get('level'); if (LEVELS.indexOf(lv) === -1) { try { lv = localStorage.getItem(LEVEL_KEY); } catch (e) {} }
+    if (LEVELS.indexOf(lv) === -1) lv = 'meets';
+    PRAC = { se: se, level: lv, index: idx, n: 0, tries: 0, right: 0, title: params.get('title') || '' };
+    if (!practicePool(se, lv).length) PRAC.level = LEVELS.filter(function (l) { return practicePool(se, l).length; })[0];
+    FORM = { id: 'practice-' + se, tier: PRAC.level, title: 'STAAR practice · ' + se };
+    document.title = se + ' · STAAR-style practice';
+    document.body.classList.add('practiceMode');
+    $('#formTitle').textContent = 'STAAR-style practice';
+    var tag = $('#tierTag'); tag.textContent = se; tag.style.color = 'var(--teal-d)';
+    var back = $('.hdrIn a'); if (back) { back.href = '../index.html'; back.innerHTML = '&lsaquo; Portal'; }
+    var bar = el('div', { id: 'pracBar', 'class': 'pracBar' });
+    $('#item').parentNode.insertBefore(bar, $('#item'));
+    wireTools();
+    $('#prevBtn').addEventListener('click', function () {
+      if (MODE !== 'practice' || PRAC.hintShown) return;
+      PRAC.hintShown = true;
+      if (!PRAC.hintLogged) { PRAC.hintLogged = true; try { window.Portal.hint(PRAC.se); } catch (e) {} }
+      render();
+    });
+    $('#nextBtn').addEventListener('click', function () { if (MODE === 'review') practiceNext(); else practiceCheck(); });
+    function who() { $('#who').textContent = window.Portal.mode() === 'student' ? ((window.Portal.studentName() || 'ID ' + window.Portal.studentId())) : 'Guest · not saved'; }
+    function go1() { who(); practiceBar(); practiceNext(); }
+    var mode = window.Portal.mode();
+    if (mode === 'none') {
+      showScreen('gate');
+      $('#gate h1').textContent = 'Before you practice';
+      $('#gate p').textContent = 'Enter your 6-digit student ID so this practice counts toward your progress.';
+      var inp = $('#gateId');
+      inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); });
+      $('#gateGo').addEventListener('click', function () {
+        var v = inp.value.trim(), msg = $('#gateMsg'), btn = this;
+        if (!window.Portal.validId(v)) { msg.textContent = 'Enter your 6-digit student ID.'; return; }
+        msg.textContent = 'Checking…'; btn.disabled = true;
+        window.Portal.identify(v, function (ok, err) { btn.disabled = false; if (!ok) { msg.textContent = err; return; } go1(); });
+      });
+      $('#gateGuest').addEventListener('click', function () { window.Portal.startGuest(); go1(); });
+    } else { go1(); if (mode === 'student') window.Portal.refresh(function () { who(); }); }
+  }
+
   window.STAAR = {
     form: function (f) { FORMS[f.id] = f; },
+    _practiceIndex: function () { return templateIndex(); },
     need: need,
     boot: boot,
     /* test.html calls this: loads forms/<id>.js for ?form=<id>, then boots. */
     load: function () {
+      var prac = new URLSearchParams(location.search).get('practice');
+      if (prac) { need(PRACTICE_BANKS, function () {}); whenNeedsDone(bootPractice); return; }
       var id = new URLSearchParams(location.search).get('form') || '';
       if (!/^[a-z]+-\d+$/.test(id)) { boot(); return; }
       if (FORMS[id]) { boot(); return; }
