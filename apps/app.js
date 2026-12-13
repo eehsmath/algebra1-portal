@@ -19,3 +19,72 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* Focus layout: show each question-type toggle row in the title row so the
+   problem gets the space. The rows stay where the app builds them (inside
+   #prompt, so the app's own wiring by id keeps working); we only tag them
+   and place them with CSS, and reserve room in the title row. */
+(function () {
+  function rowFor(seg, prompt) {
+    var best = seg, row = seg.parentElement;
+    while (row && row !== prompt) {
+      var other = (row.textContent || '').length - (seg.textContent || '').length;
+      if (other > 24 || row.querySelectorAll('.drSeg,.drTog').length > 2 || row.querySelector('input,.given,svg,canvas,table')) break;
+      best = row; row = row.parentElement;
+    }
+    return best;
+  }
+  /* A given that sits on its own line gets the big treatment; one in the
+     middle of a sentence stays text-sized so the sentence still reads. */
+  function sib(n, dir) {
+    n = dir < 0 ? n.previousSibling : n.nextSibling;
+    while (n && n.nodeType === 3 && !/\S/.test(n.nodeValue)) n = dir < 0 ? n.previousSibling : n.nextSibling;
+    return n;
+  }
+  function wordy(n, dir) {
+    if (!n) return false;
+    if (n.nodeType === 3) return /[A-Za-z0-9(]/.test(n.nodeValue);
+    if (n.nodeType !== 1 || n.tagName === 'BR') return false;
+    var d = getComputedStyle(n).display;
+    return d.indexOf('inline') === 0 && !n.classList.contains('given') && /\S/.test(n.textContent);
+  }
+  function sizeGivens(prompt) {
+    /* givens side by side (like the two equations of a system) share one size */
+    var groups = [];
+    Array.prototype.forEach.call(prompt.querySelectorAll('.given'), function (g) {
+      var p = sib(g, -1), last = groups[groups.length - 1];
+      if (last && p && p === last[last.length - 1]) last.push(g); else groups.push([g]);
+    });
+    groups.forEach(function (gr) {
+      var big = !wordy(sib(gr[0], -1), -1) && !wordy(sib(gr[gr.length - 1], 1), 1);
+      gr.forEach(function (g) { g.classList.toggle('givenBig', big); });
+    });
+  }
+  function place() {
+    var prompt = document.getElementById('prompt'), main = document.querySelector('.main'), head = document.querySelector('.seHead');
+    if (!prompt || !main || !head) return;
+    sizeGivens(prompt);
+    var rows = [];
+    Array.prototype.forEach.call(prompt.querySelectorAll('.drSeg,.drTog'), function (seg) {
+      var r = rowFor(seg, prompt);
+      if (rows.indexOf(r) < 0) rows.push(r);
+    });
+    var wide = window.matchMedia('(min-width: 1000px)').matches;
+    var top = head.offsetTop, w = 0;
+    rows.forEach(function (r) {
+      r.classList.toggle('liftRow', wide);
+      r.style.top = wide ? top + 'px' : '';
+      if (wide) { top += r.offsetHeight + 6; w = Math.max(w, r.offsetWidth); }
+    });
+    main.style.setProperty('--liftW', wide && rows.length ? (w + 20) + 'px' : '0px');
+    main.style.setProperty('--liftH', wide && rows.length ? (top - head.offsetTop) + 'px' : '0px');
+  }
+  function start() {
+    var prompt = document.getElementById('prompt');
+    if (!prompt || !window.MutationObserver) return;
+    place();
+    new MutationObserver(place).observe(prompt, { childList: true });
+    window.addEventListener('resize', place);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

@@ -110,3 +110,60 @@ table.ttab{margin-top:10px}
 .miniKbdBtn{border:2px solid var(--rule); border-radius:8px; font-weight:700}
 .miniKbdBtn.active{background:#e3f0f4; border-color:#1a6a85}
 .grid{border:1px solid var(--ui); border-radius:8px}
+
+/* =====================================================================
+   Focus layout (Dec 2026): the problem gets the room.
+   - Skills become a slim tab strip above the card (no side rail).
+   - Title row is compact; the TYPE toggles move up into it (app.js).
+   - The problem and answer sit large in the middle of the card.
+   - One action bar pinned to the bottom: small helpers on the left,
+     Check on the right.
+   ===================================================================== */
+.cols{display:block}
+.rail{background:transparent; border:0; padding:0; margin:0 0 10px}
+.rail .rh{display:none}
+.stones{flex-direction:row; flex-wrap:wrap; gap:6px; overflow:visible; padding:0}
+.stones::before{display:none}
+.stone{flex:none; flex-direction:row; width:auto; min-width:0; min-height:0; gap:8px; padding:6px 12px 6px 6px;
+  background:#fff; border:1px solid var(--ui); border-radius:999px}
+.stone:hover{background:#f4f8fa}
+.stone.active{background:#1a6a85; outline:0; border-color:#1a6a85}
+.stone.active .nm{color:#fff}
+.stone.active .dot{border-color:#fff}
+.stone .dot{width:28px; height:28px; font-size:12px; border-width:2px}
+.stone .nm{font-size:14px; text-align:left; max-width:none; white-space:nowrap}
+.stone .mini{display:none}
+
+.main{display:flex; flex-direction:column; min-height:calc(100vh - 150px); padding:14px 22px 0; position:relative}
+.seHead{order:0; display:flex; align-items:center; gap:6px 14px; flex-wrap:wrap; padding-bottom:10px; margin-bottom:0}
+.seHead > div:first-child{flex:1 1 320px; min-width:0}
+.seHead h2{font-size:19px; margin:0; display:inline}
+.seHead .blurb{font-size:13.5px; line-height:1.35; margin-top:2px}
+.seTag{font-size:12.5px; padding:3px 8px; order:-1}
+.seHead{padding-right:var(--liftW,0px); min-height:calc(var(--liftH,0px) + 4px)}
+.liftRow{position:absolute; right:22px; margin:0 !important; justify-content:flex-end; z-index:4}
+
+/* the stage */
+.prompt{order:1; font-size:clamp(20px,1.9vw,26px); margin:22px 0 10px; position:static}
+.prompt .given{font-size:1.15em; padding:.1em .4em}
+.prompt .given.givenBig{font-size:clamp(30px,3.6vw,52px); padding:.25em .6em; display:inline-block; margin:.25em 0}
+#answerArea{order:2}
+.answer{font-size:clamp(26px,2.8vw,40px); gap:12px; margin:14px 0 8px}
+.answer .in{height:1.85em; width:3.6em; font-size:1em; border-radius:10px}
+.answer .in.wide{width:4.6em}
+.fb{order:3; margin-top:10px; font-size:20px}
+.note{order:4; margin-top:10px; max-width:900px; font-size:17px}
+.stepsBox{order:5; margin-top:10px; max-width:900px; font-size:17px}
+
+/* action bar */
+.btnRow{order:9; margin-top:auto; position:sticky; bottom:0; background:#fff; z-index:5;
+  display:flex; align-items:center; gap:8px; padding:12px 0 6px; border-top:1px solid var(--ui)}
+.btnRow .btn{height:38px; font-size:14.5px; padding:0 14px; border-width:1.5px}
+.btnRow .btn.check{order:9; margin-left:auto; height:52px; min-width:170px; font-size:19px}
+.kbdnote{order:10; font-size:12.5px; padding:0 0 10px; margin:0}
+.miniKbdBtn{font-size:13px}
+@media (max-width:760px){
+  .main{min-height:0}
+  .btnRow .btn.check{min-width:120px; height:46px}
+}
+.answer > sup{align-self:flex-start; font-size:.6em; margin:-.1em 0 0 -10px}
