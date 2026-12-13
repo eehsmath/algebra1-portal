@@ -30,10 +30,22 @@
   .hdr{background:var(--teal); color:#fff}
   .hdrIn{max-width:1320px; margin:0 auto; padding:12px 20px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; justify-content:space-between}
   .hdr h1{margin:0; font-size:22px}
-  .switchNav{font-size:14px; color:#cde3ea}
-  .switchNav a{color:#fff; font-weight:700; text-decoration:none}
-  .switchNav a:hover{text-decoration:underline}
-  .switchNav b{color:#fff}
+  /* Portal switcher: each portal keeps its own color; the one you are on is
+     filled in, the others fill with their color on hover or keyboard focus. */
+  .switchNav{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; font-size:14px; color:#cde3ea}
+  .switchNav .lbl{font-weight:600; margin-right:2px}
+  .portalLink{--pc:#94a3b8; display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:0 14px 0 10px;
+    border-radius:999px; border:2px solid var(--pc); background:rgba(255,255,255,.08); color:#fff; font-weight:700;
+    text-decoration:none; transition:background .15s, color .15s, transform .15s, box-shadow .15s}
+  .portalLink::before{content:""; width:10px; height:10px; border-radius:50%; background:var(--pc); flex:none}
+  a.portalLink:hover, a.portalLink:focus-visible{background:var(--pc); color:#10222c; transform:translateY(-1px);
+    box-shadow:0 4px 12px -4px rgba(0,0,0,.45); outline:none}
+  a.portalLink:hover::before, a.portalLink:focus-visible::before{background:#10222c}
+  .portalLink.here{background:var(--pc); color:#10222c; cursor:default; box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+  .portalLink.here::before{background:#10222c}
+  .portalLink.tsi{--pc:#f6a623}
+  .portalLink.alg1{--pc:#3ed6b5}
+  .portalLink.actsat{--pc:#b794f6}
   .idBox{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
   .idPill{display:inline-flex; align-items:center; padding:7px 14px; border-radius:999px; background:var(--teal-d); font-weight:700; font-size:15px; color:#fff}
   .idPill.guest{background:#fff6dc; color:#5b4300}
@@ -222,7 +234,7 @@
   <div class="hdrIn">
     <div>
       <h1>Algebra 1 Practice Portal</h1>
-      <div class="switchNav">Switch portal: <a href="https://eehsmath.github.io/tsi-portal">TSI 2.0</a> · <b>Algebra 1</b> · <a href="https://eehsmath.github.io/tsi-portal/apps/act-sat.html">ACT/SAT</a></div>
+      <nav class="switchNav" aria-label="Switch portal"><span class="lbl">Portals:</span><a class="portalLink tsi" href="https://eehsmath.github.io/tsi-portal">TSI 2.0</a><span class="portalLink alg1 here" aria-current="page">Algebra 1</span><a class="portalLink actsat" href="https://eehsmath.github.io/tsi-portal/apps/act-sat.html">ACT/SAT</a></nav>
     </div>
     <div class="idBox" id="idBox"></div>
   </div>
